@@ -3287,16 +3287,22 @@ aan die blaaier. Nou, in die app:
 * **'n Afgelaaide boek sê "📖 Maak oop", nooit weer "Laai af" nie.** Dewald: *"as
   hul dit klaar afgelaai het moet daar nie weer staan aflaai nie net maak oop."*
   Die foon onthou dit (`fb_pdf_<boek>_<foon|a4>`, `onthouAflaai`), en die kaart
-  op die e-boekblad, /english en die kinderblad lees dit (`isAfgelaai`). Met een
-  weergawe maak die kaart die leser DADELIK oop (`oopDadelik`,
-  `direkteWeergawe`); die leser toe = die venster toe. In die app hou die merkie
-  die lêer se PAD en `bestaanLeer` (Filesystem.stat) kyk of hy nog daar is —
-  uitgevee in Downloads, dan is die knoppie weer "Laai af";
+  op die e-boekblad, /english en die kinderblad lees dit (`isAfgelaai`). **Die
+  kaart maak ALTYD eers die venster oop, nooit reguit die leser nie** — daar
+  staan "📖 Maak oop" EN "📥 Laai weer af" ('n egte knoppie met 'n rand, nie 'n
+  skakel nie). Dewald: *"wat gebeur as hulle hul download verloor."* 'n Weergawe
+  wat die kaart reguit oopgemaak het, het dit een dag lank gedoen en is
+  uitgehaal. In die app hou die merkie die lêer se PAD en `bestaanLeer`
+  (Filesystem.stat) kyk of hy nog daar is; misluk "Maak oop" tog, vergeet die
+  venster die aflaai en sê *"Die boek is nie meer op jou foon nie. Laai dit weer
+  af."* In 'n blaaier kan ons nie sien of die lêer weg is nie — daarom staan
+  "Laai weer af" altyd daar;
 * **Die leser maak oop waar sy laaste gelees het** — elke boek, elke weergawe
   apart (`fb_blad_<boek>_<foon|a4>`, `kryBladsy`/`onthouBladsy`). Dewald:
   *"maak oop waar hulle laaste gelees het"*. Bo-aan staan ses sekondes lank
   *"Jy was by bladsy 47"* met **Begin voor**, en die knoppie op die kaart en in
-  die venster sê **"📖 Lees verder · bl. 47"** (`kaartBladsy`). Die huidige
+  die venster sê **"📖 Lees verder · bl. 47"** (`kaartBladsy`; die kaart maak
+  die venster oop, nie die leser nie). Die huidige
   bladsy kom uit die ROL-posisie (`bladsyBo`, 'n binêre soek), nie uit die
   teken-waarnemer nie — dié vuur 600px vooruit. Niks word geskryf voordat die
   sprong klaar is nie (`herstel`), anders oorskryf "bladsy 1" die plek by die

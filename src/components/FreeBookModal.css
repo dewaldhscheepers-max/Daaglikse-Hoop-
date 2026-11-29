@@ -316,3 +316,26 @@
   text-align: center;
   width: 100%;
 }
+
+/* "📥 Laai weer af" — onder "Maak oop", vir as die lêer weg is. 'n EGTE
+   knoppie met 'n rand, nie 'n onderstreepte skakel nie: vir hierdie gehoor
+   lees 'n skakel soos fynskrif (sien DonationCard se "Skenk weer"). "Maak oop"
+   bly die soliede hoofknoppie. Net kleur op :active. */
+.fb-weer-af {
+  display: block;
+  margin-top: 8px;
+  padding: 11px 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 2px solid var(--purple-dark);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--purple-dark);
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+.fb-weer-af:active { background: rgba(123, 94, 167, 0.12); }

@@ -386,7 +386,6 @@ export default function EngelseBoeke({ onClose, isInstalled, installPrompt }) {
         <FreeBookModal
           book={activeBook}
           taal="en"
-          oopDadelik={!!claimedMap[activeBook.id] && isAfgelaai(activeBook)}
           installPrompt={installPrompt}
           isInstalled={isInstalled}
           onClose={() => {

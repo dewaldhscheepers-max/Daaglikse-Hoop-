@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import './FreeBookModal.css'
 import { laaiPdfAf, deelLeer, leesPdf, isInheemseApp, bestaanLeer } from '../data/inheemsBrug'
-import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai, direkteWeergawe, kryBladsy } from '../data/pdfAflaai'
+import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai, kryBladsy } from '../data/pdfAflaai'
 import { kanSelfHaal, haalPdf, stoorInBlaaier } from '../data/pdfBlaaier'
 /* Die app se eie PDF-leser — LUI, met pdf.js daarin: wie nooit 'n boek in die
    app oopmaak nie, laai dit nooit af nie. */
@@ -50,6 +50,8 @@ const WOORDE = {
     afgelaai:     '✅ Afgelaai',
     oopmaak:      '📖 Maak oop',
     leesVerder:   (n) => `📖 Lees verder · bl. ${n}`,
+    weerAf:       '📥 Laai weer af',
+    weg:          'Die boek is nie meer op jou foon nie. Laai dit weer af.',
     foonNaam:     'foon',
     druk:         '🖨️ Druk',
     drukWenk:     "By Druk: kies 'Print' in die lys wat oopmaak.",
@@ -95,6 +97,8 @@ const WOORDE = {
     afgelaai:     '✅ Downloaded',
     oopmaak:      '📖 Open',
     leesVerder:   (n) => `📖 Continue · p. ${n}`,
+    weerAf:       '📥 Download again',
+    weg:          'The book is no longer on your phone. Download it again.',
     foonNaam:     'phone',
     druk:         '🖨️ Print',
     drukWenk:     "For Print: choose 'Print' in the list that opens.",
@@ -114,7 +118,7 @@ const WOORDE = {
   },
 }
 
-export default function FreeBookModal({ book, onClose, installPrompt, isInstalled, taal = 'af', oopDadelik = false }) {
+export default function FreeBookModal({ book, onClose, installPrompt, isInstalled, taal = 'af' }) {
   const t = WOORDE[taal] || WOORDE.af
   const storageKey = `fb_claimed_${book.id}`
 
@@ -241,11 +245,12 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
   const [leesFout, setLeesFout] = useState(false)
   /* Blaaier: mag die bladsy self die PDF lees? null = nog besig om te toets. */
   const [kanSelf, setKanSelf] = useState(null)
-  const direkGedoen = useRef(false)
-  const vanKaart = useRef(false)          // die leser is van die kaart af oopgemaak
-  /* Net soos dit by die OOPMAAK was: word die ouer later weer geteken en is die
-     boek intussen hier afgelaai, mag die leser nie skielik vanself oopspring nie. */
-  const direkBedoel = useRef(oopDadelik)
+  /* Die kaart maak ALTYD eers hierdie venster oop, nooit reguit die leser nie.
+     Dewald: *"wat gebeur as hulle hul download verloor."* Hier staan
+     "📖 Maak oop" en "📥 Laai weer af" langs mekaar, dus is daar altyd 'n pad
+     terug na die boek — ook as die lêer uit Downloads verdwyn het (en in 'n
+     blaaier kan ons dit nie eens sien nie). */
+  const [weg, setWeg] = useState(false)   // app: die lêer is nie meer op die foon nie
 
   /* App: staan die onthoude lêers nog op die foon? Anders vergeet. */
   useEffect(() => {
@@ -284,6 +289,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
 
   function opPdf(e, w) {
     if (besig) { e.preventDefault(); return }
+    setWeg(false); setLeesFout(false)
     const naam = `${displayTitle || 'daaglikse-hoop'}${w.agter}`
     if (inApp) {
       e.preventDefault()
@@ -313,13 +319,18 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
   async function maakOop(e, w, r) {
     setLeesFout(false)
     const druk = magDruk(book, w.sleutel)
+    setWeg(false)
     if (inApp) {
       if (e) e.preventDefault()
       try {
         const grepe = await leesPdf(r.path, r.directory)
         setLeser({ grepe, titel: displayTitle, uri: r.uri, url: w.url, druk, sleutel: w.sleutel })
       } catch {
-        setLeesFout(true)
+        /* Die lêer is weg (uitgevee, of die foon het skoongemaak): vergeet die
+           aflaai, dan staan "Laai af" weer daar — en sê dit. */
+        vergeetAflaai(book.id, w.sleutel)
+        setKlaar(k => { const n = { ...k }; delete n[w.sleutel]; return n })
+        setWeg(true)
       }
       return
     }
@@ -340,22 +351,6 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
     if (inApp) deelLeer(r.uri)
     else window.open(url, '_blank', 'noopener')
   }
-
-  /* Van die KAART af ("📖 Maak oop"): is daar net een weergawe en is hy
-     afgelaai, maak die leser dadelik oop. Maak die mens die leser toe, gaan die
-     venster ook toe — sy het net die boek wou lees. */
-  useEffect(() => {
-    if (!direkBedoel.current || direkGedoen.current || step !== 'success') return
-    const s = direkteWeergawe(book)
-    const w = weergawes.find(x => x.sleutel === s)
-    if (!w || !klaar[s]) return
-    if (!inApp && kanSelf === null) return          // wag vir die toets
-    direkGedoen.current = true
-    if (!inApp && kanSelf !== true) return          // blaaier sonder self-haal: die venster se "Maak oop" is 'n skakel
-    vanKaart.current = true
-    maakOop(null, w, klaar[s])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, kanSelf, klaar])
 
   return (
     <div className="fb-backdrop" onClick={handleBackdropClick}>
@@ -466,6 +461,11 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                           </a>
                         )}
                       </div>
+                      <a href={w.url} target="_blank" rel="noopener noreferrer"
+                         className="fb-weer-af"
+                         onClick={e => opPdf(e, w)}>
+                        {t.weerAf}
+                      </a>
                     </div>
                   )
                   return (
@@ -479,6 +479,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                 })}
                 {weergawes.some(w => klaar[w.sleutel] && magDruk(book, w.sleutel)) &&
                   <p className="fb-privacy fb-druk-wenk" style={{ margin: 0 }}>{inApp ? t.drukWenk : t.drukWenkBlaaier}</p>}
+                {weg && <p className="fb-error" style={{ margin: 0 }}>{t.weg}</p>}
                 {leesFout && <p className="fb-error" style={{ margin: 0 }}>{inApp ? t.leesFout : t.leesFoutBlaaier}</p>}
               </div>
             ) : (
@@ -488,7 +489,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
             {leser && (
               <Suspense fallback={null}>
                 <PdfLeser grepe={leser.grepe} titel={leser.titel} taal={taal}
-                          onClose={() => { setLeser(null); if (vanKaart.current) onClose() }}
+                          onClose={() => setLeser(null)}
                           opDruk={leser.druk ? () => druk(leser, leser.url) : undefined}
                           onthou={{ boekId: book.id, sleutel: leser.sleutel }} />
               </Suspense>

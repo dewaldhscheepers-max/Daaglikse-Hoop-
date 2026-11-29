@@ -726,7 +726,6 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
       {activeBook && (
         <FreeBookModal
           book={activeBook}
-          oopDadelik={isAfgelaai(activeBook)}
           installPrompt={installPrompt}
           isInstalled={isInstalled}
           onClose={() => {
