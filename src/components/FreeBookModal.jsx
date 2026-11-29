@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import './FreeBookModal.css'
-import { deelPdf, isInheemseApp } from '../data/inheemsBrug'
+import { laaiPdfAf, deelLeer, isInheemseApp, PDF_PLEK } from '../data/inheemsBrug'
 
 /* ── Die gratis-boek-venster ──
  *
@@ -190,16 +190,25 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
 
   /* In die Android-APP gaan 'n PDF-skakel nie meer na die blaaier nie: die app
      laai dit self af en wys die foon se venster (Notes, Drive, druk). Misluk
-     dit, maak die skakel oop soos altyd — sien `deelPdf` in inheemsBrug.js.
+     dit, maak die skakel oop soos altyd — sien `laaiPdfAf` in inheemsBrug.js.
      Buite die app gebeur hier niks: die <a> doen sy gewone werk. */
   const [pdfBesig, setPdfBesig] = useState(false)
+  /* { gestoor, uri } ná 'n aflaai in die app — die skerm sê waar hy is en
+     bied "Maak oop of druk" aan. */
+  const [pdfKlaar, setPdfKlaar] = useState(null)
   function opPdf(e, url, agtervoegsel = '') {
     if (!isInheemseApp()) return
     e.preventDefault()
     if (pdfBesig) return
     setPdfBesig(true)
-    deelPdf(url, `${displayTitle || 'daaglikse-hoop'}${agtervoegsel}`)
-      .then(ok => { if (!ok) window.location.href = url })
+    laaiPdfAf(url, `${displayTitle || 'daaglikse-hoop'}${agtervoegsel}`)
+      .then(r => {
+        if (!r.ok) { window.location.href = url; return }
+        setPdfKlaar(r)
+        /* Net in die kas (ouer Android)? Dan is die venster die enigste pad
+           om hom te stoor, dus maak dit dadelik oop. */
+        if (!r.gestoor) deelLeer(r.uri)
+      })
       .finally(() => setPdfBesig(false))
   }
 
@@ -309,6 +318,19 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
               </a>
             ) : (
               <p className="fb-sub">{t.komBinnekort}</p>
+            )}
+
+            {pdfKlaar && (
+              <div className="fb-pdf-klaar" style={{ width: '100%', textAlign: 'center', margin: '4px 0 2px' }}>
+                <p className="fb-sub" style={{ margin: '0 0 8px' }}>
+                  {pdfKlaar.gestoor
+                    ? <>✅ Gestoor op jou foon:<br /><b>{PDF_PLEK}</b></>
+                    : '✅ Afgelaai. Kies hieronder waar om dit te stoor of oop te maak.'}
+                </p>
+                <button className="fb-btn-primary" onClick={() => deelLeer(pdfKlaar.uri)}>
+                  {book.soort === 'inkleur' ? '🖨️ Maak oop of druk' : '📖 Maak oop'}
+                </button>
+              </div>
             )}
 
             <button className="fb-btn-share" onClick={handleShare}>

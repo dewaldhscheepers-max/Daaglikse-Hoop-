@@ -157,21 +157,47 @@ export function isInheemseApp() {
   try { return Capacitor.isNativePlatform() } catch { return false }
 }
 
-export async function deelPdf(url, naam) {
-  if (!isInheemseApp() || !url) return false
+/* Waar die PDF op die foon land. Dewald, dieselfde middag, met die deel-venster
+   op die skerm: *"Dit download nie op die foon nie."* Die eerste weergawe het
+   net in die app se KAS geskryf (onsigbaar). Nou eers die foon se openbare
+   Documents-vouer — op Android 11 en later mag 'n app sy eie lêers daar skryf
+   sonder 'n toestemmingsvraag, en die mediaskandeerder sit hom in Lêers / My
+   Files. Kan dit nie (ouer Android), val dit terug op die kas. */
+export const PDF_VOUER = 'Daaglikse Hoop'
+export const PDF_PLEK = 'Lêers › Documents › Daaglikse Hoop'
+
+/* Laai 'n PDF af in die APP. Gee { ok, gestoor, uri }: `gestoor` sê of hy in
+   Documents staan (anders net in die kas), `uri` is vir die deel-venster.
+   `ok: false` buite die app of as alles misluk — dan maak die skerm die skakel
+   oop soos altyd. */
+export async function laaiPdfAf(url, naam) {
+  if (!isInheemseApp() || !url) return { ok: false }
   const pad = veiligeNaam(naam || 'daaglikse-hoop', 'application/pdf')
+  try {
+    const p = `${PDF_VOUER}/${pad}`
+    await Filesystem.downloadFile({ url: String(url), path: p, directory: Directory.Documents, recursive: true })
+    const { uri } = await Filesystem.getUri({ path: p, directory: Directory.Documents })
+    return { ok: true, gestoor: true, uri }
+  } catch (e) {
+    console.warn('Documents nie moontlik nie, die kas:', e)
+  }
   try {
     await Filesystem.downloadFile({ url: String(url), path: pad, directory: Directory.Cache })
     const { uri } = await Filesystem.getUri({ path: pad, directory: Directory.Cache })
-    try {
-      await Share.share({ files: [uri], dialogTitle: 'Maak oop, stoor of druk' })
-    } catch (e) {
-      if (!isKanselleer(e)) throw e
-    }
-    return true
+    return { ok: true, gestoor: false, uri }
   } catch (e) {
     console.warn('PDF-aflaai in die app het misluk:', e)
-    return false
+    return { ok: false }
+  }
+}
+
+/* Die foon se venster met die lêer: oopmaak (Notes, 'n PDF-leser), Drive,
+   Print, WhatsApp. Toemaak is geen fout nie. */
+export async function deelLeer(uri) {
+  try {
+    await Share.share({ files: [uri], dialogTitle: 'Maak oop of druk' })
+  } catch (e) {
+    if (!isKanselleer(e)) console.warn('Deel het misluk:', e)
   }
 }
 

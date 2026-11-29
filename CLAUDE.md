@@ -3264,8 +3264,8 @@ nie** — moenie daaraan verander sonder om `kykInheemsBrug.mjs` te loop nie.
 **'n PDF in die app gaan NIE meer na die blaaier nie** (29 November 2026,
 Dewald: *"Al die boeke vat my na a browser toe"*). Dit was so sedert die app
 bestaan — 'n Storage-skakel is 'n ander werf en Capacitor gee dit aan Chrome of
-Samsung Internet. Nou laai die app self af (`deelPdf()` in `inheemsBrug.js`:
-`Filesystem.downloadFile` na die kas, dan die foon se deel-venster: Notes, Drive,
+Samsung Internet. Nou laai die app self af (`laaiPdfAf()` in `inheemsBrug.js`:
+`Filesystem.downloadFile` na Documents › Daaglikse Hoop (anders die kas), en die venster sê waar hy is; "Maak oop of druk" wys die foon se deel-venster: Notes, Drive,
 druk). FreeBookModal se knoppies en die e-boekblad se "📥 Laai af" roep dit; buite
 die app, of as die aflaai misluk, maak die skakel oop soos altyd. Geen nuwe
 app-weergawe nodig nie — Filesystem en Share sit reeds in die app.
