@@ -137,6 +137,44 @@ async function stoor(href, naam) {
   }
 }
 
+/* ── 'n PDF in die APP: aflaai en die foon se eie venster wys ──
+ *
+ * Dewald, 29 November 2026: *"As ek die kinder Inkleur boek aflaai vat dit my
+ * na browser toe dit moet gladnie gebeur nie."* 'n Skakel na Storage was 'n
+ * navigasie na 'n ander werf, en Capacitor gee dit aan die blaaier (sien 3.
+ * hieronder) — die mens beland in Chrome of Samsung Internet.
+ *
+ * Nou laai die APP die PDF self af (Filesystem.downloadFile, inheems, dus geen
+ * CORS nie) in sy kas, en wys die foon se deel-venster met die lêer daarin.
+ * Daar kies 'n mens Samsung Notes, Drive, Lêers of 'n PDF-leser — en druk van
+ * daar af. Die app bly oop.
+ *
+ * Gee `true` as dit hanteer is (ook as die mens die venster toemaak), `false`
+ * buite die app OF as die aflaai misluk — dan doen die skerm presies wat dit
+ * altyd gedoen het (die skakel oopmaak). 'n Stukkende pad mag nooit 'n dooie
+ * knoppie word nie. */
+export function isInheemseApp() {
+  try { return Capacitor.isNativePlatform() } catch { return false }
+}
+
+export async function deelPdf(url, naam) {
+  if (!isInheemseApp() || !url) return false
+  const pad = veiligeNaam(naam || 'daaglikse-hoop', 'application/pdf')
+  try {
+    await Filesystem.downloadFile({ url: String(url), path: pad, directory: Directory.Cache })
+    const { uri } = await Filesystem.getUri({ path: pad, directory: Directory.Cache })
+    try {
+      await Share.share({ files: [uri], dialogTitle: 'Maak oop, stoor of druk' })
+    } catch (e) {
+      if (!isKanselleer(e)) throw e
+    }
+    return true
+  } catch (e) {
+    console.warn('PDF-aflaai in die app het misluk:', e)
+    return false
+  }
+}
+
 /* Waarheen moet 'n skakel wat die app oopgemaak het, binne die app gaan?
  *
  * Net ons eie twee gashere tel; enigiets anders is `null` en dan gebeur

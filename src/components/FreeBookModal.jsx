@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './FreeBookModal.css'
+import { deelPdf, isInheemseApp } from '../data/inheemsBrug'
 
 /* ── Die gratis-boek-venster ──
  *
@@ -187,6 +188,21 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
   const displayA4     = result?.pdfUrlA4 ?? book.pdfUrlA4 ?? null
   const displayTitle  = result?.title  || book.title
 
+  /* In die Android-APP gaan 'n PDF-skakel nie meer na die blaaier nie: die app
+     laai dit self af en wys die foon se venster (Notes, Drive, druk). Misluk
+     dit, maak die skakel oop soos altyd — sien `deelPdf` in inheemsBrug.js.
+     Buite die app gebeur hier niks: die <a> doen sy gewone werk. */
+  const [pdfBesig, setPdfBesig] = useState(false)
+  function opPdf(e, url, agtervoegsel = '') {
+    if (!isInheemseApp()) return
+    e.preventDefault()
+    if (pdfBesig) return
+    setPdfBesig(true)
+    deelPdf(url, `${displayTitle || 'daaglikse-hoop'}${agtervoegsel}`)
+      .then(ok => { if (!ok) window.location.href = url })
+      .finally(() => setPdfBesig(false))
+  }
+
   return (
     <div className="fb-backdrop" onClick={handleBackdropClick}>
       <div className="fb-modal" onClick={e => e.stopPropagation()}>
@@ -269,12 +285,14 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
             {displayPdfUrl && displayA4 ? (
               <div className="fb-weergawes" style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
                 <a href={displayPdfUrl} target="_blank" rel="noopener noreferrer"
+                   onClick={e => opPdf(e, displayPdfUrl)}
                    className="fb-btn-primary fb-weergawe-foon" style={{ textDecoration: 'none', textAlign: 'center' }}>
-                  {t.laaiFoon}
+                  {pdfBesig ? t.besig : t.laaiFoon}
                 </a>
                 <a href={displayA4} target="_blank" rel="noopener noreferrer"
+                   onClick={e => opPdf(e, displayA4, '-A4')}
                    className="fb-btn-primary fb-weergawe-a4" style={{ textDecoration: 'none', textAlign: 'center' }}>
-                  {t.laaiA4}
+                  {pdfBesig ? t.besig : t.laaiA4}
                 </a>
               </div>
             ) : displayPdfUrl ? (
@@ -282,11 +300,12 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                 href={displayPdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={e => opPdf(e, displayPdfUrl)}
                 className="fb-btn-primary"
                 style={{ textDecoration: 'none', textAlign: 'center' }}
               >
                 {/* 'n Inkleurboek se knoppie sê wat om te doen: druk dit. */}
-                {book.soort === 'inkleur' ? t.laaiDruk : t.laai(displayTitle)}
+                {pdfBesig ? t.besig : book.soort === 'inkleur' ? t.laaiDruk : t.laai(displayTitle)}
               </a>
             ) : (
               <p className="fb-sub">{t.komBinnekort}</p>

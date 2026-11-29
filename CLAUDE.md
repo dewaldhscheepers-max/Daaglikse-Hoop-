@@ -74,7 +74,7 @@ node src/data/eboekTotale.toets.mjs           # die twee getalle bo-aan die e-bo
 node src/data/engelsBoeke.toets.mjs           # watter boeke is Engels (/english), 20 toetse
 node src/data/eboekPopup.toets.mjs            # watter e-boek die opspringer wys — nooit 'n Engelse een, 34
 node src/data/engelseBoekeOpenbaar.toets.mjs  # wat van n Engelse boek oor die draad gaan, 5 toetse
-node api/_eposEngels.toets.mjs                # Engelse e-posse + APARTE lys + die A4-weergawe + 'n vals ITN, vals Firestore, 74
+node api/_eposEngels.toets.mjs                # Engelse e-posse + APARTE lys + die A4-weergawe + 'n vals ITN + inkleurboek R45, vals Firestore, 80
 node api/_skenkDankie.toets.mjs               # die dankie ná 'n skenking: EEN e-pos, twee paaie, 17
 node api/_payfast.toets.mjs                   # PayFast teken op die BEDIENER + die ITN-kontrole, 44 toetse
 node src/data/volgJesusBegin.toets.mjs        # WATTER week die kaart wys, en of hy WAG, 56 toetse
@@ -3078,7 +3078,9 @@ helder kop ("Vir klein kinders"):
   Kinders-oortjie (titel, dan 🖼 Cover en ↑ PDF), of die 🖍️-merkie en die
   📚/🖍️-knoppies in 📚 Boeke; die PDF- en cover-insette staan daarom BUITE die
   oortjies in Admin.jsx, dieselfde `FreeBookModal` (e-pos, dan "🖍️ Laai af
-  en druk (A4)"), dieselfde teller. Hulle wys NOOIT op die e-boekblad of in die
+  en druk (A4)"), dieselfde teller — en elke inkleurboek tel **R45**
+  (`INKLEUR_WAARDE` in `api/free-book-download.js`, ook vir een wat met die ou
+  verstek van 50 bygevoeg is). Hulle wys NOOIT op die e-boekblad of in die
   "nuwe e-boek"-opspringer nie. Die lys kom uit Meer.jsx se eie
   `books`-luisteraar, as 'n prop.
 * **Lees saam** is die bestaande prenteboeke. **'n Voorblad word nooit gesny
@@ -3258,6 +3260,15 @@ was dood op die tuisblad, die mikrofoon-toestemming het ontbreek, en
 200). Alles staan in `docs/android-app.md`, met die lys van wat NIE hier
 getoets kan word nie. **`src/data/inheemsBrug.js` doen niks in 'n blaaier
 nie** — moenie daaraan verander sonder om `kykInheemsBrug.mjs` te loop nie.
+
+**'n PDF in die app gaan NIE meer na die blaaier nie** (29 November 2026,
+Dewald: *"Al die boeke vat my na a browser toe"*). Dit was so sedert die app
+bestaan — 'n Storage-skakel is 'n ander werf en Capacitor gee dit aan Chrome of
+Samsung Internet. Nou laai die app self af (`deelPdf()` in `inheemsBrug.js`:
+`Filesystem.downloadFile` na die kas, dan die foon se deel-venster: Notes, Drive,
+druk). FreeBookModal se knoppies en die e-boekblad se "📥 Laai af" roep dit; buite
+die app, of as die aflaai misluk, maak die skakel oop soos altyd. Geen nuwe
+app-weergawe nodig nie — Filesystem en Share sit reeds in die app.
 
 **Sonder internet wys die app sy EIE blad** (`server.errorPath` →
 `android-web/index.html`). Google Play het 106 op 2 November 2026 geweier omdat

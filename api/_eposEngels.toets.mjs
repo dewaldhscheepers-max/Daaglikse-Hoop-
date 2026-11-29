@@ -81,7 +81,7 @@ process.env.FIREBASE_PROJECT_ID = 'toets'
 process.env.RESEND_API_KEY = 'rk'
 
 let roepe = []
-function vervangFetch(boekTaal, a4 = null) {
+function vervangFetch(boekTaal, a4 = null, ekstra = {}) {
   roepe = []
   globalThis.fetch = async (url, opts = {}) => {
     const u = String(url)
@@ -94,6 +94,7 @@ function vervangFetch(boekTaal, a4 = null) {
       const fields = { title: { stringValue: 'Boek X' }, pdfUrl: { stringValue: 'https://x.test/b.pdf' } }
       if (boekTaal) fields.taal = { stringValue: boekTaal }
       if (a4) fields.pdfUrlA4 = { stringValue: a4 }
+      Object.assign(fields, ekstra)
       return json({ fields })
     }
     if (u.includes('/documents/freeDownloads/') && (opts.method || 'GET') === 'GET') return json({}, 404)
@@ -200,6 +201,32 @@ console.log('\n── free-book-download: n boek met n A4-weergawe ──')
   await h({ method: 'POST', body: { email: 'a@b.co', bookId: 'toksies', consent: true } }, res)
   vals('sonder A4: geen pdfUrlA4 in die antwoord', 'pdfUrlA4' in (res.liggaam || {}))
   waar('sonder A4: die enkel "Laai af"', resend()[0] && resend()[0].html.includes('📥 Laai af'))
+}
+
+console.log('\n── free-book-download: n kinder-INKLEURBOEK tel R45 by die teller ──')
+{
+  /* Ook een wat met die ou verstek (value 50) bygevoeg is. */
+  vervangFetch(null, null, { soort: { stringValue: 'inkleur' }, value: { integerValue: '50' } })
+  const h = require('./free-book-download.js')
+  const res = vangRes()
+  await h({ method: 'POST', body: { email: 'a@b.co', bookId: 'wow-jesus-is-gebore-1', consent: true } }, res)
+  is('200', res.kode, 200)
+  const teller = roepe.filter(c => c.method === 'PATCH' && c.url.includes('/stats/ebooks_given'))
+  is('die teller tel EEN keer', teller.length, 1)
+  const lyf = teller[0] ? JSON.parse(teller[0].body) : {}
+  is('count + 1', lyf.fields && lyf.fields.count && lyf.fields.count.integerValue, '1')
+  is('value + 45', lyf.fields && lyf.fields.value && lyf.fields.value.integerValue, '45')
+  is('na die Afrikaanse lys', geskryfNa(), ['emailList'])
+}
+{
+  /* En 'n gewone boek hou sy eie waarde. */
+  vervangFetch(null, null, { value: { integerValue: '80' } })
+  const h = require('./free-book-download.js')
+  const res = vangRes()
+  await h({ method: 'POST', body: { email: 'a@b.co', bookId: 'gewone-boek', consent: true } }, res)
+  const teller = roepe.filter(c => c.method === 'PATCH' && c.url.includes('/stats/ebooks_given'))
+  const lyf = teller[0] ? JSON.parse(teller[0].body) : {}
+  is('n gewone boek: value + 80', lyf.fields && lyf.fields.value && lyf.fields.value.integerValue, '80')
 }
 
 console.log('\n── payfast-itn: n VALS boodskap (nie van PayFast nie) doen NIKS ──')

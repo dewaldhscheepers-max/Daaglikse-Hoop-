@@ -10,6 +10,7 @@ import { collection, onSnapshot, doc } from 'firebase/firestore'
 import { CAMPAIGN } from '../data/campaign'
 import DonationCard from '../components/DonationCard'
 import FreeBookModal from '../components/FreeBookModal'
+import { deelPdf, isInheemseApp } from '../data/inheemsBrug'
 import './Meer.css'
 import './HuiseVanHoop.css'
 import KinderBibloteek from './KinderBibloteek'
@@ -65,7 +66,13 @@ function FreeBookCard({ book, claimed, onClaim, onDeel }) {
             /* Met 'n A4-weergawe gaan die knoppie na die venster met die TWEE
                keuses (foon / druk) in plaas van reguit na een lêer. */
             ? pdfUrl && !book.pdfUrlA4
-              ? <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="btn-free book-buy-btn">📥 Laai af</a>
+              ? <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="btn-free book-buy-btn"
+                   onClick={e => {
+                     /* In die app: nie die blaaier nie — sien deelPdf. */
+                     if (!isInheemseApp()) return
+                     e.preventDefault()
+                     deelPdf(pdfUrl, book.title).then(ok => { if (!ok) window.location.href = pdfUrl })
+                   }}>📥 Laai af</a>
               : <button className="btn-free book-buy-btn" onClick={onClaim}>📥 Laai af</button>
             : <button className="btn-primary book-buy-btn" onClick={onClaim}>Kry gratis →</button>
           }

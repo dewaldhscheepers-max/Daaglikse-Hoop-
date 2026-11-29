@@ -777,7 +777,8 @@ export default function Admin({ onClose }) {
         title:  newTitle.trim(),
         desc:   newDesc.trim(),
         free:   true,
-        value:  Math.round(parseFloat(newValue) || 50),
+        /* 'n Inkleurboek is R45 (Dewald); die bediener dwing dit ook af. */
+        value:  (newInkleur || inkleur) ? 45 : Math.round(parseFloat(newValue) || 50),
         emoji:  newEmoji || '📚',
         color:  '#EDE8F8',
         /* Engels → /english. Ons skryf die veld NET wanneer dit Engels is; 'n

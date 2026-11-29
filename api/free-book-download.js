@@ -1,3 +1,4 @@
+const INKLEUR_WAARDE = 45
 const crypto = require('crypto')
 /* Engelse boeke: Engelse e-pos + aparte lys. Sien _eposEngels.js. */
 const engels = require('./_eposEngels.js')
@@ -116,6 +117,11 @@ module.exports = async function handler(req, res) {
       // Support explicit value field for dynamic/new books (integer or float)
       const rawVal = bookDoc.fields.value?.integerValue ?? bookDoc.fields.value?.doubleValue
       if (rawVal != null) bookValue = Math.round(parseFloat(rawVal))
+      /* 'n Kinder-INKLEURBOEK tel altyd R45 — Dewald, 29 November 2026: "Die
+         waarde van Inkleurboeke is R45." Ook vir een wat met die ou verstek
+         (50) bygevoeg is. Hy tel in dieselfde `stats/ebooks_given` as elke
+         e-boek, een keer per e-pos per boek. Sien src/data/inkleurBoeke.js. */
+      if (String(bookDoc.fields.soort?.stringValue || '').toLowerCase().trim() === 'inkleur') bookValue = INKLEUR_WAARDE
     }
   } catch {}
 
