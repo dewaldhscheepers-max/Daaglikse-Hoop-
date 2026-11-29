@@ -12,8 +12,10 @@
 /* ─── Horizontal scroll strip ─── */
 .kbl-scroll {
   position: absolute;
-  inset: 0;
-  top: 0; right: 0; bottom: 0; left: 0;  /* vir blaaiers sonder inset */
+  /* Tussen die boonste en die onderste strook: niks lê OOR die prent nie. */
+  left: 0; right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
   display: flex;
   overflow-x: scroll;
   overflow-y: hidden;
@@ -69,26 +71,6 @@
   content: '📖';
 }
 
-/* ─── Parent tip banner (page 0 only) ─── */
-.kbl-parent-tip {
-  position: absolute;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
-  left: 20px;
-  right: 20px;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  padding: 11px 16px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 13px;
-  font-family: var(--font-body);
-  line-height: 1.55;
-  text-align: center;
-  pointer-events: auto;
-}
-
 .kbl-parent-tip-label {
   font-weight: 700;
   color: #FFD9A0;
@@ -104,9 +86,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 20px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+  gap: 10px;
+  height: calc(env(safe-area-inset-top, 0px) + 60px);
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 14px 0;
+  /* 'n SOLIEDE strook bo die prent, nie 'n sluier daaroor nie. */
+  background: #1a1a2e;
   pointer-events: none;
+}
+
+.kbl-kop-titel {
+  flex: 1;
+  min-width: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kbl-ctrl-btn {
@@ -122,8 +121,6 @@
   justify-content: center;
   color: white;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s;
 }
@@ -154,26 +151,66 @@
   pointer-events: none;
 }
 
-/* ─── Side navigation arrows ─── */
-.kbl-arrow {
+/* ─── Die onderste strook: pyltjies, bladsy, en een reël teks ─── */
+.kbl-voet {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 30;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  height: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  box-sizing: border-box;
+  padding: 8px 16px env(safe-area-inset-bottom, 0px);
+  background: #1a1a2e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kbl-voet-ry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kbl-voet-teks {
+  min-height: 36px;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Die wenk se handjie wip op `left`, nooit `transform` nie (Android). */
+.kbl-swiep {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #FFD9A0;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.kbl-swiep-hand {
+  position: relative;
+  left: 0;
+  font-size: 18px;
+  animation: kbl-swiep 1.4s ease-in-out infinite;
+}
+@keyframes kbl-swiep {
+  0%, 100% { left: 6px; }
+  50%      { left: -10px; }
+}
+
+.kbl-arrow {
   background: rgba(255, 255, 255, 0.14);
   border: none;
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  font-size: 26px;
+  width: 46px;
+  height: 46px;
+  font-size: 28px;
   line-height: 1;
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s;
   padding: 0;
@@ -183,12 +220,15 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
-.kbl-arrow-left  { left:  10px; }
-.kbl-arrow-right { right: 10px; }
+.kbl-arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
 
 .kbl-arrow-last {
-  background: rgba(255, 255, 255, 0.28);
-  font-size: 20px;
+  background: #FFD9A0;
+  color: #1a1a2e;
+  font-size: 22px;
 }
 
 /* ─── Shared overlay base ─── */

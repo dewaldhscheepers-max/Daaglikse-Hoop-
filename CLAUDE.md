@@ -105,6 +105,7 @@ node src/data/installTelling.toets.mjs        # die installasie-telling se afron
 node src/data/gebedDeel.toets.mjs             # "Bid vir my" se hekke en woorde, 55 toetse
 node src/data/gebedDubbel.toets.mjs           # een druk is EEN versoek + duplikate op die muur, 16 toetse
 node src/data/kinderBoekeWys.toets.mjs        # watter kinderboeke wys, en in watter volgorde
+node src/data/inkleurBoeke.toets.mjs          # die kinder-inkleurboeke + titels in sinskas, 19 toetse
 node src/data/eboekeVolgorde.toets.mjs        # nuwe e-boeke staan bo, 28 toetse
 node api/_eposStuur.toets.mjs                 # een slegte adres mag nie 99 mense kos nie, 72 toetse
 node api/_eposAfmeld.toets.mjs                # die afmeld-knoppie: skakel, blad, stuur, 54 toetse
@@ -3066,6 +3067,27 @@ en verdeel die aflaaie, sodat die boek stadiger in "Mees gewild" klim.
 * **Sonder `pdfUrlA4` is alles soos altyd** — die toetse eis die enkel "Laai af".
 
 Blaaiertoets: `kykA4Boek.mjs` (vals Firestore se `window.__BOEKE`).
+
+## Die kinderboekblad: Inkleurboeke en Lees saam
+
+Dewald, 29 November 2026. Twee afdelings op `KinderBibloteek.jsx`, met 'n kort,
+helder kop ("Vir klein kinders"):
+
+* **Inkleurboeke** is gewone e-boeke met `soort: 'inkleur'`
+  (`src/data/inkleurBoeke.js`). Dieselfde admin-oplaai (die 🖍️-merkie, of die
+  📚/🖍️-knoppies per boek), dieselfde `FreeBookModal` (e-pos, dan "🖍️ Laai af
+  en druk (A4)"), dieselfde teller. Hulle wys NOOIT op die e-boekblad of in die
+  "nuwe e-boek"-opspringer nie. Die lys kom uit Meer.jsx se eie
+  `books`-luisteraar, as 'n prop.
+* **Lees saam** is die bestaande prenteboeke. **'n Voorblad word nooit gesny
+  nie**: geen vaste raam, die prent staan op sy eie hoogte (dit was 3:4 met
+  `object-fit: cover`, en bo en onder het weggeval).
+* Die titels wys in gewone sinskas (`sinskas()`), name bly name; die data word
+  nie aangeraak nie.
+* **Die leser se knoppies staan ONDER die prent** in 'n soliede strook, nooit
+  daaroor nie, saam met die "Vir die grootmens"-reël (wat oor die voorblad se
+  titel gestaan het) en 'n eenmalige "Gly jou vinger na links"-wenk
+  (`kb_swiep_gesien`; die handjie wip op `left`, nooit `transform` nie).
 
 ## Ranglyste
 

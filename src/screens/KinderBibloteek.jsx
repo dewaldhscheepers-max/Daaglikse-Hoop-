@@ -3,6 +3,7 @@ import { KINDER_BOEKE } from '../data/kinderBoeke'
 import { boekeWatWys } from '../data/kinderBoekeWys'
 import KinderBoekLeser from './KinderBoekLeser'
 import { kinderBoekSkakel } from '../data/kinderBoekSkakel'
+import { sinskas } from '../data/inkleurBoeke'
 import './KinderBibloteek.css'
 
 async function shareBook(book) {
@@ -33,7 +34,9 @@ function BookCard({ book, onRead, onShare }) {
         <div className="kb-book-cover-fallback" />
       </div>
       <div className="kb-book-info">
-        <h3 className="kb-book-title">{book.title}</h3>
+        {/* Gewone sinskas, ook as die titel in HOOFLETTERS ingetik is —
+            Dewald: "Die titels onder die prente lees swaar." */}
+        <h3 className="kb-book-title">{sinskas(book.title)}</h3>
         <p className="kb-book-age">{book.ageRange}</p>
         <div className="kb-book-actions">
           <button
@@ -61,8 +64,35 @@ function BookCard({ book, onRead, onShare }) {
   )
 }
 
+/* ── 'n Inkleurboek se kaart ──
+ *
+ * Dit is 'n e-boek: 'n druk maak die gewone FreeBookModal oop (e-pos, dan die
+ * PDF om te druk). Die voorblad is A4 (die PDF se eerste bladsy), dus staan hy
+ * in A4-verhouding en word NOOIT gesny nie. */
+function InkleurKaart({ boek, opDruk }) {
+  const prent = boek.coverUrl || boek.cover || ''
+  return (
+    <div className="kb-book-card kb-inkleur-kaart" onClick={opDruk}>
+      <div className="kb-book-cover kb-inkleur-cover">
+        {prent
+          ? <img src={prent} alt={boek.title} className="kb-book-cover-img" />
+          : <div className="kb-inkleur-leeg">🖍️</div>}
+      </div>
+      <div className="kb-book-info">
+        <h3 className="kb-book-title">{sinskas(boek.title)}</h3>
+        <p className="kb-book-age">{boek.ageRange || 'Druk en kleur in'}</p>
+        <div className="kb-book-actions">
+          <button className="kb-read-btn kb-inkleur-btn" onClick={e => { e.stopPropagation(); opDruk() }}>
+            Laai af en druk
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ── Main library screen ── */
-export default function KinderBibloteek({ onClose, beginBoek = null }) {
+export default function KinderBibloteek({ onClose, beginBoek = null, inkleurBoeke = [], opInkleur = () => {} }) {
   const [activeBook, setActiveBook]   = useState(null)
   const [books, setBooks]             = useState(null)
   const [fsLoading, setFsLoading]     = useState(true)
@@ -126,17 +156,35 @@ export default function KinderBibloteek({ onClose, beginBoek = null }) {
           </svg>
         </button>
 
-        <div className="kb-library-label">GRATIS HOOP-BIBLIOTEEK</div>
-        <h1 className="kb-library-title">Klein Hartjies,<br />Groot Waarhede</h1>
+        {/* Dewald, 29 November 2026: die bruin kop was "boring" en het te veel
+            plek gevat — die boeke se prente moet vroeër op die skerm wees. Kort,
+            helder, en die woorde sê wat dit is. */}
+        <h1 className="kb-library-title">Vir klein kinders</h1>
         <p className="kb-library-subtitle">
-          Kort Bybelse prenteboeke wat ouers saam met kinders van 2 tot 5 jaar kan lees.
-          Elke bladsy help die kind om te kyk, te beweeg en 'n waarheid hardop te sê.
+          Gratis Afrikaanse Bybelprenteboeke vir kinders van 2–5 jaar.
         </p>
       </div>
 
       {/* ── Body ── */}
       <div className="kb-library-body">
 
+        {/* ── Inkleurboeke ── net as daar een is; 'n leë opskrif is 'n belofte
+            wat niks hou nie. */}
+        {inkleurBoeke.length > 0 && (
+          <section className="kb-afdeling">
+            <h2 className="kb-afdeling-kop">Inkleurboeke</h2>
+            <p className="kb-afdeling-sub">Laai af, druk uit en kleur saam in.</p>
+            <div className="kb-book-grid">
+              {inkleurBoeke.map(b => (
+                <InkleurKaart key={b.id} boek={b} opDruk={() => opInkleur(b)} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="kb-afdeling">
+        <h2 className="kb-afdeling-kop">Lees saam</h2>
+        <p className="kb-afdeling-sub">Prenteboeke om saam met jou kind op die foon te lees.</p>
         {/* 2-column book grid */}
         {fsLoading ? (
           <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)', fontSize: 15 }}>
@@ -154,6 +202,7 @@ export default function KinderBibloteek({ onClose, beginBoek = null }) {
             ))}
           </div>
         )}
+        </section>
 
         {/* Donation callout */}
         <div className="kb-donation-callout">

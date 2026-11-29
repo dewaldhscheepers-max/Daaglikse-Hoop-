@@ -37,6 +37,7 @@ const WOORDE = {
     laai:         (t) => `📥 Laai ${t} af`,
     laaiFoon:     '📱 Lees op my foon',
     laaiA4:       '🖨️ A4 om te druk',
+    laaiDruk:     '🖍️ Laai af en druk (A4)',
     komBinnekort: 'Hierdie boek word binnekort beskikbaar. Kyk jou e-pos.',
     deel:         "🔗 Deel met 'n vriend",
     gekopieer:    '✓ Gekopieer!',
@@ -70,6 +71,7 @@ const WOORDE = {
     laai:         (t) => `📥 Download ${t}`,
     laaiFoon:     '📱 Read on my phone',
     laaiA4:       '🖨️ A4 to print',
+    laaiDruk:     '🖍️ Download and print (A4)',
     komBinnekort: 'This book is coming soon. Check your email.',
     deel:         '🔗 Share with a friend',
     gekopieer:    '✓ Copied!',
@@ -283,7 +285,8 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                 className="fb-btn-primary"
                 style={{ textDecoration: 'none', textAlign: 'center' }}
               >
-                {t.laai(displayTitle)}
+                {/* 'n Inkleurboek se knoppie sê wat om te doen: druk dit. */}
+                {book.soort === 'inkleur' ? t.laaiDruk : t.laai(displayTitle)}
               </a>
             ) : (
               <p className="fb-sub">{t.komBinnekort}</p>

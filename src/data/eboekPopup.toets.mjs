@@ -156,5 +156,11 @@ console.log('\n── Gemors breek dit nie ──')
   is('kanWys op gemors', kanWys(null), false)
 }
 
+console.log('\n── n Kinder-INKLEURBOEK wys nooit in die opspringer nie ──\n')
+{
+  is('n inkleurboek met n PDF', kanWys({ title: 'Hoppie Boek 1', pdfUrl: 'https://x/p.pdf', soort: 'inkleur' }), false)
+  is('dieselfde boek sonder soort wys wel', kanWys({ title: 'Hoppie Boek 1', pdfUrl: 'https://x/p.pdf' }), true)
+}
+
 console.log(`\n${reg} reg, ${val} vals\n`)
 process.exit(val ? 1 : 0)

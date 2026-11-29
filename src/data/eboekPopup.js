@@ -41,6 +41,7 @@
 
 import { sorteerNuutsteBo } from './eboekeVolgorde.js'
 import { isEngels } from './engelsBoeke.js'
+import { isInkleur } from './inkleurBoeke.js'
 
 /* Dieselfde verstek as die e-boekblad s'n (sien `BOOKS` in Meer.jsx). Sonder
    hulle wys die opspringer 'n leë kring: `EbookPopup` teken `book.color` en
@@ -62,6 +63,8 @@ export function kanWys(boek) {
      Dieselfde `isEngels()` as daardie blad, sodat die twee nooit uitmekaar
      dryf nie — 'n ontbrekende `taal` bly Afrikaans en word steeds gewys. */
   if (isEngels(boek)) return false
+  /* En nooit 'n kinder-INKLEURBOEK nie — hy woon by die kinderboeke. */
+  if (isInkleur(boek)) return false
   if (!String(boek.title || '').trim()) return false
   return !!String(boek.pdfUrl || '').trim()
 }

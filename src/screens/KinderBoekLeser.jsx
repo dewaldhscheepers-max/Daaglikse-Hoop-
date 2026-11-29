@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import './KinderBoekLeser.css'
 import { kinderBoekSkakel } from '../data/kinderBoekSkakel'
+import { sinskas } from '../data/inkleurBoeke'
 
 export default function KinderBoekLeser({ book, onClose }) {
   const [currentPage, setCurrentPage]       = useState(0)
@@ -13,6 +14,18 @@ export default function KinderBoekLeser({ book, onClose }) {
   const audioRef           = useRef(null)
 
   const totalPages = book.pages.length
+
+  /* "Gly jou vinger" — tot die mens een keer self vorentoe gegaan het, op
+     enige toestel. Daarna nooit weer nie (dieselfde vorm as Reels se wenk). */
+  const [swiepGesien, setSwiepGesien] = useState(() => {
+    try { return localStorage.getItem('kb_swiep_gesien') === '1' } catch { return false }
+  })
+  useEffect(() => {
+    if (currentPage > 0 && !swiepGesien) {
+      setSwiepGesien(true)
+      try { localStorage.setItem('kb_swiep_gesien', '1') } catch {}
+    }
+  }, [currentPage, swiepGesien])
 
   // ── On mount: count read once per book per device ──
   useEffect(() => {
@@ -161,16 +174,6 @@ export default function KinderBoekLeser({ book, onClose }) {
             {/* Colored fallback shown when image is missing */}
             <div className="kbl-page-fallback" />
 
-            {/* Parent tip only on the cover page */}
-            {i === 0 && (
-              <div
-                className="kbl-parent-tip"
-                onClick={e => e.stopPropagation()}
-              >
-                <span className="kbl-parent-tip-label">Vir die grootmens:</span>
-                {' '}Lees die sin. Doen die aksie saam. Herhaal daarna die waarheid.
-              </div>
-            )}
           </div>
         ))}
       </div>
@@ -183,7 +186,7 @@ export default function KinderBoekLeser({ book, onClose }) {
           </svg>
         </button>
 
-        <span className="kbl-page-indicator">{currentPage + 1} van {totalPages}</span>
+        <span className="kbl-kop-titel">{sinskas(book.title)}</span>
 
         {book.audioUrl && (
           <button
@@ -215,23 +218,41 @@ export default function KinderBoekLeser({ book, onClose }) {
         </button>
       </div>
 
-      {/* ── Side arrows (hidden at first/last page) ── */}
-      {currentPage > 0 && (
-        <button
-          className="kbl-arrow kbl-arrow-left"
-          onClick={goBack}
-          aria-label="Vorige bladsy"
-        >
-          ‹
-        </button>
-      )}
-      <button
-        className={`kbl-arrow kbl-arrow-right${currentPage === totalPages - 1 ? ' kbl-arrow-last' : ''}`}
-        onClick={goForward}
-        aria-label={currentPage === totalPages - 1 ? 'Klaar' : 'Volgende bladsy'}
-      >
-        {currentPage === totalPages - 1 ? '✓' : '›'}
-      </button>
+      {/* ── Die onderste strook: ONDER die prent, nooit daaroor nie ──
+          Dewald, 29 November 2026: die pyltjies het die prent bedek, en die
+          "Vir die grootmens"-reël het oor die voorblad se titel gestaan. Albei
+          woon nou hier. Die pyltjies bly: 'n ouma met 'n 2-jarige op die skoot
+          druk eerder as om te swiep. */}
+      <div className="kbl-voet">
+        <div className="kbl-voet-ry">
+          <button
+            className="kbl-arrow"
+            onClick={goBack}
+            disabled={currentPage === 0}
+            aria-label="Vorige bladsy"
+          >
+            ‹
+          </button>
+          <span className="kbl-page-indicator">{currentPage + 1} van {totalPages}</span>
+          <button
+            className={`kbl-arrow${currentPage === totalPages - 1 ? ' kbl-arrow-last' : ''}`}
+            onClick={goForward}
+            aria-label={currentPage === totalPages - 1 ? 'Klaar' : 'Volgende bladsy'}
+          >
+            {currentPage === totalPages - 1 ? '✓' : '›'}
+          </button>
+        </div>
+        <div className="kbl-voet-teks">
+          {!swiepGesien ? (
+            <span className="kbl-swiep">
+              <span className="kbl-swiep-hand" aria-hidden="true">👆</span>
+              Gly jou vinger na links vir die volgende prent
+            </span>
+          ) : currentPage === 0 ? (
+            <span><b className="kbl-parent-tip-label">Vir die grootmens:</b> Lees die sin. Doen die aksie saam. Herhaal daarna die waarheid.</span>
+          ) : null}
+        </div>
+      </div>
 
       {/* ── Resume prompt ── */}
       {showResume && (

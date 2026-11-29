@@ -18,6 +18,7 @@ import { KINDER_BOEKE } from '../data/kinderBoeke'
 import { sorteerNuutsteBo } from '../data/eboekeVolgorde'
 import { groepeerBoeke } from '../data/eboekGroepe'
 import { isEngels } from '../data/engelsBoeke'
+import { isInkleur, inkleurBoekeUit } from '../data/inkleurBoeke'
 import { ToetsKnoppie } from '../components/KennisgewingKnoppie'
 import { huidigeToken } from '../data/kennisgewingLees'
 
@@ -329,7 +330,9 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
       Object.entries(bookOverrides)
         /* Engelse boeke woon op /english, nie hier nie — hulle sou andersins
            dubbel wys, op twee blaaie, vir dieselfde leser. Sien engelsBoeke.js. */
-        .filter(([id, d]) => !STATIC_IDS.has(id) && d.title && !isEngels(d))
+        /* Net so die kinder-INKLEURBOEKE: hulle woon op die kinderboekblad.
+           Sien inkleurBoeke.js. */
+        .filter(([id, d]) => !STATIC_IDS.has(id) && d.title && !isEngels(d) && !isInkleur(d))
         .map(([id, d]) => {
           const isRG = id === 'rustelose-gedagtes' || (d.title || '').toLowerCase().includes('rustelose')
           return { id, color: '#EDE8F8', emoji: '📚', ...d, ...(isRG ? { badge: 'NUUT', isRG: true } : {}) }
@@ -452,14 +455,14 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
           <div className="kinder-promo-row">
             <div className="kinder-promo-text">
               <span className="kinder-promo-badge">NUUT</span>
-              <h2 className="kinder-promo-title">Klein Hartjies, Groot Waarhede</h2>
+              <h2 className="kinder-promo-title">Vir klein kinders</h2>
               {/* Die slagreël ("Lees saam. Beweeg saam...") en die telling is op
                   12 September 2026 uitgehaal — Dewald: *"maak die kinder eboeke
                   kaart kleiner... verwyder die woorde."* Die kaart het vier
                   stukke teks gedra en soos die hoofsaak van die blad gelyk. Die
                   naam, een sin en die knoppie sê alles wat 'n mens moet weet om
                   te besluit of sy wil kyk. */}
-              <p className="kinder-promo-subtitle">Interaktiewe Bybelse prenteboeke vir kinders van 2–5 jaar.</p>
+              <p className="kinder-promo-subtitle">Gratis Afrikaanse Bybelprenteboeke vir kinders van 2–5 jaar.</p>
             </div>
             <div className="kinder-promo-covers" aria-hidden="true">
               {[KINDER_BOEKE[0], KINDER_BOEKE[3], KINDER_BOEKE[4]].map((b, i) => (
@@ -700,7 +703,15 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
       </div>
 
       {showKinderBibloteek && (
-        <KinderBibloteek beginBoek={kinderBeginBoek} onClose={() => { setShowKinderBibloteek(false); setKinderBeginBoek(null) }} />
+        <KinderBibloteek
+          beginBoek={kinderBeginBoek}
+          /* Die inkleurboeke kom uit DIESELFDE `books`-luisteraar as die e-boeke,
+             en die gewone FreeBookModal hieronder (z-index 10000, bo die
+             biblioteek se 9000) doen die e-posvorm en die aflaai. */
+          inkleurBoeke={inkleurBoekeUit(bookOverrides)}
+          opInkleur={b => setActiveBook(b)}
+          onClose={() => { setShowKinderBibloteek(false); setKinderBeginBoek(null) }}
+        />
       )}
 
       {showLeesplanne && (

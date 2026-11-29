@@ -11,6 +11,7 @@ import { videoBronUit } from '../data/videoBron'
 import { subscribeToNotifications, isSamsungBrowser } from '../firebase'
 import { BOOKS as STATIC_BOOKS } from '../data/books'
 import { isEngels } from '../data/engelsBoeke'
+import { isInkleur } from '../data/inkleurBoeke'
 import './Admin.css'
 import { reekseUit, stelReeksGelyk } from '../data/reekse'
 /* Die opspringer se boeklys hou ses uur. Laai Dewald 'n boek op, moet hy nie
@@ -467,6 +468,9 @@ export default function Admin({ onClose }) {
   /* Merk 'n nuwe boek as ENGELS — dan woon hy op /english, nie op die
      Afrikaanse e-boekblad nie. Sien engelsBoeke.js. */
   const [newEngels, setNewEngels] = useState(false)
+  /* 'n Kinder-inkleurboek: dieselfde oplaai, maar hy wys by die kinderboeke
+     en nie op die e-boekblad nie. Sien src/data/inkleurBoeke.js. */
+  const [newInkleur, setNewInkleur] = useState(false)
   const [addingBook, setAddingBook] = useState(false)
   const [bookAdded, setBookAdded] = useState(false)
   /* Watter boek se skrap-vraag oop is, en of die skryf loop. Sien skrapBoek. */
@@ -779,6 +783,7 @@ export default function Admin({ onClose }) {
         /* Engels → /english. Ons skryf die veld NET wanneer dit Engels is; 'n
            ontbrekende veld lees as Afrikaans (die verstek). Sien engelsBoeke.js. */
         ...(newEngels ? { taal: 'en' } : {}),
+        ...(newInkleur ? { soort: 'inkleur' } : {}),
         /* Sodat die blad weet wat nuut is. Die id dra reeds `-${Date.now()}`
            en `boekTyd()` kan dit daaruit lees — hierdie veld is die
            betroubare een, en dit is die enigste manier om 'n boek later te
@@ -787,7 +792,7 @@ export default function Admin({ onClose }) {
         createdAt: new Date().toISOString(),
       })
       vergeetBoeke()
-      setNewTitle(''); setNewDesc(''); setNewValue(''); setNewEmoji('📚'); setNewEngels(false)
+      setNewTitle(''); setNewDesc(''); setNewValue(''); setNewEmoji('📚'); setNewEngels(false); setNewInkleur(false)
       setBookAdded(true)
       setTimeout(() => setBookAdded(false), 3000)
     } catch (e) { alert('Kon nie boek byvoeg nie: ' + e.message) }
@@ -1360,6 +1365,14 @@ export default function Admin({ onClose }) {
                   🌍 Engelse boek (wys op /english)
                 </label>
               </div>
+              <div className="admin-field">
+                <label>
+                  <input type="checkbox" checked={newInkleur}
+                         onChange={e => setNewInkleur(e.target.checked)}
+                         style={{ marginRight: 8 }} />
+                  🖍️ Inkleurboek vir kinders (wys by die kinderboeke, nie by die e-boeke nie)
+                </label>
+              </div>
               {bookAdded && <div className="admin-success">✅ Boek bygevoeg! Laai nou cover en PDF op.</div>}
               <button className="admin-save-btn" onClick={handleAddBook} disabled={addingBook}>
                 {addingBook ? 'Byvoeg...' : '+ Voeg boek by'}
@@ -1404,7 +1417,7 @@ export default function Admin({ onClose }) {
                       {/* WAAR die boek wys — sodat niemand hoef te raai nie. */}
                       {!staticIds.has(book.id) && (
                         <div className="admin-note-meta" style={{ marginTop: 2 }}>
-                          {isEngels(book) ? '🌍 Op /english' : '🇿🇦 Op Afrikaans'}
+                          {isInkleur(book) ? '🖍️ Inkleurboek · by die kinderboeke' : isEngels(book) ? '🌍 Op /english' : '🇿🇦 Op Afrikaans'}
                         </div>
                       )}
                       {(isPdfUploading || isCoverUploading) && (
@@ -1471,6 +1484,30 @@ export default function Admin({ onClose }) {
                                   vergeetBoeke()
                                 }}
                                 title={t === 'en' ? 'Wys hierdie boek op /english' : 'Wys hierdie boek op die Afrikaanse e-boekblad'}
+                              >
+                                {gekies ? '✓ ' : ''}{etiket}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+                      {/* ── Waar die boek woon: TWEE knoppies, soos die taal ── */}
+                      {!staticIds.has(book.id) && (
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          {[['eboek', '📚 E-boek'], ['inkleur', '🖍️ Inkleurboek']].map(([s, etiket]) => {
+                            const gekies = (s === 'inkleur') === isInkleur(book)
+                            return (
+                              <button
+                                key={s}
+                                className="admin-pdf-btn"
+                                style={gekies ? undefined : { background: 'transparent', color: 'var(--purple, #5B4E8C)', border: '1.5px solid currentColor' }}
+                                aria-pressed={gekies}
+                                onClick={() => {
+                                  if (gekies) return
+                                  setDoc(doc(db, 'books', book.id), { soort: s === 'inkleur' ? 'inkleur' : '' }, { merge: true })
+                                  vergeetBoeke()
+                                }}
+                                title={s === 'inkleur' ? 'Wys hierdie boek by die kinderboeke onder Inkleurboeke' : 'Wys hierdie boek op die e-boekblad'}
                               >
                                 {gekies ? '✓ ' : ''}{etiket}
                               </button>
