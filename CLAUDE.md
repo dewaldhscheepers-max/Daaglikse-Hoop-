@@ -3074,8 +3074,10 @@ Dewald, 29 November 2026. Twee afdelings op `KinderBibloteek.jsx`, met 'n kort,
 helder kop ("Vir klein kinders"):
 
 * **Inkleurboeke** is gewone e-boeke met `soort: 'inkleur'`
-  (`src/data/inkleurBoeke.js`). Dieselfde admin-oplaai (die 🖍️-merkie, of die
-  📚/🖍️-knoppies per boek), dieselfde `FreeBookModal` (e-pos, dan "🖍️ Laai af
+  (`src/data/inkleurBoeke.js`). Dieselfde admin-oplaai — bo-aan die 🧒
+  Kinders-oortjie (titel, dan 🖼 Cover en ↑ PDF), of die 🖍️-merkie en die
+  📚/🖍️-knoppies in 📚 Boeke; die PDF- en cover-insette staan daarom BUITE die
+  oortjies in Admin.jsx, dieselfde `FreeBookModal` (e-pos, dan "🖍️ Laai af
   en druk (A4)"), dieselfde teller. Hulle wys NOOIT op die e-boekblad of in die
   "nuwe e-boek"-opspringer nie. Die lys kom uit Meer.jsx se eie
   `books`-luisteraar, as 'n prop.

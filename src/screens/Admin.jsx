@@ -765,7 +765,7 @@ export default function Admin({ onClose }) {
   }
 
   // ── Add a new book ──
-  async function handleAddBook() {
+  async function handleAddBook({ inkleur = false } = {}) {
     if (!newTitle.trim()) { alert('Titel is verpligtend'); return }
     setAddingBook(true)
     try {
@@ -783,7 +783,7 @@ export default function Admin({ onClose }) {
         /* Engels → /english. Ons skryf die veld NET wanneer dit Engels is; 'n
            ontbrekende veld lees as Afrikaans (die verstek). Sien engelsBoeke.js. */
         ...(newEngels ? { taal: 'en' } : {}),
-        ...(newInkleur ? { soort: 'inkleur' } : {}),
+        ...(newInkleur || inkleur ? { soort: 'inkleur' } : {}),
         /* Sodat die blad weet wat nuut is. Die id dra reeds `-${Date.now()}`
            en `boekTyd()` kan dit daaruit lees — hierdie veld is die
            betroubare een, en dit is die enigste manier om 'n boek later te
@@ -1374,17 +1374,13 @@ export default function Admin({ onClose }) {
                 </label>
               </div>
               {bookAdded && <div className="admin-success">✅ Boek bygevoeg! Laai nou cover en PDF op.</div>}
-              <button className="admin-save-btn" onClick={handleAddBook} disabled={addingBook}>
+              <button className="admin-save-btn" onClick={() => handleAddBook()} disabled={addingBook}>
                 {addingBook ? 'Byvoeg...' : '+ Voeg boek by'}
               </button>
 
               <div className="admin-section-title" style={{ marginTop: 24 }}>Alle boeke ({allBooks.length})</div>
               <div className="admin-books-note">Laai cover en PDF op vir elke boek.</div>
 
-              <input ref={pdfInputRef} type="file" accept=".pdf,application/pdf"
-                style={{ display: 'none' }} onChange={handlePdfUpload} />
-              <input ref={coverInputRef} type="file" accept="image/*"
-                style={{ display: 'none' }} onChange={handleCoverUpload} />
 
               {allBooks.map(book => {
                 const override          = bookOverrides[book.id]
@@ -2002,8 +1998,75 @@ export default function Admin({ onClose }) {
           )}
 
 
+          {/* Die PDF- en cover-insette staan BUITE die oortjies: die Boeke- en die
+              Kinders-oortjie (inkleurboeke) gebruik albei dieselfde oplaai. */}
+          <input ref={pdfInputRef} type="file" accept=".pdf,application/pdf"
+            style={{ display: 'none' }} onChange={handlePdfUpload} />
+          <input ref={coverInputRef} type="file" accept="image/*"
+            style={{ display: 'none' }} onChange={handleCoverUpload} />
+
           {/* ── KINDERS TAB ── */}
-          {activeTab === 'kinders' && <KinderAdmin geheim={geheim} />}
+          {activeTab === 'kinders' && (
+            <>
+              {/* ── Inkleurboeke ── Dewald, 29 November 2026: "Why cant i upload
+                  it in admin onder die huidige tab kinders." Dieselfde boeke as
+                  die 🖍️-merkie in 📚 Boeke (`soort: 'inkleur'` in `books`), net
+                  hier waar 'n mens hulle soek. Sien src/data/inkleurBoeke.js. */}
+              <div className="admin-section">
+                <div className="admin-section-title">🖍️ Inkleurboeke</div>
+                <div className="admin-books-note">
+                  Hulle wys op die kinderboekblad onder "Inkleurboeke". Wie een druk, gee sy e-pos en kry
+                  die PDF om te druk — net soos 'n e-boek.
+                </div>
+                <div className="admin-field">
+                  <label>Titel</label>
+                  <input value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="bv. Wow! Jesus is gebore!" />
+                </div>
+                {bookAdded && <div className="admin-success">✅ Bygevoeg! Laai nou die cover en die PDF hieronder op.</div>}
+                <button className="admin-save-btn" disabled={addingBook}
+                        onClick={() => handleAddBook({ inkleur: true })}>
+                  {addingBook ? 'Byvoeg...' : '+ Voeg inkleurboek by'}
+                </button>
+
+                {(() => {
+                  const inkleur = Object.entries(bookOverrides)
+                    .filter(([, d]) => isInkleur(d) && d.title)
+                    .map(([id, d]) => ({ id, emoji: '🖍️', ...d }))
+                    .sort((a, b) => String(b.createdAt || b.id).localeCompare(String(a.createdAt || a.id)))
+                  if (!inkleur.length) return <div className="admin-books-note" style={{ marginTop: 12 }}>Nog geen inkleurboeke nie.</div>
+                  return inkleur.map(book => {
+                    const busyPdf   = pdfUploading === book.id
+                    const busyCover = coverUploading === book.id
+                    return (
+                      <div key={book.id} className="admin-book-row" style={{ marginTop: 10 }}>
+                        <div className="admin-book-icon">
+                          {book.coverUrl
+                            ? <img src={book.coverUrl} alt="" style={{ width: 36, height: 50, borderRadius: 6, objectFit: 'cover' }} />
+                            : '🖍️'}
+                        </div>
+                        <div className="admin-note-info">
+                          <div className="admin-note-title">{book.title}</div>
+                          <div className="admin-note-meta">
+                            {busyPdf ? `PDF ${pdfProgress}%...`
+                              : busyCover ? `Cover ${coverProgress}%...`
+                              : pdfSaved === book.id ? '✅ PDF opgelaai!'
+                              : coverSaved === book.id ? '✅ Cover opgelaai!'
+                              : [book.coverUrl ? 'Cover ✓' : 'Geen cover', book.pdfUrl ? 'PDF ✓' : 'Geen PDF'].join(' · ')}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <button className="admin-pdf-btn" disabled={busyCover} onClick={() => triggerCoverUpload(book)}>🖼 Cover</button>
+                          <button className="admin-pdf-btn" disabled={busyPdf} onClick={() => triggerPdfUpload(book)}>↑ PDF</button>
+                        </div>
+                      </div>
+                    )
+                  })
+                })()}
+              </div>
+
+              <KinderAdmin geheim={geheim} />
+            </>
+          )}
           {activeTab === 'volgjesus' && <VolgJesusAdmin geheim={geheim} />}
           {activeTab === 'reels'   && <ReelsAdmin geheim={geheim} />}
           {activeTab === 'sorg'    && <SorgAdmin geheim={geheim} />}
