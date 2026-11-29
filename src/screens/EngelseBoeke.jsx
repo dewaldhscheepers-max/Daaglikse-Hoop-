@@ -8,6 +8,7 @@ import { openbareEngelseBoeke } from '../data/engelseBoekeOpenbaar'
 import { CAMPAIGN } from '../data/campaign'
 import DonationCard from '../components/DonationCard'
 import FreeBookModal from '../components/FreeBookModal'
+import { isInheemseApp } from '../data/inheemsBrug'
 import './EngelseBoeke.css'
 
 /* Dewald, 10 Oktober 2026: *"As ek engelse eboek share moet dit die link deel
@@ -348,7 +349,14 @@ export default function EngelseBoeke({ onClose, isInstalled, installPrompt }) {
                     {b.desc && <p className="en-desc">{b.desc}</p>}
                     <div className="en-foot">
                       {claimedMap[b.id] && b.pdfUrl
-                        ? <a href={b.pdfUrl} target="_blank" rel="noopener noreferrer" className="en-read">📖 Read free</a>
+                        ? <a href={b.pdfUrl} target="_blank" rel="noopener noreferrer" className="en-read"
+                             onClick={e => {
+                               /* In the app: the window downloads to Downloads,
+                                  with Open and Print — never the browser. */
+                               if (!isInheemseApp()) return
+                               e.preventDefault()
+                               setActiveBook(b)
+                             }}>📖 Read free</a>
                         : <button className="en-read" onClick={() => setActiveBook(b)}>📖 Read free</button>}
                       <button className="en-deel" onClick={() => deelBoek(b)} aria-label={`Share ${b.title}`}>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"

@@ -28,8 +28,11 @@ import { haalNotas, notasVir, haalBoeke, boekMetPdf } from '../data/sorgWag'
 import { hoopVir } from '../data/sorgVideos'
 import SorgVideo from './SorgVideo'
 import './SorgWag.css'
+import { usePdfInApp } from './usePdfInApp'
 
 export default function SorgWag({ onderwerp = 'ander', videoData = null }) {
+  /* In die Android-app: Downloads + die app se eie leser, nie die blaaier nie. */
+  const pdf = usePdfInApp()
   const [notas, setNotas] = useState(null)
   const [boeke, setBoeke] = useState(null)
 
@@ -91,15 +94,17 @@ export default function SorgWag({ onderwerp = 'ander', videoData = null }) {
             href={boek.pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={e => pdf.opKlik(e, boek.pdfUrl, boek.title)}
           >
             <span className="sw-boek-ikoon" aria-hidden="true">{boek.emoji || '📖'}</span>
             <span className="sw-boek-teks">
               <span className="sw-boek-titel">{boek.title}</span>
-              <span className="sw-boek-fyn">Maak oop en laai af — gratis</span>
+              <span className="sw-boek-fyn">{pdf.besig ? 'Besig…' : 'Maak oop en laai af — gratis'}</span>
             </span>
           </a>
         </div>
       )}
+      {pdf.element}
     </div>
   )
 }

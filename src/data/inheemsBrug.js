@@ -187,7 +187,7 @@ export async function laaiPdfAf(url, naam) {
     try {
       await Filesystem.downloadFile({ url: String(url), path: p.path, directory: p.directory, recursive: true })
       const { uri } = await Filesystem.getUri({ path: p.path, directory: p.directory })
-      return { ok: true, gestoor: p.gestoor, plek: p.plek, uri }
+      return { ok: true, gestoor: p.gestoor, plek: p.plek, uri, path: p.path, directory: p.directory }
     } catch (e) {
       console.warn(`PDF na ${p.directory} het misluk:`, e)
     }
@@ -195,11 +195,26 @@ export async function laaiPdfAf(url, naam) {
   return { ok: false }
 }
 
+/* Lees 'n afgelaaide PDF terug as grepe, vir die app se EIE leser
+   (PdfLeser.jsx). Dewald: *"As ek op oopmaak kliek hoekom maak dit nie oop
+   nie hoekom wys dit ek kan dit share op whatsapp."* Die app het geen manier
+   om 'n ander app reguit met 'n lêer oop te maak nie (daarvoor moet 'n nuwe
+   weergawe na Google Play), dus wys die app die PDF self. */
+export async function leesPdf(path, directory) {
+  const r = await Filesystem.readFile({ path, directory })
+  const data = r && r.data
+  if (data instanceof Blob) return new Uint8Array(await data.arrayBuffer())
+  const bin = atob(String(data || ''))
+  const grepe = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) grepe[i] = bin.charCodeAt(i)
+  return grepe
+}
+
 /* Die foon se venster met die lêer: oopmaak (Notes, 'n PDF-leser), Drive,
    Print, WhatsApp. Toemaak is geen fout nie. */
 export async function deelLeer(uri) {
   try {
-    await Share.share({ files: [uri], dialogTitle: 'Maak oop of druk' })
+    await Share.share({ files: [uri], dialogTitle: 'Druk' })
   } catch (e) {
     if (!isKanselleer(e)) console.warn('Deel het misluk:', e)
   }

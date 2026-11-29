@@ -50,7 +50,9 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['books/**'],
+        /* Die PDF-leser (pdf.js) word net gehaal wanneer iemand 'n boek in die
+           app OOPMAAK — nie vooraf by elke installasie nie. */
+        globIgnores: ['books/**', 'assets/PdfLeser-*'],
         rollupFormat: 'iife',
       }
     })

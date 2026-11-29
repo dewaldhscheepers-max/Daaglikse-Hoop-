@@ -3262,13 +3262,25 @@ getoets kan word nie. **`src/data/inheemsBrug.js` doen niks in 'n blaaier
 nie** — moenie daaraan verander sonder om `kykInheemsBrug.mjs` te loop nie.
 
 **'n PDF in die app gaan NIE meer na die blaaier nie** (29 November 2026,
-Dewald: *"Al die boeke vat my na a browser toe"*). Dit was so sedert die app
-bestaan — 'n Storage-skakel is 'n ander werf en Capacitor gee dit aan Chrome of
-Samsung Internet. Nou laai die app self af (`laaiPdfAf()` in `inheemsBrug.js`:
-`Filesystem.downloadFile` na die foon se **Downloads** (`ExternalStorage` + `Download/`; anders Documents, dan die kas), en die venster sê waar hy is; "Maak oop of druk" wys die foon se deel-venster: Notes, Drive,
-druk). FreeBookModal se knoppies en die e-boekblad se "📥 Laai af" roep dit; buite
-die app, of as die aflaai misluk, maak die skakel oop soos altyd. Geen nuwe
-app-weergawe nodig nie — Filesystem en Share sit reeds in die app.
+Dewald: *"Al die boeke vat my na a browser toe"*, toe *"Hoekom nie net soos al die
+ander programme dit onder downloads stoor?"* en *"As ek op oopmaak kliek hoekom
+maak dit nie oop nie hoekom wys dit ek kan dit share op whatsapp"*). Dit was so
+sedert die app bestaan — 'n Storage-skakel is 'n ander werf en Capacitor gee dit
+aan die blaaier. Nou, in die app:
+
+* **aflaai** (`laaiPdfAf()` in `inheemsBrug.js`): `Filesystem.downloadFile` na
+  die foon se **Downloads** (`ExternalStorage` + `Download/`), anders Documents,
+  dan die kas;
+* die knoppie word *"✅ Gestoor op jou foon in Downloads"* met **📖 Maak oop** en
+  **🖨️ Druk**. "Maak oop" wys die boek in die app se EIE leser
+  (`src/components/PdfLeser.jsx`, pdf.js, lui gelaai en NIE vooraf gekas nie —
+  `globIgnores`); 'n app kan nie 'n ander app reguit met 'n lêer oopmaak sonder
+  'n nuwe weergawe op Google Play nie. "Druk" is die foon se deel-venster, waar
+  'Print' staan, en die skerm sê dit;
+* dit loop deur FreeBookModal (gewone, A4, inkleur, Engels), die e-boekblad en
+  /english se "Laai af"/"Read free" (wat in die app die venster oopmaak), en Dra
+  Mekaar se "Lees ook" (`usePdfInApp`). Buite die app, of as die aflaai misluk,
+  maak die skakel oop soos altyd. Geen nuwe app-weergawe nodig nie.
 
 **Sonder internet wys die app sy EIE blad** (`server.errorPath` →
 `android-web/index.html`). Google Play het 106 op 2 November 2026 geweier omdat

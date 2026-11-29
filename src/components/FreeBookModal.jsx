@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import './FreeBookModal.css'
-import { laaiPdfAf, deelLeer, isInheemseApp } from '../data/inheemsBrug'
+import { laaiPdfAf, deelLeer, leesPdf, isInheemseApp } from '../data/inheemsBrug'
+/* Die app se eie PDF-leser — LUI, met pdf.js daarin: wie nooit 'n boek in die
+   app oopmaak nie, laai dit nooit af nie. */
+const PdfLeser = lazy(() => import('./PdfLeser'))
 
 /* ── Die gratis-boek-venster ──
  *
@@ -35,10 +38,19 @@ const WOORDE = {
     privaat:      '🔒 Jou besonderhede word veilig bewaar.',
     klaarTitel:   'Jou boek is gereed!',
     klaarSub:     "Ons het ook 'n kopie na jou e-pos gestuur.",
-    laai:         (t) => `📥 Laai ${t} af`,
-    laaiFoon:     '📱 Lees op my foon',
-    laaiA4:       '🖨️ A4 om te druk',
-    laaiDruk:     '🖍️ Laai af en druk (A4)',
+    /* Die knoppies sê wat hulle DOEN (Dewald: "Maak die knoppies sin").
+       Ná die aflaai word die knoppie 'n boodskap met "Maak oop" en "Druk". */
+    laaiEen:      '📥 Laai die boek af',
+    laaiInkleur:  '📥 Laai af (A4)',
+    laaiFoon:     '📱 Laai af vir my foon',
+    laaiA4:       '🖨️ Laai af om te druk (A4)',
+    gestoor:      (p) => `✅ Gestoor op jou foon in ${p}`,
+    afgelaai:     '✅ Afgelaai',
+    oopmaak:      '📖 Maak oop',
+    foonNaam:     'foon',
+    druk:         '🖨️ Druk',
+    drukWenk:     "By Druk: kies 'Print' in die lys wat oopmaak.",
+    leesFout:     "Ons kon nie die boek oopmaak nie. Dit is wel in Downloads gestoor.",
     komBinnekort: 'Hierdie boek word binnekort beskikbaar. Kyk jou e-pos.',
     deel:         "🔗 Deel met 'n vriend",
     gekopieer:    '✓ Gekopieer!',
@@ -69,10 +81,17 @@ const WOORDE = {
     privaat:      '🔒 Your details are kept safe.',
     klaarTitel:   'Your book is ready!',
     klaarSub:     'We also sent a copy to your inbox.',
-    laai:         (t) => `📥 Download ${t}`,
-    laaiFoon:     '📱 Read on my phone',
-    laaiA4:       '🖨️ A4 to print',
-    laaiDruk:     '🖍️ Download and print (A4)',
+    laaiEen:      '📥 Download the book',
+    laaiInkleur:  '📥 Download (A4)',
+    laaiFoon:     '📱 Download for my phone',
+    laaiA4:       '🖨️ Download to print (A4)',
+    gestoor:      (p) => `✅ Saved on your phone in ${p}`,
+    afgelaai:     '✅ Downloaded',
+    oopmaak:      '📖 Open',
+    foonNaam:     'phone',
+    druk:         '🖨️ Print',
+    drukWenk:     "For Print: choose 'Print' in the list that opens.",
+    leesFout:     "We couldn't open the book. It is saved in Downloads.",
     komBinnekort: 'This book is coming soon. Check your email.',
     deel:         '🔗 Share with a friend',
     gekopieer:    '✓ Copied!',
@@ -188,29 +207,46 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
   const displayA4     = result?.pdfUrlA4 ?? book.pdfUrlA4 ?? null
   const displayTitle  = result?.title  || book.title
 
-  /* In die Android-APP gaan 'n PDF-skakel nie meer na die blaaier nie: die app
-     laai dit self af en wys die foon se venster (Notes, Drive, druk). Misluk
-     dit, maak die skakel oop soos altyd — sien `laaiPdfAf` in inheemsBrug.js.
-     Buite die app gebeur hier niks: die <a> doen sy gewone werk. */
-  const [pdfBesig, setPdfBesig] = useState(false)
-  /* { gestoor, uri } ná 'n aflaai in die app — die skerm sê waar hy is en
-     bied "Maak oop of druk" aan. */
-  const [pdfKlaar, setPdfKlaar] = useState(null)
-  function opPdf(e, url, agtervoegsel = '') {
+  /* ── In die Android-APP: aflaai na Downloads, dan "Maak oop" en "Druk" ──
+     'n PDF-skakel gaan nie na die blaaier nie: die app laai self af
+     (`laaiPdfAf`), en die knoppie word 'n boodskap met twee knoppies —
+     "📖 Maak oop" wys die boek in die app se EIE leser (PdfLeser), "🖨️ Druk"
+     maak die foon se venster oop waar 'Print' staan. Misluk die aflaai, maak
+     die skakel oop soos altyd. Buite die app doen die <a> sy gewone werk. */
+  const [besig, setBesig] = useState(null)          // sleutel van die weergawe wat laai
+  const [klaar, setKlaar] = useState({})            // { foon|a4: { gestoor, plek, uri, path, directory } }
+  const [leser, setLeser] = useState(null)          // { grepe, titel, uri }
+  const [leesFout, setLeesFout] = useState(false)
+
+  function opPdf(e, w) {
     if (!isInheemseApp()) return
     e.preventDefault()
-    if (pdfBesig) return
-    setPdfBesig(true)
-    laaiPdfAf(url, `${displayTitle || 'daaglikse-hoop'}${agtervoegsel}`)
+    if (besig) return
+    setBesig(w.sleutel)
+    laaiPdfAf(w.url, `${displayTitle || 'daaglikse-hoop'}${w.agter}`)
       .then(r => {
-        if (!r.ok) { window.location.href = url; return }
-        setPdfKlaar(r)
-        /* Net in die kas (ouer Android)? Dan is die venster die enigste pad
-           om hom te stoor, dus maak dit dadelik oop. */
-        if (!r.gestoor) deelLeer(r.uri)
+        if (!r.ok) { window.location.href = w.url; return }
+        setKlaar(k => ({ ...k, [w.sleutel]: r }))
       })
-      .finally(() => setPdfBesig(false))
+      .finally(() => setBesig(null))
   }
+
+  async function maakOop(r) {
+    setLeesFout(false)
+    try {
+      const grepe = await leesPdf(r.path, r.directory)
+      setLeser({ grepe, titel: displayTitle, uri: r.uri })
+    } catch {
+      setLeesFout(true)
+    }
+  }
+
+  const isInkleur = book.soort === 'inkleur'
+  const weergawes = displayPdfUrl ? [
+    { sleutel: 'foon', url: displayPdfUrl, agter: '',
+      etiket: displayA4 ? t.laaiFoon : isInkleur ? t.laaiInkleur : t.laaiEen },
+    ...(displayA4 ? [{ sleutel: 'a4', url: displayA4, agter: '-A4', etiket: t.laaiA4 }] : []),
+  ] : []
 
   return (
     <div className="fb-backdrop" onClick={handleBackdropClick}>
@@ -291,46 +327,43 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
             <h2 className="fb-title">{t.klaarTitel}</h2>
             <p className="fb-sub">{t.klaarSub}</p>
 
-            {displayPdfUrl && displayA4 ? (
+            {weergawes.length > 0 ? (
               <div className="fb-weergawes" style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
-                <a href={displayPdfUrl} target="_blank" rel="noopener noreferrer"
-                   onClick={e => opPdf(e, displayPdfUrl)}
-                   className="fb-btn-primary fb-weergawe-foon" style={{ textDecoration: 'none', textAlign: 'center' }}>
-                  {pdfBesig ? t.besig : t.laaiFoon}
-                </a>
-                <a href={displayA4} target="_blank" rel="noopener noreferrer"
-                   onClick={e => opPdf(e, displayA4, '-A4')}
-                   className="fb-btn-primary fb-weergawe-a4" style={{ textDecoration: 'none', textAlign: 'center' }}>
-                  {pdfBesig ? t.besig : t.laaiA4}
-                </a>
+                {weergawes.map(w => {
+                  const r = klaar[w.sleutel]
+                  if (r) return (
+                    <div key={w.sleutel} className="fb-pdf-klaar" style={{ textAlign: 'center' }}>
+                      <p className="fb-sub" style={{ margin: '0 0 8px' }}>
+                        {r.gestoor ? t.gestoor(r.plek) : t.afgelaai}
+                        {displayA4 ? ` (${w.sleutel === 'a4' ? 'A4' : t.foonNaam})` : ''}
+                      </p>
+                      <div style={{ display: 'flex', gap: 10 }}>
+                        <button className="fb-btn-primary" style={{ flex: 1 }} onClick={() => maakOop(r)}>{t.oopmaak}</button>
+                        <button className="fb-btn-primary" style={{ flex: 1 }} onClick={() => deelLeer(r.uri)}>{t.druk}</button>
+                      </div>
+                    </div>
+                  )
+                  return (
+                    <a key={w.sleutel} href={w.url} target="_blank" rel="noopener noreferrer"
+                       onClick={e => opPdf(e, w)}
+                       className={`fb-btn-primary fb-weergawe-${w.sleutel}`}
+                       style={{ textDecoration: 'none', textAlign: 'center' }}>
+                      {besig === w.sleutel ? t.besig : w.etiket}
+                    </a>
+                  )
+                })}
+                {Object.keys(klaar).length > 0 && <p className="fb-privacy" style={{ margin: 0 }}>{t.drukWenk}</p>}
+                {leesFout && <p className="fb-error" style={{ margin: 0 }}>{t.leesFout}</p>}
               </div>
-            ) : displayPdfUrl ? (
-              <a
-                href={displayPdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={e => opPdf(e, displayPdfUrl)}
-                className="fb-btn-primary"
-                style={{ textDecoration: 'none', textAlign: 'center' }}
-              >
-                {/* 'n Inkleurboek se knoppie sê wat om te doen: druk dit. */}
-                {pdfBesig ? t.besig : book.soort === 'inkleur' ? t.laaiDruk : t.laai(displayTitle)}
-              </a>
             ) : (
               <p className="fb-sub">{t.komBinnekort}</p>
             )}
 
-            {pdfKlaar && (
-              <div className="fb-pdf-klaar" style={{ width: '100%', textAlign: 'center', margin: '4px 0 2px' }}>
-                <p className="fb-sub" style={{ margin: '0 0 8px' }}>
-                  {pdfKlaar.gestoor
-                    ? <>✅ Gestoor op jou foon onder <b>{pdfKlaar.plek}</b>.</>
-                    : '✅ Afgelaai. Kies hieronder waar om dit te stoor of oop te maak.'}
-                </p>
-                <button className="fb-btn-primary" onClick={() => deelLeer(pdfKlaar.uri)}>
-                  {book.soort === 'inkleur' ? '🖨️ Maak oop of druk' : '📖 Maak oop'}
-                </button>
-              </div>
+            {leser && (
+              <Suspense fallback={null}>
+                <PdfLeser grepe={leser.grepe} titel={leser.titel} taal={taal}
+                          onClose={() => setLeser(null)} opDruk={() => deelLeer(leser.uri)} />
+              </Suspense>
             )}
 
             <button className="fb-btn-share" onClick={handleShare}>

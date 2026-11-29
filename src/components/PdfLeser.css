@@ -1,0 +1,100 @@
+/* Die app se eie PDF-leser — bo die gratis-boek-venster (10000). Geen
+   backdrop-filter, geen transform of opacity op :active (CLAUDE.md, Android). */
+.pdfl {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 10050;
+  background: #2b2b33;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdfl-kop {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+  background: #1a1a2e;
+  color: #fff;
+}
+
+.pdfl-titel {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdfl-knop {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pdfl-knop:active { background: rgba(255, 255, 255, 0.28); }
+.pdfl-druk { background: #FFD666; color: #1B2C7A; }
+.pdfl-druk:active { background: #F2C53D; }
+
+.pdfl-lyf {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px calc(env(safe-area-inset-bottom, 0px) + 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Die BLADSY se houer dra die skaduwee en die wit grond; die doek self kry
+   geen border-radius nie (dit dwing 'n maskerlaag op Android). */
+.pdfl-bladsy {
+  width: 100%;
+  max-width: 900px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.pdfl-doek {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pdfl-boodskap {
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-body);
+  font-size: 15px;
+  text-align: center;
+  margin-top: 40px;
+  padding: 0 20px;
+}
+
+.pdfl-teller {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  margin: 0 auto;
+  width: max-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(26, 26, 46, 0.85);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
