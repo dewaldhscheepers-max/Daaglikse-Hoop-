@@ -3265,7 +3265,7 @@ nie** — moenie daaraan verander sonder om `kykInheemsBrug.mjs` te loop nie.
 Dewald: *"Al die boeke vat my na a browser toe"*). Dit was so sedert die app
 bestaan — 'n Storage-skakel is 'n ander werf en Capacitor gee dit aan Chrome of
 Samsung Internet. Nou laai die app self af (`laaiPdfAf()` in `inheemsBrug.js`:
-`Filesystem.downloadFile` na Documents › Daaglikse Hoop (anders die kas), en die venster sê waar hy is; "Maak oop of druk" wys die foon se deel-venster: Notes, Drive,
+`Filesystem.downloadFile` na die foon se **Downloads** (`ExternalStorage` + `Download/`; anders Documents, dan die kas), en die venster sê waar hy is; "Maak oop of druk" wys die foon se deel-venster: Notes, Drive,
 druk). FreeBookModal se knoppies en die e-boekblad se "📥 Laai af" roep dit; buite
 die app, of as die aflaai misluk, maak die skakel oop soos altyd. Geen nuwe
 app-weergawe nodig nie — Filesystem en Share sit reeds in die app.

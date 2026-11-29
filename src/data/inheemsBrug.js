@@ -157,38 +157,42 @@ export function isInheemseApp() {
   try { return Capacitor.isNativePlatform() } catch { return false }
 }
 
-/* Waar die PDF op die foon land. Dewald, dieselfde middag, met die deel-venster
-   op die skerm: *"Dit download nie op die foon nie."* Die eerste weergawe het
-   net in die app se KAS geskryf (onsigbaar). Nou eers die foon se openbare
-   Documents-vouer — op Android 11 en later mag 'n app sy eie lêers daar skryf
-   sonder 'n toestemmingsvraag, en die mediaskandeerder sit hom in Lêers / My
-   Files. Kan dit nie (ouer Android), val dit terug op die kas. */
-export const PDF_VOUER = 'Daaglikse Hoop'
-export const PDF_PLEK = 'Lêers › Documents › Daaglikse Hoop'
+/* Waar die PDF op die foon land: DOWNLOADS, soos elke blaaier en app.
+ *
+ * Dewald, dieselfde middag: *"Dit download nie op die foon nie"*, en toe ek dit
+ * in Documents gesit het: *"Hoekom nie net soos al die ander programme en
+ * browsers dit onder downloads stoor?"* Hy was reg.
+ *
+ * Die Filesystem-inprop ken geen "Downloads"-gids nie, maar wel die foon se
+ * wortel (`ExternalStorage` = /storage/emulated/0), dus is die pad
+ * `Download/<naam>.pdf`. Op Android 11 en later mag 'n app sy eie lêers daar
+ * skryf sonder 'n toestemmingsvraag, en die mediaskandeerder sit hom in die
+ * foon se Downloads/Aflaaie. Kan dit nie (ouer Android), probeer Documents, en
+ * dan die app se kas — dan maak die venster dadelik oop om self te stoor. */
+export const PDF_PLEK = 'Downloads'
 
-/* Laai 'n PDF af in die APP. Gee { ok, gestoor, uri }: `gestoor` sê of hy in
-   Documents staan (anders net in die kas), `uri` is vir die deel-venster.
-   `ok: false` buite die app of as alles misluk — dan maak die skerm die skakel
-   oop soos altyd. */
+/* Laai 'n PDF af in die APP. Gee { ok, gestoor, plek, uri }: `gestoor` sê of
+   hy op 'n plek staan waar die mens hom kan vind (`plek`), `uri` is vir die
+   deel-venster. `ok: false` buite die app of as alles misluk — dan maak die
+   skerm die skakel oop soos altyd. */
 export async function laaiPdfAf(url, naam) {
   if (!isInheemseApp() || !url) return { ok: false }
   const pad = veiligeNaam(naam || 'daaglikse-hoop', 'application/pdf')
-  try {
-    const p = `${PDF_VOUER}/${pad}`
-    await Filesystem.downloadFile({ url: String(url), path: p, directory: Directory.Documents, recursive: true })
-    const { uri } = await Filesystem.getUri({ path: p, directory: Directory.Documents })
-    return { ok: true, gestoor: true, uri }
-  } catch (e) {
-    console.warn('Documents nie moontlik nie, die kas:', e)
+  const pogings = [
+    { path: `Download/${pad}`, directory: Directory.ExternalStorage, plek: 'Downloads', gestoor: true },
+    { path: `Daaglikse Hoop/${pad}`, directory: Directory.Documents, plek: 'Documents › Daaglikse Hoop', gestoor: true },
+    { path: pad, directory: Directory.Cache, plek: '', gestoor: false },
+  ]
+  for (const p of pogings) {
+    try {
+      await Filesystem.downloadFile({ url: String(url), path: p.path, directory: p.directory, recursive: true })
+      const { uri } = await Filesystem.getUri({ path: p.path, directory: p.directory })
+      return { ok: true, gestoor: p.gestoor, plek: p.plek, uri }
+    } catch (e) {
+      console.warn(`PDF na ${p.directory} het misluk:`, e)
+    }
   }
-  try {
-    await Filesystem.downloadFile({ url: String(url), path: pad, directory: Directory.Cache })
-    const { uri } = await Filesystem.getUri({ path: pad, directory: Directory.Cache })
-    return { ok: true, gestoor: false, uri }
-  } catch (e) {
-    console.warn('PDF-aflaai in die app het misluk:', e)
-    return { ok: false }
-  }
+  return { ok: false }
 }
 
 /* Die foon se venster met die lêer: oopmaak (Notes, 'n PDF-leser), Drive,

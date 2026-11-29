@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import './FreeBookModal.css'
-import { laaiPdfAf, deelLeer, isInheemseApp, PDF_PLEK } from '../data/inheemsBrug'
+import { laaiPdfAf, deelLeer, isInheemseApp } from '../data/inheemsBrug'
 
 /* ── Die gratis-boek-venster ──
  *
@@ -324,7 +324,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
               <div className="fb-pdf-klaar" style={{ width: '100%', textAlign: 'center', margin: '4px 0 2px' }}>
                 <p className="fb-sub" style={{ margin: '0 0 8px' }}>
                   {pdfKlaar.gestoor
-                    ? <>✅ Gestoor op jou foon:<br /><b>{PDF_PLEK}</b></>
+                    ? <>✅ Gestoor op jou foon onder <b>{pdfKlaar.plek}</b>.</>
                     : '✅ Afgelaai. Kies hieronder waar om dit te stoor of oop te maak.'}
                 </p>
                 <button className="fb-btn-primary" onClick={() => deelLeer(pdfKlaar.uri)}>
