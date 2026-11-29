@@ -94,7 +94,7 @@ export default function SorgWag({ onderwerp = 'ander', videoData = null }) {
             href={boek.pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={e => pdf.opKlik(e, boek.pdfUrl, boek.title)}
+            onClick={e => pdf.opKlik(e, boek.pdfUrl, boek.title, boek.id)}
           >
             <span className="sw-boek-ikoon" aria-hidden="true">{boek.emoji || '📖'}</span>
             <span className="sw-boek-teks">

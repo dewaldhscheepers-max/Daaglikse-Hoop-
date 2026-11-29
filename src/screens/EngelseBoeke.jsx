@@ -8,7 +8,7 @@ import { openbareEngelseBoeke } from '../data/engelseBoekeOpenbaar'
 import { CAMPAIGN } from '../data/campaign'
 import DonationCard from '../components/DonationCard'
 import FreeBookModal from '../components/FreeBookModal'
-import { isAfgelaai } from '../data/pdfAflaai'
+import { isAfgelaai, kaartBladsy } from '../data/pdfAflaai'
 import './EngelseBoeke.css'
 
 /* Dewald, 10 Oktober 2026: *"As ek engelse eboek share moet dit die link deel
@@ -351,7 +351,7 @@ export default function EngelseBoeke({ onClose, isInstalled, installPrompt }) {
                       {/* The window downloads, in the app AND the browser; once
                           downloaded the button just opens it. */}
                       <button className="en-read" onClick={() => setActiveBook(b)}>
-                        {claimedMap[b.id] && isAfgelaai(b) ? '📖 Open' : '📖 Read free'}
+                        {claimedMap[b.id] && kaartBladsy(b) ? `📖 Continue · p. ${kaartBladsy(b)}` : claimedMap[b.id] && isAfgelaai(b) ? '📖 Open' : '📖 Read free'}
                       </button>
                       <button className="en-deel" onClick={() => deelBoek(b)} aria-label={`Share ${b.title}`}>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"

@@ -14,7 +14,7 @@ export function usePdfInApp(taal = 'af') {
   const [besig, setBesig] = useState(false)
   const [leser, setLeser] = useState(null)
 
-  function opKlik(e, url, titel) {
+  function opKlik(e, url, titel, boekId) {
     if (!isInheemseApp() || !url) return
     e.preventDefault()
     if (besig) return
@@ -22,7 +22,7 @@ export function usePdfInApp(taal = 'af') {
     laaiPdfAf(url, titel)
       .then(async r => {
         if (!r.ok) { window.location.href = url; return }
-        try { setLeser({ grepe: await leesPdf(r.path, r.directory), titel, uri: r.uri }) }
+        try { setLeser({ grepe: await leesPdf(r.path, r.directory), titel, uri: r.uri, boekId }) }
         catch { deelLeer(r.uri) }
       })
       .finally(() => setBesig(false))
@@ -31,7 +31,8 @@ export function usePdfInApp(taal = 'af') {
   const element = leser ? (
     <Suspense fallback={null}>
       <PdfLeser grepe={leser.grepe} titel={leser.titel} taal={taal}
-                onClose={() => setLeser(null)} />
+                onClose={() => setLeser(null)}
+                onthou={leser.boekId ? { boekId: leser.boekId, sleutel: 'foon' } : undefined} />
     </Suspense>
   ) : null
 

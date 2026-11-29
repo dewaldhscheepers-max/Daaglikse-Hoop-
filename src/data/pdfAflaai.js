@@ -89,3 +89,43 @@ export function direkteWeergawe(boek, stoor) {
   if (a4 && !boek.pdfUrl) return 'a4'
   return null
 }
+
+/* ── Waar sy laaste gelees het ──
+ *
+ * Dewald, 29 November 2026: *"maak oop waar hulle laaste gelees het"* — vir
+ * ELKE boek dieselfde. Die leser (PdfLeser) skryf die bladsy terwyl sy blaai
+ * (`fb_blad_<boek>_<foon|a4>`), en maak die volgende keer daar oop. Elke
+ * weergawe het sy eie bladsy: 365 Dae se foonweergawe het 1 325 bladsye en die
+ * A4 584, dus is "bladsy 47" in die een nie bladsy 47 in die ander nie.
+ *
+ * Net op die FOON, nooit op 'n bediener nie: ons weet nie wie wat lees nie. */
+export function bladSleutel(boekId, sleutel) {
+  return `fb_blad_${String(boekId || '')}_${sleutel === 'a4' ? 'a4' : 'foon'}`
+}
+
+/* Die laaste bladsy, of 1. 'n Stukkende of vreemde waarde is 1 — dan begin die
+   boek voor, wat altyd werk. */
+export function kryBladsy(boekId, sleutel, stoor) {
+  const s = berg(stoor)
+  if (!s || !boekId) return 1
+  let n
+  try { n = Number(s.getItem(bladSleutel(boekId, sleutel))) } catch { return 1 }
+  return Number.isInteger(n) && n >= 1 && n <= 100000 ? n : 1
+}
+
+export function onthouBladsy(boekId, sleutel, n, stoor) {
+  const s = berg(stoor)
+  if (!s || !boekId) return
+  const b = Math.floor(Number(n))
+  if (!Number.isFinite(b) || b < 1 || b > 100000) return
+  try { s.setItem(bladSleutel(boekId, sleutel), String(b)) } catch {}
+}
+
+/* Die bladsy vir die KAART se "Lees verder · bl. n", of 0 as daar niks te sê
+   is nie (nog nie afgelaai nie, by bladsy 1, of twee weergawes om uit te kies). */
+export function kaartBladsy(boek, stoor) {
+  const s = direkteWeergawe(boek, stoor)
+  if (!s) return 0
+  const n = kryBladsy(boek.id, s, stoor)
+  return n > 1 ? n : 0
+}

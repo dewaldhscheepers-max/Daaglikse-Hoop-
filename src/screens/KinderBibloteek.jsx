@@ -4,7 +4,7 @@ import { boekeWatWys } from '../data/kinderBoekeWys'
 import KinderBoekLeser from './KinderBoekLeser'
 import { kinderBoekSkakel } from '../data/kinderBoekSkakel'
 import { sinskas } from '../data/inkleurBoeke'
-import { isAfgelaai } from '../data/pdfAflaai'
+import { isAfgelaai, kaartBladsy } from '../data/pdfAflaai'
 import './KinderBibloteek.css'
 
 async function shareBook(book) {
@@ -84,7 +84,7 @@ function InkleurKaart({ boek, opDruk }) {
         <p className="kb-book-age">{boek.ageRange || 'Druk en kleur in'}</p>
         <div className="kb-book-actions">
           <button className="kb-read-btn kb-inkleur-btn" onClick={e => { e.stopPropagation(); opDruk() }}>
-            {isAfgelaai(boek) ? '📖 Maak oop' : 'Laai af en druk'}
+            {kaartBladsy(boek) ? `📖 Lees verder · bl. ${kaartBladsy(boek)}` : isAfgelaai(boek) ? '📖 Maak oop' : 'Laai af en druk'}
           </button>
         </div>
       </div>

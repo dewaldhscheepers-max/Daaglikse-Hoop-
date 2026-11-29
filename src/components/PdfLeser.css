@@ -98,3 +98,38 @@
   font-weight: 600;
   pointer-events: none;
 }
+
+/* "Jy was by bladsy 47 · Begin voor" — bo-aan die blaaie, onder die kop.
+   Geen transform of opacity nie; dit verskyn en verdwyn net. */
+.pdfl-wenk {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: #1a1a2e;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.pdfl-voor {
+  background: #FFD666;
+  color: #1B2C7A;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pdfl-voor:active { background: #F2C53D; }

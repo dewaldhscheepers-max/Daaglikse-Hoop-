@@ -106,7 +106,7 @@ node src/data/gebedDeel.toets.mjs             # "Bid vir my" se hekke en woorde,
 node src/data/gebedDubbel.toets.mjs           # een druk is EEN versoek + duplikate op die muur, 16 toetse
 node src/data/kinderBoekeWys.toets.mjs        # watter kinderboeke wys, en in watter volgorde
 node src/data/inkleurBoeke.toets.mjs          # die kinder-inkleurboeke + titels in sinskas, 19 toetse
-node src/data/pdfAflaai.toets.mjs             # Druk net vir A4 + 'n afgelaaide boek sê Maak oop, 37 toetse
+node src/data/pdfAflaai.toets.mjs             # Druk net vir A4 + Maak oop + waar sy laaste gelees het, 53 toetse
 node src/data/eboekeVolgorde.toets.mjs        # nuwe e-boeke staan bo, 28 toetse
 node api/_eposStuur.toets.mjs                 # een slegte adres mag nie 99 mense kos nie, 72 toetse
 node api/_eposAfmeld.toets.mjs                # die afmeld-knoppie: skakel, blad, stuur, 54 toetse
@@ -3292,6 +3292,16 @@ aan die blaaier. Nou, in die app:
   `direkteWeergawe`); die leser toe = die venster toe. In die app hou die merkie
   die lêer se PAD en `bestaanLeer` (Filesystem.stat) kyk of hy nog daar is —
   uitgevee in Downloads, dan is die knoppie weer "Laai af";
+* **Die leser maak oop waar sy laaste gelees het** — elke boek, elke weergawe
+  apart (`fb_blad_<boek>_<foon|a4>`, `kryBladsy`/`onthouBladsy`). Dewald:
+  *"maak oop waar hulle laaste gelees het"*. Bo-aan staan ses sekondes lank
+  *"Jy was by bladsy 47"* met **Begin voor**, en die knoppie op die kaart en in
+  die venster sê **"📖 Lees verder · bl. 47"** (`kaartBladsy`). Die huidige
+  bladsy kom uit die ROL-posisie (`bladsyBo`, 'n binêre soek), nie uit die
+  teken-waarnemer nie — dié vuur 600px vooruit. Niks word geskryf voordat die
+  sprong klaar is nie (`herstel`), anders oorskryf "bladsy 1" die plek by die
+  oopmaak. Net op die foon: ons weet nie wie wat lees nie. Blaaiertoets:
+  `kykBladsy.mjs`;
 * **ook in 'n gewone blaaier** (`src/data/pdfBlaaier.js`): die bladsy haal die
   PDF, die blaaier stoor dit in Downloads (`<a download>` op 'n blob), en "Maak
   oop" wys dieselfde PdfLeser. Dit hang aan Storage se CORS, dus word dit eers

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import './FreeBookModal.css'
 import { laaiPdfAf, deelLeer, leesPdf, isInheemseApp, bestaanLeer } from '../data/inheemsBrug'
-import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai, direkteWeergawe } from '../data/pdfAflaai'
+import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai, direkteWeergawe, kryBladsy } from '../data/pdfAflaai'
 import { kanSelfHaal, haalPdf, stoorInBlaaier } from '../data/pdfBlaaier'
 /* Die app se eie PDF-leser — LUI, met pdf.js daarin: wie nooit 'n boek in die
    app oopmaak nie, laai dit nooit af nie. */
@@ -49,6 +49,7 @@ const WOORDE = {
     gestoor:      (p) => `✅ Gestoor op jou foon in ${p}`,
     afgelaai:     '✅ Afgelaai',
     oopmaak:      '📖 Maak oop',
+    leesVerder:   (n) => `📖 Lees verder · bl. ${n}`,
     foonNaam:     'foon',
     druk:         '🖨️ Druk',
     drukWenk:     "By Druk: kies 'Print' in die lys wat oopmaak.",
@@ -93,6 +94,7 @@ const WOORDE = {
     gestoor:      (p) => `✅ Saved on your phone in ${p}`,
     afgelaai:     '✅ Downloaded',
     oopmaak:      '📖 Open',
+    leesVerder:   (n) => `📖 Continue · p. ${n}`,
     foonNaam:     'phone',
     druk:         '🖨️ Print',
     drukWenk:     "For Print: choose 'Print' in the list that opens.",
@@ -315,7 +317,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
       if (e) e.preventDefault()
       try {
         const grepe = await leesPdf(r.path, r.directory)
-        setLeser({ grepe, titel: displayTitle, uri: r.uri, url: w.url, druk })
+        setLeser({ grepe, titel: displayTitle, uri: r.uri, url: w.url, druk, sleutel: w.sleutel })
       } catch {
         setLeesFout(true)
       }
@@ -326,7 +328,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
     setBesig(w.sleutel)
     try {
       const grepe = await haalPdf(w.url)
-      setLeser({ grepe, titel: displayTitle, url: w.url, druk })
+      setLeser({ grepe, titel: displayTitle, url: w.url, druk, sleutel: w.sleutel })
     } catch {
       setLeesFout(true)
     } finally {
@@ -452,7 +454,8 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                            className="fb-btn-primary fb-oopmaak"
                            style={{ flex: 1, textDecoration: 'none', textAlign: 'center' }}
                            onClick={e => maakOop(e, w, r)}>
-                          {besig === w.sleutel ? t.besig : t.oopmaak}
+                          {besig === w.sleutel ? t.besig
+                            : kryBladsy(book.id, w.sleutel) > 1 ? t.leesVerder(kryBladsy(book.id, w.sleutel)) : t.oopmaak}
                         </a>
                         {magD && (
                           <a href={w.url} target="_blank" rel="noopener noreferrer"
@@ -486,7 +489,8 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
               <Suspense fallback={null}>
                 <PdfLeser grepe={leser.grepe} titel={leser.titel} taal={taal}
                           onClose={() => { setLeser(null); if (vanKaart.current) onClose() }}
-                          opDruk={leser.druk ? () => druk(leser, leser.url) : undefined} />
+                          opDruk={leser.druk ? () => druk(leser, leser.url) : undefined}
+                          onthou={{ boekId: book.id, sleutel: leser.sleutel }} />
               </Suspense>
             )}
 

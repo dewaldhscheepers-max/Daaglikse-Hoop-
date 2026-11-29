@@ -1,5 +1,5 @@
 // node src/data/pdfAflaai.toets.mjs
-import { magDruk, aflaaiSleutel, onthouAflaai, kryAflaai, vergeetAflaai, isAfgelaai, direkteWeergawe } from './pdfAflaai.js'
+import { magDruk, aflaaiSleutel, onthouAflaai, kryAflaai, vergeetAflaai, isAfgelaai, direkteWeergawe, bladSleutel, kryBladsy, onthouBladsy, kaartBladsy } from './pdfAflaai.js'
 
 let goed = 0, sleg = 0
 function eis(naam, ja) { if (ja) goed++; else { sleg++; console.log('✗', naam) } }
@@ -87,6 +87,40 @@ eis('vreemde sleutel word foon', aflaaiSleutel('b1', 'x') === 'fb_pdf_b1_foon')
   onthouAflaai('k1', 'foon', { web: true }, s)
   eis('inkleur afgelaai: direk', direkteWeergawe(inkleur, s) === 'foon')
   eis('geen boek', direkteWeergawe(null, s) === null)
+}
+
+// ── Waar sy laaste gelees het ──
+{
+  const s = berging()
+  eis('bladsleutel foon', bladSleutel('b1', 'foon') === 'fb_blad_b1_foon')
+  eis('bladsleutel a4', bladSleutel('b1', 'a4') === 'fb_blad_b1_a4')
+  eis('niks gelees: bladsy 1', kryBladsy('b1', 'foon', s) === 1)
+  onthouBladsy('b1', 'foon', 47, s)
+  eis('onthou 47', kryBladsy('b1', 'foon', s) === 47)
+  eis('ander weergawe eie bladsy', kryBladsy('b1', 'a4', s) === 1)
+  onthouBladsy('b1', 'a4', 12.7, s)
+  eis('breuk word heel', kryBladsy('b1', 'a4', s) === 12)
+  onthouBladsy('b1', 'foon', 0, s); onthouBladsy('b1', 'foon', -3, s); onthouBladsy('b1', 'foon', 'x', s); onthouBladsy('b1', 'foon', NaN, s)
+  eis('gemors oorskryf nie', kryBladsy('b1', 'foon', s) === 47)
+  s.setItem('fb_blad_b9_foon', 'stukkend')
+  eis('stukkende waarde is 1', kryBladsy('b9', 'foon', s) === 1)
+  s.setItem('fb_blad_b9_foon', '0')
+  eis('nul is 1', kryBladsy('b9', 'foon', s) === 1)
+  s.setItem('fb_blad_b9_foon', '999999999')
+  eis('absurd groot is 1', kryBladsy('b9', 'foon', s) === 1)
+  eis('geen id is 1', kryBladsy('', 'foon', s) === 1)
+  eis('kaart: nie afgelaai nie, geen bladsy', kaartBladsy(gewoon, s) === 0)
+  onthouAflaai('b1', 'foon', { web: true }, s)
+  eis('kaart: afgelaai, bladsy 47', kaartBladsy(gewoon, s) === 47)
+  onthouBladsy('b1', 'foon', 1, s)
+  eis('kaart: bladsy 1 sê niks', kaartBladsy(gewoon, s) === 0)
+  onthouAflaai('d1', 'foon', { web: true }, s); onthouAflaai('d1', 'a4', { web: true }, s)
+  onthouBladsy('d1', 'foon', 80, s)
+  eis('kaart: twee weergawes, geen bladsy', kaartBladsy(dae365, s) === 0)
+  const gooi = { getItem() { throw new Error('x') }, setItem() { throw new Error('x') } }
+  let ok = true
+  try { onthouBladsy('b1', 'foon', 5, gooi) } catch { ok = false }
+  eis('stukkende berging', ok && kryBladsy('b1', 'foon', gooi) === 1)
 }
 
 console.log(`${goed} goed, ${sleg} sleg`)

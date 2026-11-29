@@ -21,15 +21,16 @@ import { useEffect, useRef, useState } from 'react'
 import * as pdfjs from 'pdfjs-dist'
 import werker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import './PdfLeser.css'
+import { kryBladsy, onthouBladsy } from '../data/pdfAflaai'
 
 pdfjs.GlobalWorkerOptions.workerSrc = werker
 
 const WOORDE = {
-  af: { terug: 'Terug', druk: '🖨️ Druk', laai: 'Besig om die boek oop te maak…', fout: 'Ons kon nie die boek oopmaak nie. Dit is wel in Downloads gestoor.', bladsy: (n, t) => `${n} van ${t}` },
-  en: { terug: 'Back', druk: '🖨️ Print', laai: 'Opening the book…', fout: "We couldn't open the book. It is saved in Downloads.", bladsy: (n, t) => `${n} of ${t}` },
+  af: { terug: 'Terug', druk: '🖨️ Druk', laai: 'Besig om die boek oop te maak…', fout: 'Ons kon nie die boek oopmaak nie. Dit is wel in Downloads gestoor.', bladsy: (n, t) => `${n} van ${t}`, was: (n) => `Jy was by bladsy ${n}`, voor: 'Begin voor' },
+  en: { terug: 'Back', druk: '🖨️ Print', laai: 'Opening the book…', fout: "We couldn't open the book. It is saved in Downloads.", bladsy: (n, t) => `${n} of ${t}`, was: (n) => `You were on page ${n}`, voor: 'Start over' },
 }
 
-function Bladsy({ doc, nommer, breedte, verhouding, opSigbaar }) {
+function Bladsy({ doc, nommer, breedte, verhouding }) {
   const doek = useRef(null)
   const houer = useRef(null)
   const [geteken, setGeteken] = useState(false)
@@ -39,7 +40,7 @@ function Bladsy({ doc, nommer, breedte, verhouding, opSigbaar }) {
     if (!el) return
     const w = new IntersectionObserver(inskrywings => {
       for (const i of inskrywings) {
-        if (i.isIntersecting) { opSigbaar(nommer); if (!geteken) teken() }
+        if (i.isIntersecting && !geteken) teken()
       }
     }, { rootMargin: '600px 0px' })
     w.observe(el)
@@ -74,7 +75,31 @@ function Bladsy({ doc, nommer, breedte, verhouding, opSigbaar }) {
   )
 }
 
-export default function PdfLeser({ grepe, titel, taal = 'af', onClose, opDruk }) {
+/* ── Waar sy laaste gelees het ──
+ *
+ * Dewald: *"maak oop waar hulle laaste gelees het"*. `onthou` is
+ * { boekId, sleutel } — die leser lees die bladsy by oopmaak (`kryBladsy`),
+ * rol daarheen, en skryf elke nuwe bladsy terwyl sy blaai (`onthouBladsy`).
+ *
+ * Die huidige bladsy kom uit die ROL-posisie (die bladsy wat bo-aan die skerm
+ * staan, met 'n binêre soek oor 1 325 bladsye), nie uit die waarnemer wat
+ * teken nie: daardie een vuur 600px vooruit en sou 'n bladsy onthou wat sy nog
+ * nie gesien het nie. En niks word geskryf voordat die sprong klaar is nie —
+ * anders oorskryf "bladsy 1" die plek op die oomblik dat die boek oopmaak. */
+function bladsyBo(lyf) {
+  const kinders = lyf.querySelectorAll('.pdfl-bladsy')
+  if (!kinders.length) return 1
+  const y = lyf.scrollTop + lyf.clientHeight * 0.3
+  let lo = 0, hi = kinders.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (kinders[mid].offsetTop <= y) lo = mid
+    else hi = mid - 1
+  }
+  return lo + 1
+}
+
+export default function PdfLeser({ grepe, titel, taal = 'af', onClose, opDruk, onthou }) {
   const t = WOORDE[taal] || WOORDE.af
   const [doc, setDoc] = useState(null)
   const [verhoudings, setVerhoudings] = useState([])
@@ -82,6 +107,9 @@ export default function PdfLeser({ grepe, titel, taal = 'af', onClose, opDruk })
   const [huidige, setHuidige] = useState(1)
   const lyf = useRef(null)
   const [breedte, setBreedte] = useState(0)
+  const begin = useRef(onthou ? kryBladsy(onthou.boekId, onthou.sleutel) : 1)
+  const herstel = useRef(false)              // die sprong na die laaste bladsy is klaar
+  const [wenk, setWenk] = useState(0)        // "Jy was by bladsy n", of 0
 
   useEffect(() => {
     let dood = false
@@ -114,6 +142,47 @@ export default function PdfLeser({ grepe, titel, taal = 'af', onClose, opDruk })
     return () => w.disconnect()
   }, [])
 
+  /* Spring EEN keer na die laaste bladsy sodra die bladsye daar staan. */
+  useEffect(() => {
+    if (!doc || !(breedte > 0) || herstel.current) return
+    const el = lyf.current
+    const n = Math.min(begin.current, doc.numPages)
+    requestAnimationFrame(() => {
+      const kinders = el ? el.querySelectorAll('.pdfl-bladsy') : []
+      if (n > 1 && kinders[n - 1]) {
+        el.scrollTop = kinders[n - 1].offsetTop - 12
+        setHuidige(n)
+        setWenk(n)
+      }
+      herstel.current = true
+    })
+  }, [doc, breedte])
+
+  /* Die wenk gaan vanself weg. */
+  useEffect(() => {
+    if (!wenk) return
+    const k = setTimeout(() => setWenk(0), 6000)
+    return () => clearTimeout(k)
+  }, [wenk])
+
+  function opRol() {
+    const el = lyf.current
+    if (!el || !doc || !herstel.current) return
+    const n = bladsyBo(el)
+    if (n !== huidige) {
+      setHuidige(n)
+      if (onthou) onthouBladsy(onthou.boekId, onthou.sleutel, n)
+    }
+  }
+
+  function beginVoor() {
+    const el = lyf.current
+    if (el) el.scrollTop = 0
+    setHuidige(1)
+    setWenk(0)
+    if (onthou) onthouBladsy(onthou.boekId, onthou.sleutel, 1)
+  }
+
   return (
     <div className="pdfl" role="dialog" aria-label={titel}>
       <div className="pdfl-kop">
@@ -121,13 +190,19 @@ export default function PdfLeser({ grepe, titel, taal = 'af', onClose, opDruk })
         <div className="pdfl-titel">{titel}</div>
         {opDruk && <button className="pdfl-knop pdfl-druk" onClick={opDruk}>{t.druk}</button>}
       </div>
-      <div className="pdfl-lyf" ref={lyf}>
+      <div className="pdfl-lyf" ref={lyf} onScroll={opRol}>
         {fout && <p className="pdfl-boodskap">{t.fout}</p>}
         {!fout && !doc && <p className="pdfl-boodskap">{t.laai}</p>}
         {doc && breedte > 0 && verhoudings.map((v, i) => (
-          <Bladsy key={i} doc={doc} nommer={i + 1} breedte={breedte} verhouding={v} opSigbaar={setHuidige} />
+          <Bladsy key={i} doc={doc} nommer={i + 1} breedte={breedte} verhouding={v} />
         ))}
       </div>
+      {wenk > 0 && (
+        <div className="pdfl-wenk" role="status">
+          <span>{t.was(wenk)}</span>
+          <button className="pdfl-voor" onClick={beginVoor}>{t.voor}</button>
+        </div>
+      )}
       {doc && <div className="pdfl-teller">{t.bladsy(huidige, doc.numPages)}</div>}
     </div>
   )
