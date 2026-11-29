@@ -2,7 +2,8 @@
  *
  * Vir plekke wat 'n boek met EEN druk oopmaak (Dra Mekaar se "Lees ook").
  * Buite die app doen dit niks — die <a> maak die skakel oop soos altyd. In die
- * app: `laaiPdfAf` (Downloads), dan die app se eie leser met 'n Druk-knoppie.
+ * app: `laaiPdfAf` (Downloads), dan die app se eie leser — SONDER Druk: dit is
+ * gewone e-boeke in foongrootte (pdfAflaai.js, `magDruk`).
  * Misluk die aflaai, maak die skakel oop soos voorheen. Sien inheemsBrug.js. */
 import { useState, lazy, Suspense } from 'react'
 import { laaiPdfAf, leesPdf, deelLeer, isInheemseApp } from '../data/inheemsBrug'
@@ -30,7 +31,7 @@ export function usePdfInApp(taal = 'af') {
   const element = leser ? (
     <Suspense fallback={null}>
       <PdfLeser grepe={leser.grepe} titel={leser.titel} taal={taal}
-                onClose={() => setLeser(null)} opDruk={() => deelLeer(leser.uri)} />
+                onClose={() => setLeser(null)} />
     </Suspense>
   ) : null
 

@@ -210,6 +210,17 @@ export async function leesPdf(path, directory) {
   return grepe
 }
 
+/* Staan 'n afgelaaide lêer nog op die foon? Die venster onthou 'n aflaai
+   (pdfAflaai.js); het die mens hom in Downloads uitgevee, moet die knoppie
+   weer "Laai af" wees en nie 'n "Maak oop" wat niks oopmaak nie. Kan ons nie
+   vra nie (buite die app), is die antwoord ja — dan probeer "Maak oop" en sê
+   eerlik as dit misluk. */
+export async function bestaanLeer(path, directory) {
+  if (!isInheemseApp() || !path || !directory) return true
+  try { await Filesystem.stat({ path, directory }); return true }
+  catch { return false }
+}
+
 /* Die foon se venster met die lêer: oopmaak (Notes, 'n PDF-leser), Drive,
    Print, WhatsApp. Toemaak is geen fout nie. */
 export async function deelLeer(uri) {

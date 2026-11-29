@@ -10,7 +10,7 @@ import { collection, onSnapshot, doc } from 'firebase/firestore'
 import { CAMPAIGN } from '../data/campaign'
 import DonationCard from '../components/DonationCard'
 import FreeBookModal from '../components/FreeBookModal'
-import { isInheemseApp } from '../data/inheemsBrug'
+import { isAfgelaai } from '../data/pdfAflaai'
 import './Meer.css'
 import './HuiseVanHoop.css'
 import KinderBibloteek from './KinderBibloteek'
@@ -41,7 +41,6 @@ function ShareIcon({ size = 15 }) {
 }
 
 function FreeBookCard({ book, claimed, onClaim, onDeel }) {
-  const pdfUrl = book.pdfUrl
   return (
     <div className="book-card">
       <div className="book-cover" style={{ background: book.coverUrl ? 'transparent' : book.color }}>
@@ -63,18 +62,13 @@ function FreeBookCard({ book, claimed, onClaim, onDeel }) {
         <p className="book-desc">{book.desc}</p>
         <div className="book-footer">
           {claimed
-            /* Met 'n A4-weergawe gaan die knoppie na die venster met die TWEE
-               keuses (foon / druk) in plaas van reguit na een lêer. */
-            ? pdfUrl && !book.pdfUrlA4
-              ? <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="btn-free book-buy-btn"
-                   onClick={e => {
-                     /* In die app: nie die blaaier nie. Die venster (op sy
-                        klaar-stap) laai af, stoor en sê waar — sien laaiPdfAf. */
-                     if (!isInheemseApp()) return
-                     e.preventDefault()
-                     onClaim()
-                   }}>📥 Laai af</a>
-              : <button className="btn-free book-buy-btn" onClick={onClaim}>📥 Laai af</button>
+            /* Die venster doen die aflaai, in die app EN in die blaaier (sien
+               FreeBookModal). Is die boek reeds afgelaai, sê die knoppie wat
+               hy doen: "Maak oop" — Dewald: "as hul dit klaar afgelaai het moet
+               daar nie weer staan aflaai nie net maak oop." */
+            ? <button className="btn-free book-buy-btn" onClick={onClaim}>
+                {isAfgelaai(book) ? '📖 Maak oop' : '📥 Laai af'}
+              </button>
             : <button className="btn-primary book-buy-btn" onClick={onClaim}>Kry gratis →</button>
           }
           {/* ── DEEL ──
@@ -732,6 +726,7 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
       {activeBook && (
         <FreeBookModal
           book={activeBook}
+          oopDadelik={isAfgelaai(activeBook)}
           installPrompt={installPrompt}
           isInstalled={isInstalled}
           onClose={() => {

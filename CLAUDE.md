@@ -106,6 +106,7 @@ node src/data/gebedDeel.toets.mjs             # "Bid vir my" se hekke en woorde,
 node src/data/gebedDubbel.toets.mjs           # een druk is EEN versoek + duplikate op die muur, 16 toetse
 node src/data/kinderBoekeWys.toets.mjs        # watter kinderboeke wys, en in watter volgorde
 node src/data/inkleurBoeke.toets.mjs          # die kinder-inkleurboeke + titels in sinskas, 19 toetse
+node src/data/pdfAflaai.toets.mjs             # Druk net vir A4 + 'n afgelaaide boek sê Maak oop, 37 toetse
 node src/data/eboekeVolgorde.toets.mjs        # nuwe e-boeke staan bo, 28 toetse
 node api/_eposStuur.toets.mjs                 # een slegte adres mag nie 99 mense kos nie, 72 toetse
 node api/_eposAfmeld.toets.mjs                # die afmeld-knoppie: skakel, blad, stuur, 54 toetse
@@ -3271,16 +3272,40 @@ aan die blaaier. Nou, in die app:
 * **aflaai** (`laaiPdfAf()` in `inheemsBrug.js`): `Filesystem.downloadFile` na
   die foon se **Downloads** (`ExternalStorage` + `Download/`), anders Documents,
   dan die kas;
-* die knoppie word *"✅ Gestoor op jou foon in Downloads"* met **📖 Maak oop** en
-  **🖨️ Druk**. "Maak oop" wys die boek in die app se EIE leser
+* die knoppie word *"✅ Gestoor op jou foon in Downloads"* met **📖 Maak oop**.
+  "Maak oop" wys die boek in die app se EIE leser
   (`src/components/PdfLeser.jsx`, pdf.js, lui gelaai en NIE vooraf gekas nie —
   `globIgnores`); 'n app kan nie 'n ander app reguit met 'n lêer oopmaak sonder
-  'n nuwe weergawe op Google Play nie. "Druk" is die foon se deel-venster, waar
-  'Print' staan, en die skerm sê dit;
-* dit loop deur FreeBookModal (gewone, A4, inkleur, Engels), die e-boekblad en
-  /english se "Laai af"/"Read free" (wat in die app die venster oopmaak), en Dra
-  Mekaar se "Lees ook" (`usePdfInApp`). Buite die app, of as die aflaai misluk,
-  maak die skakel oop soos altyd. Geen nuwe app-weergawe nodig nie.
+  'n nuwe weergawe op Google Play nie;
+* **🖨️ Druk net vir A4** (`magDruk` in `src/data/pdfAflaai.js`): 'n inkleurboek
+  en 'n boek se A4-weergawe (365 Dae). Dewald: *"Die gewone eboeke is nie a4
+  nie... Dis gemaak om op foon te lees. Net die a4 moet druk."* 'n Gewone e-boek,
+  die foonweergawe van 365 Dae en Dra Mekaar se "Lees ook" kry GEEN Druk nie —
+  nie in die venster nie en nie in die leser nie. In die app is Druk die foon se
+  deel-venster ('Print' staan daar); in 'n blaaier maak dit die PDF in die
+  blaaier oop;
+* **'n Afgelaaide boek sê "📖 Maak oop", nooit weer "Laai af" nie.** Dewald: *"as
+  hul dit klaar afgelaai het moet daar nie weer staan aflaai nie net maak oop."*
+  Die foon onthou dit (`fb_pdf_<boek>_<foon|a4>`, `onthouAflaai`), en die kaart
+  op die e-boekblad, /english en die kinderblad lees dit (`isAfgelaai`). Met een
+  weergawe maak die kaart die leser DADELIK oop (`oopDadelik`,
+  `direkteWeergawe`); die leser toe = die venster toe. In die app hou die merkie
+  die lêer se PAD en `bestaanLeer` (Filesystem.stat) kyk of hy nog daar is —
+  uitgevee in Downloads, dan is die knoppie weer "Laai af";
+* **ook in 'n gewone blaaier** (`src/data/pdfBlaaier.js`): die bladsy haal die
+  PDF, die blaaier stoor dit in Downloads (`<a download>` op 'n blob), en "Maak
+  oop" wys dieselfde PdfLeser. Dit hang aan Storage se CORS, dus word dit eers
+  GETOETS (`kanSelfHaal`) voordat iemand druk — 'n venster wat ná 'n mislukte
+  haal oopmaak, blokkeer die blaaier. Mag ons nie, doen die skakel sy ou werk
+  (die PDF in die blaaier oopmaak) en tel dit steeds as afgelaai. `haalPdf` gee
+  altyd 'n KOPIE: pdf.js vat die grepe na sy werker en die tweede "Maak oop" sou
+  leeg wees;
+* dit loop deur FreeBookModal (gewone, A4, inkleur, Engels), die e-boekblad,
+  /english en die kinderblad (wat almal die venster oopmaak), en Dra Mekaar se
+  "Lees ook" (`usePdfInApp`, net in die app). Misluk die aflaai, maak die skakel
+  oop soos altyd. Geen nuwe app-weergawe nodig nie. Blaaiertoets:
+  `kykPdfKnoppies.mjs` (app met vals Capacitor via Vite-aliasse in
+  `node_modules/.toets/pdf.config.mjs`, en blaaier met en sonder CORS).
 
 **Sonder internet wys die app sy EIE blad** (`server.errorPath` →
 `android-web/index.html`). Google Play het 106 op 2 November 2026 geweier omdat

@@ -1,6 +1,8 @@
-import { useState, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import './FreeBookModal.css'
-import { laaiPdfAf, deelLeer, leesPdf, isInheemseApp } from '../data/inheemsBrug'
+import { laaiPdfAf, deelLeer, leesPdf, isInheemseApp, bestaanLeer } from '../data/inheemsBrug'
+import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai, direkteWeergawe } from '../data/pdfAflaai'
+import { kanSelfHaal, haalPdf, stoorInBlaaier } from '../data/pdfBlaaier'
 /* Die app se eie PDF-leser — LUI, met pdf.js daarin: wie nooit 'n boek in die
    app oopmaak nie, laai dit nooit af nie. */
 const PdfLeser = lazy(() => import('./PdfLeser'))
@@ -50,7 +52,10 @@ const WOORDE = {
     foonNaam:     'foon',
     druk:         '🖨️ Druk',
     drukWenk:     "By Druk: kies 'Print' in die lys wat oopmaak.",
+    drukWenkBlaaier: 'By Druk: die boek maak in die blaaier oop — druk daar op 🖨️ of in die spyskaart (⋮).',
+    afgelaaiBlaaier: '✅ Afgelaai — dit is in jou Downloads',
     leesFout:     "Ons kon nie die boek oopmaak nie. Dit is wel in Downloads gestoor.",
+    leesFoutBlaaier: 'Ons kon nie die boek nou oopmaak nie. Kyk jou verbinding en probeer weer.',
     komBinnekort: 'Hierdie boek word binnekort beskikbaar. Kyk jou e-pos.',
     deel:         "🔗 Deel met 'n vriend",
     gekopieer:    '✓ Gekopieer!',
@@ -91,7 +96,10 @@ const WOORDE = {
     foonNaam:     'phone',
     druk:         '🖨️ Print',
     drukWenk:     "For Print: choose 'Print' in the list that opens.",
+    drukWenkBlaaier: 'For Print: the book opens in your browser — print there with 🖨️ or the menu (⋮).',
+    afgelaaiBlaaier: '✅ Downloaded — it is in your Downloads',
     leesFout:     "We couldn't open the book. It is saved in Downloads.",
+    leesFoutBlaaier: "We couldn't open the book right now. Check your connection and try again.",
     komBinnekort: 'This book is coming soon. Check your email.',
     deel:         '🔗 Share with a friend',
     gekopieer:    '✓ Copied!',
@@ -104,7 +112,7 @@ const WOORDE = {
   },
 }
 
-export default function FreeBookModal({ book, onClose, installPrompt, isInstalled, taal = 'af' }) {
+export default function FreeBookModal({ book, onClose, installPrompt, isInstalled, taal = 'af', oopDadelik = false }) {
   const t = WOORDE[taal] || WOORDE.af
   const storageKey = `fb_claimed_${book.id}`
 
@@ -207,39 +215,50 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
   const displayA4     = result?.pdfUrlA4 ?? book.pdfUrlA4 ?? null
   const displayTitle  = result?.title  || book.title
 
-  /* ── In die Android-APP: aflaai na Downloads, dan "Maak oop" en "Druk" ──
-     'n PDF-skakel gaan nie na die blaaier nie: die app laai self af
-     (`laaiPdfAf`), en die knoppie word 'n boodskap met twee knoppies —
-     "📖 Maak oop" wys die boek in die app se EIE leser (PdfLeser), "🖨️ Druk"
-     maak die foon se venster oop waar 'Print' staan. Misluk die aflaai, maak
-     die skakel oop soos altyd. Buite die app doen die <a> sy gewone werk. */
+  /* ── Aflaai, dan "📖 Maak oop" (en "🖨️ Druk" net vir A4) ──
+     In die Android-APP laai die app self af na Downloads (`laaiPdfAf`); in 'n
+     BLAAIER haal die bladsy die PDF en vra die blaaier om dit te stoor
+     (pdfBlaaier.js). Albei kere word die knoppie daarna 'n boodskap met
+     "📖 Maak oop" — die app se EIE leser (PdfLeser) — en, net vir 'n
+     inkleurboek of 'n A4-weergawe, "🖨️ Druk" (`magDruk`, pdfAflaai.js).
+
+     Die foon ONTHOU die aflaai (`onthouAflaai`): kom die mens môre terug, sê
+     die venster dadelik "Maak oop" en nie weer "Laai af" nie. Misluk iets, doen
+     die skakel presies wat hy altyd gedoen het — die PDF oopmaak. */
+  const inApp = isInheemseApp()
   const [besig, setBesig] = useState(null)          // sleutel van die weergawe wat laai
-  const [klaar, setKlaar] = useState({})            // { foon|a4: { gestoor, plek, uri, path, directory } }
-  const [leser, setLeser] = useState(null)          // { grepe, titel, uri }
-  const [leesFout, setLeesFout] = useState(false)
-
-  function opPdf(e, w) {
-    if (!isInheemseApp()) return
-    e.preventDefault()
-    if (besig) return
-    setBesig(w.sleutel)
-    laaiPdfAf(w.url, `${displayTitle || 'daaglikse-hoop'}${w.agter}`)
-      .then(r => {
-        if (!r.ok) { window.location.href = w.url; return }
-        setKlaar(k => ({ ...k, [w.sleutel]: r }))
-      })
-      .finally(() => setBesig(null))
-  }
-
-  async function maakOop(r) {
-    setLeesFout(false)
-    try {
-      const grepe = await leesPdf(r.path, r.directory)
-      setLeser({ grepe, titel: displayTitle, uri: r.uri })
-    } catch {
-      setLeesFout(true)
+  const [klaar, setKlaar] = useState(() => {        // { foon|a4: onthoude aflaai }
+    const k = {}
+    for (const s of ['foon', 'a4']) {
+      const r = kryAflaai(book.id, s)
+      if (r && (inApp ? !r.web : r.web)) k[s] = r
     }
-  }
+    return k
+  })
+  const [leser, setLeser] = useState(null)          // { grepe, titel, uri, url, druk }
+  const [leesFout, setLeesFout] = useState(false)
+  /* Blaaier: mag die bladsy self die PDF lees? null = nog besig om te toets. */
+  const [kanSelf, setKanSelf] = useState(null)
+  const direkGedoen = useRef(false)
+  const vanKaart = useRef(false)          // die leser is van die kaart af oopgemaak
+  /* Net soos dit by die OOPMAAK was: word die ouer later weer geteken en is die
+     boek intussen hier afgelaai, mag die leser nie skielik vanself oopspring nie. */
+  const direkBedoel = useRef(oopDadelik)
+
+  /* App: staan die onthoude lêers nog op die foon? Anders vergeet. */
+  useEffect(() => {
+    if (!inApp) return
+    let dood = false
+    for (const [s, r] of Object.entries(klaar)) {
+      bestaanLeer(r.path, r.directory).then(ok => {
+        if (ok || dood) return
+        vergeetAflaai(book.id, s)
+        setKlaar(k => { const n = { ...k }; delete n[s]; return n })
+      })
+    }
+    return () => { dood = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const isInkleur = book.soort === 'inkleur'
   const weergawes = displayPdfUrl ? [
@@ -247,6 +266,94 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
       etiket: displayA4 ? t.laaiFoon : isInkleur ? t.laaiInkleur : t.laaiEen },
     ...(displayA4 ? [{ sleutel: 'a4', url: displayA4, agter: '-A4', etiket: t.laaiA4 }] : []),
   ] : []
+
+  /* Blaaier: toets een keer of ons self mag haal — VOOR iemand druk. */
+  useEffect(() => {
+    if (inApp || step !== 'success' || !displayPdfUrl) return
+    let dood = false
+    kanSelfHaal(displayPdfUrl).then(ok => { if (!dood) setKanSelf(ok) })
+    return () => { dood = true }
+  }, [inApp, step, displayPdfUrl])
+
+  function onthou(w, r) {
+    onthouAflaai(book.id, w.sleutel, r)
+    setKlaar(k => ({ ...k, [w.sleutel]: r }))
+  }
+
+  function opPdf(e, w) {
+    if (besig) { e.preventDefault(); return }
+    const naam = `${displayTitle || 'daaglikse-hoop'}${w.agter}`
+    if (inApp) {
+      e.preventDefault()
+      setBesig(w.sleutel)
+      laaiPdfAf(w.url, naam)
+        .then(r => {
+          if (!r.ok) { window.location.href = w.url; return }
+          onthou(w, r)
+        })
+        .finally(() => setBesig(null))
+      return
+    }
+    /* Blaaier, en ons mag nie self haal nie: die <a> maak die PDF oop soos
+       altyd. Dit tel steeds as afgelaai. */
+    if (kanSelf !== true) { onthou(w, { web: true, self: false }); return }
+    e.preventDefault()
+    setBesig(w.sleutel)
+    haalPdf(w.url)
+      .then(grepe => { stoorInBlaaier(grepe, naam); onthou(w, { web: true, self: true }) })
+      .catch(() => setLeesFout(true))
+      .finally(() => setBesig(null))
+  }
+
+  /* "📖 Maak oop". In die app van die foon af; in die blaaier uit die netwerk
+     (of die laaste aflaai). Mag ons nie self haal nie, maak die <a> die PDF in
+     die blaaier oop. */
+  async function maakOop(e, w, r) {
+    setLeesFout(false)
+    const druk = magDruk(book, w.sleutel)
+    if (inApp) {
+      if (e) e.preventDefault()
+      try {
+        const grepe = await leesPdf(r.path, r.directory)
+        setLeser({ grepe, titel: displayTitle, uri: r.uri, url: w.url, druk })
+      } catch {
+        setLeesFout(true)
+      }
+      return
+    }
+    if (kanSelf !== true) return
+    if (e) e.preventDefault()
+    setBesig(w.sleutel)
+    try {
+      const grepe = await haalPdf(w.url)
+      setLeser({ grepe, titel: displayTitle, url: w.url, druk })
+    } catch {
+      setLeesFout(true)
+    } finally {
+      setBesig(null)
+    }
+  }
+
+  function druk(r, url) {
+    if (inApp) deelLeer(r.uri)
+    else window.open(url, '_blank', 'noopener')
+  }
+
+  /* Van die KAART af ("📖 Maak oop"): is daar net een weergawe en is hy
+     afgelaai, maak die leser dadelik oop. Maak die mens die leser toe, gaan die
+     venster ook toe — sy het net die boek wou lees. */
+  useEffect(() => {
+    if (!direkBedoel.current || direkGedoen.current || step !== 'success') return
+    const s = direkteWeergawe(book)
+    const w = weergawes.find(x => x.sleutel === s)
+    if (!w || !klaar[s]) return
+    if (!inApp && kanSelf === null) return          // wag vir die toets
+    direkGedoen.current = true
+    if (!inApp && kanSelf !== true) return          // blaaier sonder self-haal: die venster se "Maak oop" is 'n skakel
+    vanKaart.current = true
+    maakOop(null, w, klaar[s])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, kanSelf, klaar])
 
   return (
     <div className="fb-backdrop" onClick={handleBackdropClick}>
@@ -331,15 +438,30 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
               <div className="fb-weergawes" style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
                 {weergawes.map(w => {
                   const r = klaar[w.sleutel]
+                  const magD = magDruk(book, w.sleutel)
                   if (r) return (
-                    <div key={w.sleutel} className="fb-pdf-klaar" style={{ textAlign: 'center' }}>
+                    <div key={w.sleutel} className={`fb-pdf-klaar fb-klaar-${w.sleutel}`} style={{ textAlign: 'center' }}>
                       <p className="fb-sub" style={{ margin: '0 0 8px' }}>
-                        {r.gestoor ? t.gestoor(r.plek) : t.afgelaai}
+                        {inApp
+                          ? (r.gestoor ? t.gestoor(r.plek) : t.afgelaai)
+                          : (r.self ? t.afgelaaiBlaaier : t.afgelaai)}
                         {displayA4 ? ` (${w.sleutel === 'a4' ? 'A4' : t.foonNaam})` : ''}
                       </p>
                       <div style={{ display: 'flex', gap: 10 }}>
-                        <button className="fb-btn-primary" style={{ flex: 1 }} onClick={() => maakOop(r)}>{t.oopmaak}</button>
-                        <button className="fb-btn-primary" style={{ flex: 1 }} onClick={() => deelLeer(r.uri)}>{t.druk}</button>
+                        <a href={w.url} target="_blank" rel="noopener noreferrer"
+                           className="fb-btn-primary fb-oopmaak"
+                           style={{ flex: 1, textDecoration: 'none', textAlign: 'center' }}
+                           onClick={e => maakOop(e, w, r)}>
+                          {besig === w.sleutel ? t.besig : t.oopmaak}
+                        </a>
+                        {magD && (
+                          <a href={w.url} target="_blank" rel="noopener noreferrer"
+                             className="fb-btn-primary fb-druk"
+                             style={{ flex: 1, textDecoration: 'none', textAlign: 'center' }}
+                             onClick={e => { if (inApp) { e.preventDefault(); deelLeer(r.uri) } }}>
+                            {t.druk}
+                          </a>
+                        )}
                       </div>
                     </div>
                   )
@@ -352,8 +474,9 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                     </a>
                   )
                 })}
-                {Object.keys(klaar).length > 0 && <p className="fb-privacy" style={{ margin: 0 }}>{t.drukWenk}</p>}
-                {leesFout && <p className="fb-error" style={{ margin: 0 }}>{t.leesFout}</p>}
+                {weergawes.some(w => klaar[w.sleutel] && magDruk(book, w.sleutel)) &&
+                  <p className="fb-privacy fb-druk-wenk" style={{ margin: 0 }}>{inApp ? t.drukWenk : t.drukWenkBlaaier}</p>}
+                {leesFout && <p className="fb-error" style={{ margin: 0 }}>{inApp ? t.leesFout : t.leesFoutBlaaier}</p>}
               </div>
             ) : (
               <p className="fb-sub">{t.komBinnekort}</p>
@@ -362,7 +485,8 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
             {leser && (
               <Suspense fallback={null}>
                 <PdfLeser grepe={leser.grepe} titel={leser.titel} taal={taal}
-                          onClose={() => setLeser(null)} opDruk={() => deelLeer(leser.uri)} />
+                          onClose={() => { setLeser(null); if (vanKaart.current) onClose() }}
+                          opDruk={leser.druk ? () => druk(leser, leser.url) : undefined} />
               </Suspense>
             )}
 
