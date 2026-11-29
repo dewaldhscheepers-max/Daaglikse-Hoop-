@@ -39,7 +39,7 @@ function ShareIcon({ size = 15 }) {
   )
 }
 
-function FreeBookCard({ book, claimed, onClaim, onDeel, downloadCount }) {
+function FreeBookCard({ book, claimed, onClaim, onDeel }) {
   const pdfUrl = book.pdfUrl
   return (
     <div className="book-card">
@@ -50,12 +50,12 @@ function FreeBookCard({ book, claimed, onClaim, onDeel, downloadCount }) {
         <span className="book-badge free-badge">GRATIS</span>
       </div>
       <div className="book-info">
-        {(book.badge || downloadCount > 0) && (
+        {/* Geen "X keer afgelaai" meer nie — Dewald, 29 November 2026: "Moenie
+            bokant die gewone eboeke wys hoeveel keer dit afgelaai is nie." Die
+            tellings bly; hulle rangskik steeds die "Mees gewild"-groep. */}
+        {book.badge && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            {book.badge && <span className="book-new-badge">{book.badge}</span>}
-            {downloadCount > 0 && (
-              <span className="book-download-count">{downloadCount.toLocaleString('af-ZA')} keer afgelaai</span>
-            )}
+            <span className="book-new-badge">{book.badge}</span>
           </div>
         )}
         <h4 className="book-title">{book.title}</h4>
@@ -628,7 +628,6 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
                 claimed={!!claimedMap[b.id]}
                 onClaim={() => setActiveBook(b)}
                 onDeel={() => deelBoek(b)}
-                downloadCount={b.isRG ? rgCount : telling}
               />
             </div>
           )
