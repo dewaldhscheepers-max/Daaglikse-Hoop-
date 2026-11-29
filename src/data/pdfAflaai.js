@@ -121,11 +121,15 @@ export function onthouBladsy(boekId, sleutel, n, stoor) {
   try { s.setItem(bladSleutel(boekId, sleutel), String(b)) } catch {}
 }
 
-/* Die bladsy vir die KAART se "Lees verder · bl. n", of 0 as daar niks te sê
-   is nie (nog nie afgelaai nie, by bladsy 1, of twee weergawes om uit te kies). */
-export function kaartBladsy(boek, stoor) {
-  const s = direkteWeergawe(boek, stoor)
-  if (!s) return 0
-  const n = kryBladsy(boek.id, s, stoor)
-  return n > 1 ? n : 0
+/* Het hierdie foon die boek al ooit gekry? `fb_claimed_<id>` is die ou merkie
+   van die gratis-boek-venster (e-pos gegee), van lank voordat die foon onthou
+   het WAT afgelaai is. Dewald: *"die ou boeke wat hul reeds afgelaai het moet
+   ook sê maak oop."* So 'n boek se kaart sê dus ook "📖 Maak oop". */
+export function isOntvang(boek, stoor) {
+  const s = berg(stoor)
+  if (!s || !boek || !boek.id) return false
+  if (!boek.pdfUrl && !boek.pdfUrlA4) return false
+  let ja = false
+  try { ja = s.getItem(`fb_claimed_${boek.id}`) === '1' } catch {}
+  return ja || isAfgelaai(boek, s)
 }

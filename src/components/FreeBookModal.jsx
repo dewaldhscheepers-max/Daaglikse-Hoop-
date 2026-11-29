@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import './FreeBookModal.css'
 import { laaiPdfAf, deelLeer, leesPdf, isInheemseApp, bestaanLeer } from '../data/inheemsBrug'
-import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai, kryBladsy } from '../data/pdfAflaai'
+import { magDruk, kryAflaai, onthouAflaai, vergeetAflaai } from '../data/pdfAflaai'
 import { kanSelfHaal, haalPdf, stoorInBlaaier } from '../data/pdfBlaaier'
 /* Die app se eie PDF-leser — LUI, met pdf.js daarin: wie nooit 'n boek in die
    app oopmaak nie, laai dit nooit af nie. */
@@ -49,7 +49,6 @@ const WOORDE = {
     gestoor:      (p) => `✅ Gestoor op jou foon in ${p}`,
     afgelaai:     '✅ Afgelaai',
     oopmaak:      '📖 Maak oop',
-    leesVerder:   (n) => `📖 Lees verder · bl. ${n}`,
     weerAf:       '📥 Laai weer af',
     weg:          'Die boek is nie meer op jou foon nie. Laai dit weer af.',
     foonNaam:     'foon',
@@ -96,7 +95,6 @@ const WOORDE = {
     gestoor:      (p) => `✅ Saved on your phone in ${p}`,
     afgelaai:     '✅ Downloaded',
     oopmaak:      '📖 Open',
-    leesVerder:   (n) => `📖 Continue · p. ${n}`,
     weerAf:       '📥 Download again',
     weg:          'The book is no longer on your phone. Download it again.',
     foonNaam:     'phone',
@@ -250,7 +248,14 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
      "📖 Maak oop" en "📥 Laai weer af" langs mekaar, dus is daar altyd 'n pad
      terug na die boek — ook as die lêer uit Downloads verdwyn het (en in 'n
      blaaier kan ons dit nie eens sien nie). */
-  const [weg, setWeg] = useState(false)   // app: die lêer is nie meer op die foon nie
+  const [weg, setWeg] = useState(false)   // app: die weergawe ('foon'|'a4') wie se lêer weg is
+  /* 'n OU boek: die venster het oopgemaak op 'n boek wat hierdie foon lankal
+     gekry het (`fb_claimed_`), maar van voor die foon onthou het wat afgelaai
+     is. Dewald: *"die ou boeke wat hul reeds afgelaai het moet ook sê maak
+     oop."* Die knoppie sê dan "📖 Maak oop" en nie "Laai af" nie — in die app
+     laai dit stil na Downloads (die leser lees van die foon af) en maak
+     dadelik oop; in 'n blaaier maak dit net oop. */
+  const ouBoek = useRef(alreadyClaimed).current
 
   /* App: staan die onthoude lêers nog op die foon? Anders vergeet. */
   useEffect(() => {
@@ -313,6 +318,30 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
       .finally(() => setBesig(null))
   }
 
+  /* "📖 Maak oop" op 'n OU boek wat nog geen aflaai-merkie het nie. */
+  function maakOopNuut(e, w) {
+    if (besig) { e.preventDefault(); return }
+    setWeg(false); setLeesFout(false)
+    const naam = `${displayTitle || 'daaglikse-hoop'}${w.agter}`
+    if (inApp) {
+      e.preventDefault()
+      setBesig(w.sleutel)
+      laaiPdfAf(w.url, naam)
+        .then(r => {
+          if (!r.ok) { window.location.href = w.url; return }
+          onthou(w, r)
+          return maakOop(null, w, r)
+        })
+        .finally(() => setBesig(null))
+      return
+    }
+    /* Blaaier sonder self-haal: die <a> maak die PDF oop soos altyd. */
+    onthou(w, { web: true, self: false })
+    if (kanSelf !== true) return
+    e.preventDefault()
+    maakOop(null, w, null)
+  }
+
   /* "📖 Maak oop". In die app van die foon af; in die blaaier uit die netwerk
      (of die laaste aflaai). Mag ons nie self haal nie, maak die <a> die PDF in
      die blaaier oop. */
@@ -330,7 +359,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
            aflaai, dan staan "Laai af" weer daar — en sê dit. */
         vergeetAflaai(book.id, w.sleutel)
         setKlaar(k => { const n = { ...k }; delete n[w.sleutel]; return n })
-        setWeg(true)
+        setWeg(w.sleutel)
       }
       return
     }
@@ -449,8 +478,7 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                            className="fb-btn-primary fb-oopmaak"
                            style={{ flex: 1, textDecoration: 'none', textAlign: 'center' }}
                            onClick={e => maakOop(e, w, r)}>
-                          {besig === w.sleutel ? t.besig
-                            : kryBladsy(book.id, w.sleutel) > 1 ? t.leesVerder(kryBladsy(book.id, w.sleutel)) : t.oopmaak}
+                          {besig === w.sleutel ? t.besig : t.oopmaak}
                         </a>
                         {magD && (
                           <a href={w.url} target="_blank" rel="noopener noreferrer"
@@ -470,10 +498,13 @@ export default function FreeBookModal({ book, onClose, installPrompt, isInstalle
                   )
                   return (
                     <a key={w.sleutel} href={w.url} target="_blank" rel="noopener noreferrer"
-                       onClick={e => opPdf(e, w)}
-                       className={`fb-btn-primary fb-weergawe-${w.sleutel}`}
+                       onClick={e => (ouBoek && weg !== w.sleutel ? maakOopNuut(e, w) : opPdf(e, w))}
+                       className={`fb-btn-primary fb-weergawe-${w.sleutel}${ouBoek ? ' fb-oopmaak-ou' : ''}`}
                        style={{ textDecoration: 'none', textAlign: 'center' }}>
-                      {besig === w.sleutel ? t.besig : w.etiket}
+                      {besig === w.sleutel ? t.besig
+                        : weg === w.sleutel ? t.weerAf
+                        : ouBoek ? (displayA4 ? `${t.oopmaak} (${w.sleutel === 'a4' ? 'A4' : t.foonNaam})` : t.oopmaak)
+                        : w.etiket}
                     </a>
                   )
                 })}

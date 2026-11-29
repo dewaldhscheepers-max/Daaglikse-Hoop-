@@ -10,7 +10,7 @@ import { collection, onSnapshot, doc } from 'firebase/firestore'
 import { CAMPAIGN } from '../data/campaign'
 import DonationCard from '../components/DonationCard'
 import FreeBookModal from '../components/FreeBookModal'
-import { isAfgelaai, kaartBladsy } from '../data/pdfAflaai'
+import { isOntvang } from '../data/pdfAflaai'
 import './Meer.css'
 import './HuiseVanHoop.css'
 import KinderBibloteek from './KinderBibloteek'
@@ -67,7 +67,7 @@ function FreeBookCard({ book, claimed, onClaim, onDeel }) {
                hy doen: "Maak oop" — Dewald: "as hul dit klaar afgelaai het moet
                daar nie weer staan aflaai nie net maak oop." */
             ? <button className="btn-free book-buy-btn" onClick={onClaim}>
-                {kaartBladsy(book) ? `📖 Lees verder · bl. ${kaartBladsy(book)}` : isAfgelaai(book) ? '📖 Maak oop' : '📥 Laai af'}
+                {isOntvang(book) ? '📖 Maak oop' : '📥 Laai af'}
               </button>
             : <button className="btn-primary book-buy-btn" onClick={onClaim}>Kry gratis →</button>
           }

@@ -1,5 +1,5 @@
 // node src/data/pdfAflaai.toets.mjs
-import { magDruk, aflaaiSleutel, onthouAflaai, kryAflaai, vergeetAflaai, isAfgelaai, direkteWeergawe, bladSleutel, kryBladsy, onthouBladsy, kaartBladsy } from './pdfAflaai.js'
+import { magDruk, aflaaiSleutel, onthouAflaai, kryAflaai, vergeetAflaai, isAfgelaai, direkteWeergawe, bladSleutel, kryBladsy, onthouBladsy, isOntvang } from './pdfAflaai.js'
 
 let goed = 0, sleg = 0
 function eis(naam, ja) { if (ja) goed++; else { sleg++; console.log('✗', naam) } }
@@ -109,18 +109,25 @@ eis('vreemde sleutel word foon', aflaaiSleutel('b1', 'x') === 'fb_pdf_b1_foon')
   s.setItem('fb_blad_b9_foon', '999999999')
   eis('absurd groot is 1', kryBladsy('b9', 'foon', s) === 1)
   eis('geen id is 1', kryBladsy('', 'foon', s) === 1)
-  eis('kaart: nie afgelaai nie, geen bladsy', kaartBladsy(gewoon, s) === 0)
-  onthouAflaai('b1', 'foon', { web: true }, s)
-  eis('kaart: afgelaai, bladsy 47', kaartBladsy(gewoon, s) === 47)
-  onthouBladsy('b1', 'foon', 1, s)
-  eis('kaart: bladsy 1 sê niks', kaartBladsy(gewoon, s) === 0)
-  onthouAflaai('d1', 'foon', { web: true }, s); onthouAflaai('d1', 'a4', { web: true }, s)
-  onthouBladsy('d1', 'foon', 80, s)
-  eis('kaart: twee weergawes, geen bladsy', kaartBladsy(dae365, s) === 0)
   const gooi = { getItem() { throw new Error('x') }, setItem() { throw new Error('x') } }
   let ok = true
   try { onthouBladsy('b1', 'foon', 5, gooi) } catch { ok = false }
   eis('stukkende berging', ok && kryBladsy('b1', 'foon', gooi) === 1)
+}
+
+// ── Ou boeke: reeds gekry = Maak oop ──
+{
+  const s = berging()
+  eis('nooit gekry nie', isOntvang(gewoon, s) === false)
+  s.setItem('fb_claimed_b1', '1')
+  eis('ou merkie (e-pos gegee) = ontvang', isOntvang(gewoon, s) === true)
+  eis('ou merkie maar geen PDF = nee', isOntvang({ id: 'b1' }, s) === false)
+  const s2 = berging()
+  onthouAflaai('b1', 'foon', { web: true }, s2)
+  eis('nuwe aflaai-merkie alleen = ontvang', isOntvang(gewoon, s2) === true)
+  s.setItem('fb_claimed_b2', 'nee')
+  eis('vreemde waarde = nee', isOntvang({ id: 'b2', pdfUrl: 'x' }, s) === false)
+  eis('geen boek', isOntvang(null, s) === false)
 }
 
 console.log(`${goed} goed, ${sleg} sleg`)
