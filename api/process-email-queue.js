@@ -70,34 +70,12 @@ async function getActiveCampaign(projectId, token) {
   }
 }
 
-function buildHtml(body) {
-  const paragraphs = body.trim().split(/\n\n+/).map(p =>
-    `<p style="color:#555;line-height:1.8;margin:0 0 16px;">${p.replace(/\n/g, '<br>')}</p>`
-  ).join('')
-  return `
-    <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;color:#2d2d2d;">
-      <div style="background:#5C4E8E;padding:32px 24px;text-align:center;border-radius:12px 12px 0 0;">
-        <h1 style="color:white;margin:0;font-size:28px;">Daaglikse Hoop</h1>
-        <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">met Dewald Scheepers</p>
-      </div>
-      <div style="padding:32px 24px;background:white;border-radius:0 0 12px 12px;border:1px solid #e8e4f0;">
-        ${paragraphs}
-        <hr style="border:none;border-top:1px solid #e8e4f0;margin:28px 0 24px;">
-        <p style="font-size:15px;font-weight:700;color:#2d2d2d;margin:0 0 18px;text-align:center;">Indien jy die bediening wil ondersteun:</p>
-        <a href="https://www.dewaldscheepers.com/go/support" style="display:block;background:#5C4E8E;color:white;text-decoration:none;border-radius:10px;padding:15px 12px;font-size:14px;font-weight:700;text-align:center;font-family:Georgia,serif;letter-spacing:0.03em;margin-bottom:10px;">
-          &#9829; HELP DRA DIE HOOP
-        </a>
-        <a href="https://www.dewaldscheepers.com/go" style="display:block;background:#f5f3ff;color:#5C4E8E;text-decoration:none;border-radius:10px;padding:14px 12px;font-size:14px;font-weight:700;text-align:center;font-family:Georgia,serif;letter-spacing:0.03em;border:1px solid #ddd6f5;margin-bottom:24px;">
-          &#128241; MAAK DAAGLIKSE HOOP OOP
-        </a>
-        <hr style="border:none;border-top:1px solid #e8e4f0;margin:0 0 20px;">
-        <p style="color:#888;font-size:13px;line-height:1.6;">
-          Daaglikse Hoop &middot;
-          <a href="mailto:info@dewaldscheepers.com" style="color:#5C4E8E;">info@dewaldscheepers.com</a>
-        </p>
-      </div>
-    </div>
-  `
+/* Die sjabloon en die opmaak (vet opskrifte, skakels as knoppies) staan EEN
+   keer, in src/data/eposOpmaak.js — ook vir die admin se voorskou. Hierdie
+   lêer is CommonJS, dus 'n dinamiese invoer. */
+async function buildHtml(body) {
+  const { bouEposHtml } = await import('../src/data/eposOpmaak.js')
+  return bouEposHtml(body)
 }
 
 module.exports = async function handler(req, res) {
@@ -157,7 +135,7 @@ module.exports = async function handler(req, res) {
   try { afgemeld = await haalAfgemeld(projectId, token) } catch (e) {
     return res.status(500).json({ error: e.message })
   }
-  const html = buildHtml(campaign.body)
+  const html = await buildHtml(campaign.body)
   let sentCount = 0
 
   /* Dieselfde bondel-probleem as in send-bulk-email.js: 'n bondel wat Resend

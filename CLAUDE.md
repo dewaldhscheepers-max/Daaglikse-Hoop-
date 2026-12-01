@@ -110,6 +110,7 @@ node src/data/pdfAflaai.toets.mjs             # Druk net vir A4 + Maak oop (ook 
 node src/data/eboekeVolgorde.toets.mjs        # nuwe e-boeke staan bo, 28 toetse
 node api/_eposStuur.toets.mjs                 # een slegte adres mag nie 99 mense kos nie, 72 toetse
 node api/_eposAfmeld.toets.mjs                # die afmeld-knoppie: skakel, blad, stuur, 54 toetse
+node src/data/eposOpmaak.toets.mjs            # die weeklikse e-pos: HOOFLETTERS = vet opskrif, skakel = knoppie, 37 toetse
 node api/_adminSlot.toets.mjs                 # die admin-geheim, en wie mag uitvee, 20 toetse
 node api/_boekAflaaie.toets.mjs               # aflaaie PER boek + /api/top-boeke se hertelling, vals Firestore, 18
 node src/data/eboekGroepe.toets.mjs           # e-boekblad: 2 nuutste, 5 mees gewild, die res — elke boek een keer, 19
@@ -2994,6 +2995,26 @@ Gmail se eie knoppie. Alles in `api/_eposAfmeld.js` en `api/afmeld.js`.
   `firestore.rules` het geen reël daarvoor nie, dus is dit toe vir kliënte.
 * Die transaksie-e-posse (gratis boek, skenk-dankie) dra dit nie; hulle is
   nie die nuusbrief nie.
+
+## Die weeklikse e-pos se opmaak
+
+Dewald, 1 Desember 2026, met sy Desember-gebed: *"I want all of the headings to
+be bold. I really want this one to be special."* Die boodskapkassie in
+✉️ E-pos bly GEWONE TEKS — hy tik op 'n foon — en die opmaak kom uit wat hy
+reeds doen (`src/data/eposOpmaak.js`, suiwer, met toetse):
+
+* 'n paragraaf van EEN reël in **HOOFLETTERS** is 'n vet opskrif (`isOpskrif`);
+  is dit die heel eerste paragraaf, is dit die e-pos se titel (pers, middel);
+* 'n paragraaf met NET 'n skakel ("🌐 www.dewaldscheepers.com/go") word 'n
+  knoppie, en 'n skakel in 'n sin word klikbaar;
+* `**so**` maak woorde vet;
+* die teks word ONTSNAP. Voorheen het dit rou in die HTML beland.
+
+Die sjabloon staan EEN keer: `send-bulk-email.js` en `process-email-queue.js`
+(CommonJS) laai dit met 'n dinamiese `import()`, en die admin se **👁 Wys hoe
+die e-pos gaan lyk** bou die voorskou met dieselfde funksie. Daar was twee
+kopieë van die sjabloon; die dag wat een verander, lyk dag twee van 'n groot
+lys anders as dag een.
 
 ## Die e-boekblad in drie groepe: nuut, mees gewild, die res
 

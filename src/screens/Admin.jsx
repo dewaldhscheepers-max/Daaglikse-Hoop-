@@ -12,6 +12,7 @@ import { subscribeToNotifications, isSamsungBrowser } from '../firebase'
 import { BOOKS as STATIC_BOOKS } from '../data/books'
 import { isEngels } from '../data/engelsBoeke'
 import { isInkleur } from '../data/inkleurBoeke'
+import { bouEposHtml } from '../data/eposOpmaak'
 import './Admin.css'
 import { reekseUit, stelReeksGelyk } from '../data/reekse'
 /* Die opspringer se boeklys hou ses uur. Laai Dewald 'n boek op, moet hy nie
@@ -228,6 +229,7 @@ export default function Admin({ onClose }) {
   const [activeCampaign, setActiveCampaign] = useState(null)
   const [bulkSubject,    setBulkSubject]    = useState('')
   const [bulkBody,       setBulkBody]       = useState('')
+  const [eposVoorskou,   setEposVoorskou]   = useState(false)
   const [bulkSending,    setBulkSending]    = useState(false)
   const [bulkResult,     setBulkResult]     = useState(null)
   const [bulkImporting,  setBulkImporting]  = useState(false)
@@ -1972,6 +1974,24 @@ export default function Admin({ onClose }) {
                         width: '100%', boxSizing: 'border-box', lineHeight: 1.6,
                       }}
                     />
+                    {/* Die opmaak kom uit wat hy reeds tik (src/data/eposOpmaak.js):
+                        HOOFLETTERS op 'n eie reël = 'n vet opskrif, 'n reël met net
+                        'n skakel = 'n knoppie. Die voorskou bou die e-pos met
+                        presies dieselfde funksie as die bediener. */}
+                    <p className="epos-wenk" style={{ fontSize: 12.5, color: '#6B5F8A', margin: '8px 0 0', lineHeight: 1.5 }}>
+                      ✨ 'n Reël in <strong>HOOFLETTERS</strong> word 'n vet opskrif · 'n reël met net 'n skakel (🌐 www…) word 'n knoppie · <strong>**so**</strong> maak woorde vet.
+                    </p>
+                    <button type="button" className="epos-voorskou-knop"
+                      onClick={() => setEposVoorskou(v => !v)}
+                      disabled={!bulkBody.trim()}
+                      style={{ marginTop: 10, width: '100%', padding: '11px 12px', borderRadius: 10, border: '2px solid #5C4E8E', background: 'white', color: '#5C4E8E', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+                      {eposVoorskou ? '✕ Maak die voorskou toe' : '👁 Wys hoe die e-pos gaan lyk'}
+                    </button>
+                    {eposVoorskou && bulkBody.trim() && (
+                      <iframe className="epos-voorskou" title="Voorskou van die e-pos"
+                        srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:12px;background:#f4f2f8;">${bouEposHtml(bulkBody)}</body></html>`}
+                        style={{ marginTop: 10, width: '100%', height: 560, border: '1px solid #DDD5EC', borderRadius: 10, background: '#f4f2f8' }} />
+                    )}
                   </div>
                   {bulkResult && (
                     <div className={bulkResult.failedCount > 0 ? 'admin-error' : 'admin-success'}>
