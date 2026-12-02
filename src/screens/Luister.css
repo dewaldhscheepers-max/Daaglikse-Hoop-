@@ -1085,3 +1085,23 @@
    JESUS-kaart wat hier onder gestaan het. Noudat sy weg is (sien Luister.jsx),
    sou daardie 18px 'n gat na niks wees. */
 .vj-kaart-plek > *:last-child { margin-bottom: 0; }
+
+/* "📚 Sien die hele reeks" — onder elke reeks op Luister. Die lys wys net die
+   nuutste 20; 'n ou reeks se vroeër boodskappe kom hierdeur. Net kleur op
+   :active (CLAUDE.md, Android). */
+.series-hele-knop {
+  display: block;
+  width: 100%;
+  margin: 6px 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--purple-light, #DDD5EC);
+  background: transparent;
+  color: var(--purple-dark, #5C4E8E);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.series-hele-knop:active { background: rgba(92, 78, 142, 0.08); }

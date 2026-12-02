@@ -2,7 +2,7 @@
  *
  * Loop met:  node src/data/reekse.toets.mjs
  */
-import { reeksSleutel, reekseUit, stelReeksGelyk } from './reekse.js'
+import { reeksSleutel, reekseUit, stelReeksGelyk, groepeerPerReeks, notasVanReeks, GEEN_REEKS } from './reekse.js'
 
 let reg = 0, val = 0
 function is(naam, kry, wag) {
@@ -60,6 +60,37 @@ is('n nuwe naam bly sy eie', stelReeksGelyk('Iets nuuts', [GEJAAGD]), 'Iets nuut
 is('maar netjies afgerond', stelReeksGelyk('  Iets  nuuts ', []), 'Iets nuuts')
 is('leeg bly leeg', stelReeksGelyk('', [GEJAAGD]), '')
 is('en niks gooi op gemors nie', stelReeksGelyk(null, null), '')
+
+console.log('\n── Luister: die boodskappe per reeks ──')
+{
+  const GEES = 'Jesus en die oorlog om jou geestesgesondheid'
+  // Die nuutste bo: die geestesgesondheid-reeks, toe EEN boodskap uit 'n ou
+  // reeks (Dewald se "more 'n ander boodskap"), toe weer die geestesgesondheid.
+  const notas = [
+    { id: 'n5', series: GEES },
+    { id: 'n4', series: 'RUSTELOSE GEDAGTES' },
+    { id: 'n3', series: GEES },
+    { id: 'n2', series: '  jesus en die  OORLOG om jou geestesgesondheid ' },
+    { id: 'n1', series: 'Rustelose gedagtes' },
+    { id: 'n0' },
+  ]
+  const g = groepeerPerReeks(notas)
+  is('drie groepe (twee reekse + geen reeks)', g.length, 3)
+  is('afgewissel bly EEN groep', g[0].notas.map(n => n.id), ['n5', 'n3', 'n2'])
+  is('opskrif = die nuutste se spelling', g[0].naam, GEES)
+  is('ou reeks: albei spellings saam', g[1].notas.map(n => n.id), ['n4', 'n1'])
+  is('ou reeks se opskrif', g[1].naam, 'RUSTELOSE GEDAGTES')
+  is('sonder reeks = Ouer boodskappe', g[2].naam, GEEN_REEKS)
+  is('sonder reeks se sleutel is leeg', g[2].sleutel, '')
+  is('orde van eerste verskyning', g.map(x => x.naam), [GEES, 'RUSTELOSE GEDAGTES', GEEN_REEKS])
+  is('leë lys', groepeerPerReeks([]), [])
+  is('gemors gooi nie', groepeerPerReeks(null), [])
+  is('null-nota word oorgeslaan', groepeerPerReeks([null, { id: 'a', series: 'X' }]).length, 1)
+  is('notasVanReeks: die hele reeks', notasVanReeks(notas, reeksSleutel(GEES)).map(n => n.id), ['n5', 'n3', 'n2'])
+  is('notasVanReeks: ander reeks', notasVanReeks(notas, reeksSleutel('rustelose gedagtes')).map(n => n.id), ['n4', 'n1'])
+  is('notasVanReeks: geen sleutel = niks', notasVanReeks(notas, ''), [])
+  is('notasVanReeks: gemors', notasVanReeks(null, 'x'), [])
+}
 
 console.log(`\n${reg} reg, ${val} vals\n`)
 process.exit(val ? 1 : 0)

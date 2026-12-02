@@ -51,3 +51,46 @@ export function stelReeksGelyk(rou, bestaandes) {
   }
   return naam
 }
+
+/* ── Die boodskappe op Luister, per reeks ──
+ *
+ * Dewald, 2 Desember 2026: *"As ek dalk more i ander boodskap doen wat pas by
+ * 'n ander reeks wat ek voorheen gedoen het en ek kies daai reeks sal daai
+ * boodskap onder daai reeks val? Want ek het al voor heen na maande dit gedoen
+ * en dit het gelyk of dit nie groepeer onder dieselfde reeks nie."*
+ *
+ * Twee dinge het dit laat lyk asof dit nie groepeer nie:
+ *
+ *   · Luister het gegroepeer op die PRESIESE naam. "Rustelose gedagtes" en
+ *     "RUSTELOSE GEDAGTES" was twee groepe — en notas van voor `stelReeksGelyk`
+ *     kan nog so 'n tweede spelling dra. Hier groepeer die SLEUTEL; die
+ *     opskrif is die spelling van die NUUTSTE boodskap (die eerste in die lys);
+ *   · die lys wys net die nuutste 20. 'n Reeks van maande gelede se ou
+ *     boodskappe was nie gelaai nie, dus het die nuwe een alleen onder sy naam
+ *     gestaan. Dit los Luister se "📚 Sien die hele reeks" op, nie hierdie
+ *     funksie nie.
+ *
+ * Die groepe staan in die orde waarin hulle die eerste keer voorkom (nuutste
+ * bo), en 'n reeks wat met 'n ander een afgewissel word, bly EEN groep.
+ *
+ * SUIWER: notas in, [{ sleutel, naam, notas }] uit. */
+export const GEEN_REEKS = 'Ouer boodskappe'
+
+export function groepeerPerReeks(notas) {
+  const groepe = new Map()
+  for (const n of Array.isArray(notas) ? notas : []) {
+    if (!n) continue
+    const naam = String(n.series || '').trim().replace(/\s+/g, ' ')
+    const sleutel = naam ? reeksSleutel(naam) : ''
+    if (!groepe.has(sleutel)) groepe.set(sleutel, { sleutel, naam: naam || GEEN_REEKS, notas: [] })
+    groepe.get(sleutel).notas.push(n)
+  }
+  return [...groepe.values()]
+}
+
+/* Al die boodskappe van een reeks uit 'n lys (die hele versameling), in die
+   lys se eie orde. 'n Leë sleutel ("Ouer boodskappe") is nie 'n reeks nie. */
+export function notasVanReeks(notas, sleutel) {
+  if (!sleutel) return []
+  return (Array.isArray(notas) ? notas : []).filter(n => n && reeksSleutel(n.series) === sleutel)
+}

@@ -9,6 +9,7 @@ import TydMetGodKaart from '../components/TydMetGodKaart'
 import { merkGeluisterNou as tmgGeluister } from '../data/tydMetGodBerging'
 import { like as likeNota, leesGelike, GEBEURTENIS as LIKE_GEBEURTENIS } from '../data/notaLike'
 import VorigePrente from '../components/VorigePrente'
+import { groepeerPerReeks, notasVanReeks, reeksSleutel } from '../data/reekse'
 import { hetKlank, GEEN_KLANK } from '../data/notaKlank'
 
 // ── Cache helpers (5-min TTL for first page of notes) ────────────────────────
@@ -262,6 +263,10 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
   const [search, setSearch]           = useState('')
   const [allNotes, setAllNotes]       = useState([])
   const [loadingAll, setLoadingAll]   = useState(false)
+  /* Watter reekse se HELE lys oop is (reeksSleutel -> true). Sien reekse.js
+     se `groepeerPerReeks`: die lys wys net die nuutste 20, dus staan 'n nuwe
+     boodskap in 'n ou reeks anders alleen onder daardie naam. */
+  const [heleReeks, setHeleReeks]     = useState({})
   const fetchedAllRef                 = useRef(false)
   const [playCounts, setPlayCounts] = useState({})
   const [nlEmail,    setNlEmail]    = useState('')
@@ -1233,11 +1238,16 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
     })
     .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))
 
-  const bySeries = recent.reduce((acc, n) => {
-    const key = n.series || 'Ouer boodskappe'
-    ;(acc[key] = acc[key] || []).push(n)
-    return acc
-  }, {})
+  /* Gegroepeer op die reeks se SLEUTEL (kas en spasies tel nie), in die orde
+     waarin elke reeks die eerste keer voorkom. 'n Ou reeks wat vandag een
+     boodskap kry, en 'n reeks wat daarmee afgewissel word, bly elkeen EEN
+     groep — sien `groepeerPerReeks` in reekse.js. */
+  const reeksGroepe = groepeerPerReeks(recent)
+  function wisselHeleReeks(sleutel) {
+    const oop = !heleReeks[sleutel]
+    setHeleReeks(h => ({ ...h, [sleutel]: oop }))
+    if (oop) fetchAllForSearch()
+  }
 
   return (
     <div className="luister">
@@ -1428,18 +1438,27 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
             {recent.length > 0 && (
               <>
                 <h3 className="section-title">Onlangse boodskappe</h3>
-                {Object.entries(bySeries).map(([series, seriesNotes]) => (
-                  <div key={series} className="series-group">
+                {reeksGroepe.map(groep => {
+                  const isRustelose = groep.sleutel === reeksSleutel('RUSTELOSE GEDAGTES')
+                  const oop = groep.sleutel && heleReeks[groep.sleutel]
+                  /* Oop: al die reeks se boodskappe uit die HELE versameling
+                     (dieselfde een-keer-haal as die soek), sonder vandag s'n
+                     wat bo in die speler staan. Tot dit gelaai is, wys die
+                     groep wat reeds daar is. */
+                  const heel = oop ? notasVanReeks(allNotes, groep.sleutel).filter(n => n.id !== today.id) : []
+                  const wys = oop && heel.length >= groep.notas.length ? heel : groep.notas
+                  return (
+                  <div key={groep.sleutel || 'geen'} className="series-group">
                     <div className="series-label-row">
-                      <span className="series-label">{series}</span>
-                      {series === 'RUSTELOSE GEDAGTES' && (
+                      <span className="series-label">{groep.naam}</span>
+                      {isRustelose && (
                         <span className="series-gewild-badge">GEWILDE REEKS</span>
                       )}
                     </div>
-                    {series === 'RUSTELOSE GEDAGTES' && (
+                    {isRustelose && (
                       <div className="series-gebaseer">Gebaseer op die E-boek Rustelose Gedagtes</div>
                     )}
-                    {seriesNotes.map(note => (
+                    {wys.map(note => (
                       <NoteRow
                         key={note.id}
                         note={note}
@@ -1453,8 +1472,17 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
                         onShare={() => handleShare(note)}
                       />
                     ))}
+                    {groep.sleutel && (
+                      <button type="button" className="series-hele-knop"
+                        onClick={() => wisselHeleReeks(groep.sleutel)}>
+                        {oop
+                          ? (loadingAll && heel.length < groep.notas.length ? 'Besig om die reeks te laai…' : 'Wys minder')
+                          : '📚 Sien die hele reeks'}
+                      </button>
+                    )}
                   </div>
-                ))}
+                  )
+                })}
               </>
             )}
 
