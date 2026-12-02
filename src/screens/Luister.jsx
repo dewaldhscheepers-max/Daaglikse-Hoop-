@@ -9,7 +9,7 @@ import TydMetGodKaart from '../components/TydMetGodKaart'
 import { merkGeluisterNou as tmgGeluister } from '../data/tydMetGodBerging'
 import { like as likeNota, leesGelike, GEBEURTENIS as LIKE_GEBEURTENIS } from '../data/notaLike'
 import VorigePrente from '../components/VorigePrente'
-import { groepeerPerReeks, notasVanReeks, reeksSleutel } from '../data/reekse'
+import { groepeerPerReeks, notasVanReeks, reeksSleutel, telReekse, aantalInLys } from '../data/reekse'
 import { hetKlank, GEEN_KLANK } from '../data/notaKlank'
 
 // ── Cache helpers (5-min TTL for first page of notes) ────────────────────────
@@ -267,6 +267,25 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
      se `groepeerPerReeks`: die lys wys net die nuutste 20, dus staan 'n nuwe
      boodskap in 'n ou reeks anders alleen onder daardie naam. */
   const [heleReeks, setHeleReeks]     = useState({})
+  /* Hoeveel boodskappe elke reeks het (`/api/reeks-tellings`, gekas aan die
+     rand). Die knoppie wys NET as 'n reeks meer het as wat op die skerm staan;
+     weet ons dit nie, is daar geen knoppie — nooit een wat niks doen nie. Die
+     foon onthou die laaste antwoord sodat die knoppie dadelik reg staan. */
+  const [reeksTellings, setReeksTellings] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('reeksTellingsKas') || 'null') } catch { return null }
+  })
+  useEffect(() => {
+    let dood = false
+    fetch('/api/reeks-tellings')
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (dood || !d || !d.tellings || typeof d.tellings !== 'object') return
+        setReeksTellings(d.tellings)
+        try { localStorage.setItem('reeksTellingsKas', JSON.stringify(d.tellings)) } catch {}
+      })
+      .catch(() => {})
+    return () => { dood = true }
+  }, [])
   const fetchedAllRef                 = useRef(false)
   const [playCounts, setPlayCounts] = useState({})
   const [nlEmail,    setNlEmail]    = useState('')
@@ -1243,6 +1262,10 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
      boodskap kry, en 'n reeks wat daarmee afgewissel word, bly elkeen EEN
      groep — sien `groepeerPerReeks` in reekse.js. */
   const reeksGroepe = groepeerPerReeks(recent)
+  /* Die hele versameling, sodra dit gelaai is (soek of "Sien al"), is die
+     eerlikste telling; anders die bediener s'n. */
+  const tellings = allNotes.length > 0 ? telReekse(allNotes) : reeksTellings
+  const vandagSleutel = reeksSleutel(today && today.series)
   function wisselHeleReeks(sleutel) {
     const oop = !heleReeks[sleutel]
     setHeleReeks(h => ({ ...h, [sleutel]: oop }))
@@ -1472,12 +1495,12 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
                         onShare={() => handleShare(note)}
                       />
                     ))}
-                    {groep.sleutel && (
+                    {groep.sleutel && (oop || (aantalInLys(tellings, groep.sleutel, vandagSleutel) || 0) > groep.notas.length) && (
                       <button type="button" className="series-hele-knop"
                         onClick={() => wisselHeleReeks(groep.sleutel)}>
                         {oop
-                          ? (loadingAll && heel.length < groep.notas.length ? 'Besig om die reeks te laai…' : 'Wys minder')
-                          : '📚 Sien die hele reeks'}
+                          ? (loadingAll && heel.length <= groep.notas.length ? 'Besig om die reeks te laai…' : 'Wys minder')
+                          : `📚 Sien al ${aantalInLys(tellings, groep.sleutel, vandagSleutel)} boodskappe in hierdie reeks`}
                       </button>
                     )}
                   </div>

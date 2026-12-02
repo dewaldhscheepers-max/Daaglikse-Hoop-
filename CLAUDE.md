@@ -83,7 +83,7 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
-node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe, 39 toetse
+node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings, 48 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
 node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (ook die ou /go/-vorm), 17 toetse
 node src/data/vjChatPrent.toets.mjs           # watter adres agter die groepchat mag staan, 23 toetse
@@ -1465,9 +1465,18 @@ laai al die notas en `stelReeksGelyk` vang die spelling); die LYS was die gat.
 Luister wys net die nuutste 20, dus het 'n nuwe boodskap in 'n reeks van maande
 gelede alleen onder daardie naam gestaan. `groepeerPerReeks` (reekse.js) groepeer
 nou op `reeksSleutel` — ook ou notas met 'n ander kas/spasies — en 'n reeks wat
-met 'n ander afgewissel word, bly EEN groep. Elke reeks se knoppie haal die hele
+met 'n ander afgewissel word, bly EEN groep. Die knoppie haal die hele
 versameling met dieselfde een-keer-haal as die soek (`fetchAllForSearch`) en wys
-`notasVanReeks`, sonder vandag s'n (die speler bo). Blaaiertoets:
+`notasVanReeks`, sonder vandag s'n (die speler bo).
+
+**Die knoppie staan NET waar daar meer is.** Die eerste weergawe het hom by
+elke reeks gesit, en by die meeste het 'n druk niks verander nie — Dewald: *"dis
+dom nou as jy sien die hele reeks klik en daars niks meer nie wys daar niks
+nie."* Nou haal Luister die telling per reeks (`api/reeks-tellings.mjs`,
+`telReekse`, rand-kas tien minute; die foon onthou dit in `reeksTellingsKas`), en
+die knoppie sê **"📚 Sien al 6 boodskappe in hierdie reeks"** net as
+`aantalInLys` meer is as wat in die groep staan. Weet ons die getal nie
+(bediener af, geen kas), is daar GEEN knoppie. Blaaiertoets:
 `kykReeks.mjs` (vals `firebase/firestore` + `../firebase` deur
 `node_modules/.toets/reeks.config.mjs`).
 

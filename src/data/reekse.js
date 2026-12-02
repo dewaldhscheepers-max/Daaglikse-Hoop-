@@ -94,3 +94,29 @@ export function notasVanReeks(notas, sleutel) {
   if (!sleutel) return []
   return (Array.isArray(notas) ? notas : []).filter(n => n && reeksSleutel(n.series) === sleutel)
 }
+
+/* ── Hoeveel boodskappe elke reeks het ──
+ *
+ * Dewald, dieselfde dag: *"dis dom nou as jy sien die hele reeks klik en daars
+ * niks meer nie wys daar niks nie."* 'n Knoppie wat niks doen nie, is erger as
+ * geen knoppie. Luister kry dus die TELLING per reeks (`/api/reeks-tellings`,
+ * gekas aan die rand) en wys "📚 Sien al 12 boodskappe in hierdie reeks" NET as
+ * daar meer is as wat reeds op die skerm staan. */
+export function telReekse(notas) {
+  const uit = {}
+  for (const n of Array.isArray(notas) ? notas : []) {
+    const s = n ? reeksSleutel(n.series) : ''
+    if (!s) continue
+    uit[s] = (uit[s] || 0) + 1
+  }
+  return uit
+}
+
+/* Hoeveel van die reeks se boodskappe hoort in die LYS — sonder vandag s'n wat
+   bo in die speler staan — of `null` as ons dit nie weet nie. */
+export function aantalInLys(tellings, sleutel, vandagSleutel) {
+  if (!sleutel || !tellings || typeof tellings !== 'object') return null
+  const n = tellings[sleutel]
+  if (!Number.isInteger(n) || n < 0) return null
+  return Math.max(0, n - (vandagSleutel === sleutel ? 1 : 0))
+}

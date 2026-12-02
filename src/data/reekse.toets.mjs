@@ -2,7 +2,7 @@
  *
  * Loop met:  node src/data/reekse.toets.mjs
  */
-import { reeksSleutel, reekseUit, stelReeksGelyk, groepeerPerReeks, notasVanReeks, GEEN_REEKS } from './reekse.js'
+import { reeksSleutel, reekseUit, stelReeksGelyk, groepeerPerReeks, notasVanReeks, GEEN_REEKS, telReekse, aantalInLys } from './reekse.js'
 
 let reg = 0, val = 0
 function is(naam, kry, wag) {
@@ -90,6 +90,20 @@ console.log('\n── Luister: die boodskappe per reeks ──')
   is('notasVanReeks: ander reeks', notasVanReeks(notas, reeksSleutel('rustelose gedagtes')).map(n => n.id), ['n4', 'n1'])
   is('notasVanReeks: geen sleutel = niks', notasVanReeks(notas, ''), [])
   is('notasVanReeks: gemors', notasVanReeks(null, 'x'), [])
+}
+
+console.log('\n── Hoeveel boodskappe elke reeks het ──')
+{
+  const t = telReekse([{ series: 'Rustelose Gedagtes' }, { series: 'RUSTELOSE  GEDAGTES' }, { series: 'X' }, {}, null, { series: '  ' }])
+  is('tel op die sleutel', t, { 'rustelose gedagtes': 2, x: 1 })
+  is('leeg', telReekse(null), {})
+  is('in lys: telling', aantalInLys(t, 'x', 'ander'), 1)
+  is('in lys: sonder vandag s\'n', aantalInLys(t, 'rustelose gedagtes', 'rustelose gedagtes'), 1)
+  is('onbekende reeks = 0', aantalInLys(t, 'nuut', ''), null)
+  is('geen tellings = null (dan geen knoppie)', aantalInLys(null, 'x', ''), null)
+  is('geen sleutel = null', aantalInLys(t, '', ''), null)
+  is('gemors-telling = null', aantalInLys({ x: 'baie' }, 'x', ''), null)
+  is('nooit negatief', aantalInLys({ x: 0 }, 'x', 'x'), 0)
 }
 
 console.log(`\n${reg} reg, ${val} vals\n`)
