@@ -1,12 +1,15 @@
-/* Hoop Radio. Een grond (houtskool met warm goud, soos Tyd met God), 'n
-   radial-gradient vir die gloed — nooit filter of backdrop-filter nie, en
-   niks op :active behalwe kleur (die Android-reels in CLAUDE.md). */
+/* Hoop Radio. Die grond is Dewald se eie prent (die ateljee met die kruis en
+   die mikrofoon, 3 Desember 2026) as 'n CSS-background-image op 'n
+   ONDEURSIGTIGE houer in die prent se eie donker kleur — nooit 'n <img> nie:
+   'n volskerm-<img> is die grootste tekstuur in die app en dit is waar die
+   gekleurde strepe op Android vandaan gekom het. Die mikrofoon en kruis vul
+   die boonste derde; die woorde en die knoppie staan daarom ONDER, in die
+   donker deel. Geen filter of backdrop-filter nie, en niks op :active
+   behalwe kleur (die Android-reels in CLAUDE.md). */
 .hr {
   position: fixed; inset: 0; z-index: 2000;
   height: 100svh;
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgba(214, 170, 92, 0.28), rgba(214, 170, 92, 0) 60%),
-    #17141a;
+  background: #280E12 url('/beelde/hoop-radio.webp') top center / cover no-repeat;
   color: #f4ede1;
   display: flex; flex-direction: column;
   overflow-y: auto;
@@ -18,11 +21,10 @@
 }
 .hr-terug:active { color: #fff; }
 .hr-lyf {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 16px 24px calc(env(safe-area-inset-bottom, 0px) + 40px);
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  text-align: center; padding: 16px 24px calc(env(safe-area-inset-bottom, 0px) + 56px);
   max-width: 460px; width: 100%; margin: 0 auto; box-sizing: border-box;
 }
-.hr-logo { font-size: 54px; line-height: 1; margin-bottom: 14px; }
 .hr-naam {
   font-family: var(--font-serif, Georgia, serif); font-size: 40px; font-weight: 600;
   margin: 0; letter-spacing: 0.01em; color: #f6e7c4;
@@ -46,3 +48,19 @@
 /* Vandag se tema: 'n stil uitnodiging, geen knoppie nie. */
 .hr-program { margin: 26px 0 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(244, 237, 225, 0.6); line-height: 1.8; }
 .hr-program span { font-family: var(--font-serif, Georgia, serif); font-size: 18px; letter-spacing: 0; text-transform: none; color: #f6e7c4; }
+
+/* Op 'n breë skerm sou 'cover' die mikrofoon reusagtig maak: die prent staan
+   dan op die volle hoogte in die middel, en die grondkleur vul die kante. */
+@media (min-aspect-ratio: 3/4) {
+  .hr { background-size: auto 100%; }
+}
+
+/* 'n Kort foon: minder lug tussen die dele, sodat die titel onder die
+   mikrofoon bly. */
+@media (max-height: 700px) {
+  .hr-lyf { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  .hr-onder { margin-bottom: 22px; }
+  .hr-speel { width: 96px; height: 96px; }
+  .hr-nou { margin-top: 16px; min-height: 52px; }
+  .hr-program { margin-top: 12px; }
+}

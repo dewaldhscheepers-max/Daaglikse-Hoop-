@@ -3046,6 +3046,11 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   'n Lêer wat nie laai nie, word oorgeslaan; ná vyf agter mekaar sê die skerm
   dit en hou op — geen stille lus nie. Geen opspringer terwyl die radio oop is
   nie (`radioOopRef`, dieselfde hekke as /english).
+* **Die agtergrond is Dewald se eie prent** (`public/beelde/hoop-radio.webp`,
+  23 KB: die ateljee met die kruis en die mikrofoon) as 'n CSS-`background-image`
+  op 'n ondeursigtige houer, nooit 'n `<img>` nie. Die mikrofoon vul die boonste
+  derde, dus staan die woorde en die knoppie ONDER (`justify-content: flex-end`),
+  met minder spasie op 'n kort foon sodat die titel nie aan die mikrofoon raak nie.
 * **Daar is nog GEEN publieke kaart nie.** Die radio is oop by `/radio` en uit
   die admin; waar die ingang in die app kom, is Dewald se besluit.
 

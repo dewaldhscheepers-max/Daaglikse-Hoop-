@@ -163,7 +163,6 @@ export default function HoopRadio({ onClose }) {
       </div>
 
       <div className="hr-lyf">
-        <div className="hr-logo" aria-hidden="true">📻</div>
         <h1 className="hr-naam">Hoop Radio</h1>
         <p className="hr-onder">Musiek, gebede en boodskappe van hoop</p>
 
