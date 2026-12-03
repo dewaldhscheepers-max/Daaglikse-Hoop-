@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, Fragment } from 'react'
 import KinderAdmin from './KinderAdmin'
+import RadioAdmin from './RadioAdmin'
 import ReelsAdmin from './ReelsAdmin'
 import SorgAdmin from './SorgAdmin'
 import AdminGetuienisse from './AdminGetuienisse'
@@ -45,7 +46,7 @@ function leesGeheim() {
 }
 
 const OORTJIE_SLEUTEL = 'admin_oortjie'
-const OORTJIES = ['notes', 'books', 'kinders', 'notif', 'email', 'english', 'video', 'getuienis', 'sorg']
+const OORTJIES = ['notes', 'books', 'kinders', 'notif', 'email', 'english', 'video', 'getuienis', 'sorg', 'radio']
 
 /* Wat uit localStorage kom, word nagegaan. 'n Onbekende waarde sou elke
    oortjie leeg laat en soos 'n stukkende admin lyk. */
@@ -1119,6 +1120,9 @@ export default function Admin({ onClose }) {
           <button className={`admin-tab ${activeTab === 'sorg' ? 'active' : ''}`} onClick={() => setActiveTab('sorg')}>
             🤍 Sorg
           </button>
+          <button className={`admin-tab ${activeTab === 'radio' ? 'active' : ''}`} onClick={() => setActiveTab('radio')}>
+            📻 Radio
+          </button>
         </div>
 
         <div className="admin-body">
@@ -2091,6 +2095,7 @@ export default function Admin({ onClose }) {
           {activeTab === 'volgjesus' && <VolgJesusAdmin geheim={geheim} />}
           {activeTab === 'reels'   && <ReelsAdmin geheim={geheim} />}
           {activeTab === 'sorg'    && <SorgAdmin geheim={geheim} />}
+          {activeTab === 'radio'   && <RadioAdmin geheim={geheim} />}
 
           {activeTab === 'english' && (
             <div className="admin-section">

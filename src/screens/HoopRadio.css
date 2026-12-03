@@ -1,0 +1,44 @@
+/* Hoop Radio. Een grond (houtskool met warm goud, soos Tyd met God), 'n
+   radial-gradient vir die gloed — nooit filter of backdrop-filter nie, en
+   niks op :active behalwe kleur (die Android-reels in CLAUDE.md). */
+.hr {
+  position: fixed; inset: 0; z-index: 2000;
+  height: 100svh;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(214, 170, 92, 0.28), rgba(214, 170, 92, 0) 60%),
+    #17141a;
+  color: #f4ede1;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.hr-kop { padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 0; }
+.hr-terug {
+  background: none; border: 0; color: #e8c987; font-size: 16px; font-weight: 600;
+  padding: 8px 4px; cursor: pointer;
+}
+.hr-terug:active { color: #fff; }
+.hr-lyf {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 16px 24px calc(env(safe-area-inset-bottom, 0px) + 40px);
+  max-width: 460px; width: 100%; margin: 0 auto; box-sizing: border-box;
+}
+.hr-logo { font-size: 54px; line-height: 1; margin-bottom: 14px; }
+.hr-naam {
+  font-family: var(--font-serif, Georgia, serif); font-size: 40px; font-weight: 600;
+  margin: 0; letter-spacing: 0.01em; color: #f6e7c4;
+}
+.hr-onder { margin: 8px 0 34px; font-size: 15px; color: rgba(244, 237, 225, 0.72); }
+.hr-speel {
+  width: 112px; height: 112px; border-radius: 50%; border: 0;
+  background: #e2b866; color: #1c1710;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 0 0 10px rgba(226, 184, 102, 0.12), 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.hr-speel svg { margin-left: 4px; }
+.hr-speel.aan svg { margin-left: 0; }
+.hr-speel:active { background: #f0cd84; }
+.hr-nou { min-height: 62px; margin-top: 28px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.hr-nou-etiket { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #e2b866; }
+.hr-nou-titel { font-family: var(--font-serif, Georgia, serif); font-size: 22px; color: #fff; line-height: 1.3; }
+.hr-status { font-size: 15px; color: rgba(244, 237, 225, 0.85); line-height: 1.5; margin: 16px 0 0; }
+.hr-fyn { font-size: 12.5px; color: rgba(244, 237, 225, 0.5); margin: 26px 0 0; }

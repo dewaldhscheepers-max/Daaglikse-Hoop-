@@ -1,0 +1,119 @@
+/* ── Hoop Radio se lys ──
+ *
+ *   GET  /api/hoop-radio  →  { items: [...], instellings: {...}, programme: [] }
+ *        Geen geheim; die rand kas dit twee minute. Elke foon wat inskakel, lees
+ *        dit EEN keer en bou self sy volgorde (src/data/hoopRadio.js).
+ *
+ *   POST /api/hoop-radio  (admin: x-sorg-geheim)
+ *        { doen: 'voegBy', items: [{ soort, naam, url, duur? }] }
+ *        { doen: 'verwyder', id }
+ *        { doen: 'instellings', liedjiesTussen, jingleElke }
+ *
+ * Dieselfde vorm as `reels-lys.mjs`: die bediener lees en skryf met die
+ * diensrekening, dus is die `hoopRadio`-versameling TOE vir kliënte en hoef
+ * niks in `firestore.rules` gepubliseer te word nie. Die lêers self lê in
+ * Storage onder `audio/` (die admin laai op soos 'n stemnota), en `audio/`
+ * word nooit deur die diensketter gekas nie — 'n radio speel in STUKKE
+ * (Range), dieselfde les as die stemboodskap-speler.
+ *
+ * WITLYS na buite: net id, soort, naam, url en duur gaan oor die draad.
+ */
+import geheim from './_geheim.js'
+import { lysDokke, skryfDok, veeDok } from './_sorgFirestore.mjs'
+import { SOORTE, skoonInstellings } from '../src/data/hoopRadio.js'
+
+const { wieMag } = geheim
+const VERSAMELING = 'hoopRadio'
+const INSTELLINGS = '_instellings'
+const MAKS_PER_KEER = 100
+
+/* Net ons eie Storage-skakels. 'n Oop "voeg 'n url by" is 'n radio wat enige
+   adres op die internet speel. */
+export function isOnsSkakel(url) {
+  try {
+    const u = new URL(String(url))
+    return u.protocol === 'https:' && u.hostname === 'firebasestorage.googleapis.com' && u.pathname.includes('/o/audio%2F')
+  } catch { return false }
+}
+
+export function skoonItem(rou) {
+  if (!rou || typeof rou !== 'object') return null
+  const soort = String(rou.soort || '')
+  if (!SOORTE.includes(soort)) return null
+  if (!isOnsSkakel(rou.url)) return null
+  const naam = String(rou.naam || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Sonder naam'
+  const duur = Number(rou.duur)
+  return { soort, naam, url: String(rou.url), duur: Number.isFinite(duur) && duur > 0 && duur < 6 * 3600 ? Math.round(duur) : 0 }
+}
+
+function openbaar(d) {
+  return { id: d.id, soort: d.soort, naam: d.naam || '', url: d.url, duur: Number(d.duur) || 0 }
+}
+
+export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    try {
+      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const ins = dokke.find(d => d.id === INSTELLINGS) || {}
+      const items = dokke
+        .filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url))
+        .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
+        .map(openbaar)
+      res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600')
+      return res.status(200).json({ items, instellings: skoonInstellings(ins), programme: [] })
+    } catch (e) {
+      console.warn('[hoop-radio] kon nie lees nie:', e.message)
+      res.setHeader('Cache-Control', 'no-store')
+      return res.status(503).json({ fout: 'Kon nie die radio se lys lees nie' })
+    }
+  }
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST')
+    return res.status(405).json({ fout: 'Net GET of POST' })
+  }
+  if (wieMag(req) !== 'admin') return res.status(401).json({ fout: 'Nee' })
+
+  const b = req.body || {}
+  res.setHeader('Cache-Control', 'no-store')
+  try {
+    if (b.doen === 'voegBy') {
+      const rou = Array.isArray(b.items) ? b.items.slice(0, MAKS_PER_KEER) : []
+      const skoon = rou.map(skoonItem)
+      const goed = skoon.filter(Boolean)
+      const nou = new Date().toISOString()
+      const bygevoeg = []
+      for (const it of goed) {
+        const id = `${it.soort}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+        await skryfDok(VERSAMELING, id, { ...it, geskep: nou })
+        bygevoeg.push({ id, ...it })
+      }
+      return res.status(200).json({ bygevoeg, geweier: skoon.length - goed.length })
+    }
+    if (b.doen === 'verwyder') {
+      const id = String(b.id || '')
+      if (!id || id === INSTELLINGS || /[\/]/.test(id)) return res.status(400).json({ fout: 'Watter item?' })
+      await veeDok(VERSAMELING, id)
+      return res.status(200).json({ ok: true })
+    }
+    if (b.doen === 'instellings') {
+      const ins = skoonInstellings(b)
+      await skryfDok(VERSAMELING, INSTELLINGS, ins)
+      return res.status(200).json({ instellings: ins })
+    }
+    if (b.doen === 'lees') {
+      // Die admin se eie lys: sonder die rand-kas, sodat 'n oplaai dadelik wys.
+      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const ins = dokke.find(d => d.id === INSTELLINGS) || {}
+      return res.status(200).json({
+        items: dokke.filter(d => d.id !== INSTELLINGS).map(openbaar),
+        instellings: skoonInstellings(ins),
+      })
+    }
+    return res.status(400).json({ fout: 'Onbekende opdrag' })
+  } catch (e) {
+    console.warn('[hoop-radio] skryf misluk:', e.message)
+    return res.status(500).json({ fout: e.message })
+  }
+}
+

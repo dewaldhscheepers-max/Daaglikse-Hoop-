@@ -1,0 +1,149 @@
+// node src/data/hoopRadio.toets.mjs
+import { verdeel, nuweStaat, volgende, skoonInstellings, programNou, programLengte, SOORTE } from './hoopRadio.js'
+
+let goed = 0, sleg = 0
+const eis = (n, j) => { if (j) goed++; else { sleg++; console.log('✗', n) } }
+
+const maak = (soort, n) => Array.from({ length: n }, (_, i) => ({ id: `${soort}${i}`, soort, naam: `${soort} ${i}`, url: `https://x/${soort}${i}.mp3` }))
+// Dewald se versameling: 24 liedjies, 13 klanke, 44 TikToks, 1 jingle, 1 TikTok-intro
+const ALLES = [...maak('liedjie', 24), ...maak('klank', 13), ...maak('tiktok', 44), ...maak('jingle', 1), ...maak('tiktokIntro', 1)]
+
+function speel(items, n, ins = {}, programme = [], nou = 0, saad = 7) {
+  const v = verdeel(items)
+  let staat = nuweStaat(saad)
+  const uit = []
+  for (let i = 0; i < n; i++) {
+    const r = volgende(staat, v, ins, programme, nou)
+    if (!r.item) break
+    uit.push(r.item); staat = r.staat
+  }
+  return uit
+}
+const rolle = lys => lys.map(x => x.rol)
+
+// ── Die volgorde ──
+{
+  const s = speel(ALLES, 60)
+  eis('begin met die jingle, dan \'n liedjie', s[0].rol === 'jingle' && s[1].rol === 'liedjie')
+  // Dewald: L → K → L → K → intro → boodskap → K → L
+  eis('Dewald se volgorde presies', rolle(s.slice(1, 9)).join(',') === 'liedjie,klank,liedjie,klank,intro,boodskap,klank,liedjie')
+  eis('intro is die TikTok-intro', s[5].soort === 'tiktokIntro' && s[6].soort === 'tiktok')
+  // Tussen elke twee "hoof"-items (liedjie/boodskap) staan 'n klank (of die jingle)
+  let oorgangSonderKlank = 0
+  for (let i = 1; i < s.length; i++) {
+    const vorige = s[i - 1].rol, hierdie = s[i].rol
+    if ((vorige === 'liedjie' || vorige === 'boodskap') && (hierdie === 'liedjie' || hierdie === 'intro' || hierdie === 'boodskap')) oorgangSonderKlank++
+  }
+  eis('by ELKE oorgang \'n radioklank', oorgangSonderKlank === 0)
+  eis('intro staan ALTYD direk voor \'n TikTok', s.every((x, i) => x.rol !== 'intro' || (s[i + 1] && s[i + 1].soort === 'tiktok')))
+}
+
+// ── Elke liedjie een keer voordat een weer speel; nooit twee agter mekaar ──
+{
+  const s = speel(ALLES, 900)
+  const l = s.filter(x => x.rol === 'liedjie').map(x => x.id)
+  const eerste24 = new Set(l.slice(0, 24))
+  eis('die eerste 24 liedjies is al 24 verskillend', eerste24.size === 24)
+  eis('nooit dieselfde liedjie twee keer agter mekaar (oor die sak se naat)', l.every((id, i) => i === 0 || id !== l[i - 1]))
+  const k = s.filter(x => x.rol === 'klank').map(x => x.id)
+  eis('al 13 klanke voordat een herhaal', new Set(k.slice(0, 13)).size === 13)
+  eis('nooit dieselfde klank twee keer agter mekaar', k.every((id, i) => i === 0 || id !== k[i - 1]))
+  const b = s.filter(x => x.rol === 'boodskap').map(x => x.id)
+  eis('boodskappe herhaal nie voordat almal gespeel het', new Set(b.slice(0, Math.min(44, b.length))).size === Math.min(44, b.length))
+}
+
+// ── Hoeveel liedjies tussen boodskappe ──
+for (const n of [1, 2, 3, 5]) {
+  const s = speel(ALLES, 200, { liedjiesTussen: n })
+  // tel liedjies tussen boodskappe
+  const gapings = []; let tel = 0
+  for (const x of s) { if (x.rol === 'liedjie') tel++; if (x.rol === 'boodskap') { gapings.push(tel); tel = 0 } }
+  eis(`liedjiesTussen=${n}: altyd ${n} liedjies voor elke boodskap`, gapings.length > 3 && gapings.every(g => g === n))
+}
+
+// ── Die jingle ──
+{
+  const s = speel(ALLES, 300, { liedjiesTussen: 2, jingleElke: 3 })
+  const jingles = s.map((x, i) => [x.rol, i]).filter(([r]) => r === 'jingle').map(([, i]) => i)
+  const boodskappe = s.filter(x => x.rol === 'boodskap').length
+  eis('jingle by inskakel + elke 3de boodskap', jingles.length === 1 + Math.floor(boodskappe / 3))
+  eis('die jingle vervang die klank ná die boodskap', jingles.slice(1).every(i => s[i - 1].rol === 'boodskap' && s[i + 1].rol === 'liedjie'))
+  const s0 = speel(ALLES, 300, { jingleElke: 0 })
+  eis('jingleElke=0: net by inskakel', s0.filter(x => x.rol === 'jingle').length === 1)
+}
+
+// ── Gebede: geen TikTok-intro nie ──
+{
+  const items = [...maak('liedjie', 5), ...maak('klank', 3), ...maak('gebed', 4), ...maak('tiktokIntro', 1)]
+  const s = speel(items, 80)
+  eis('gebed sonder intro', s.filter(x => x.rol === 'intro').length === 0 && s.some(x => x.soort === 'gebed'))
+  eis('geen jingle = begin met \'n liedjie', s[0].rol === 'liedjie')
+  const gemeng = speel([...items, ...maak('tiktok', 4)], 200)
+  eis('TikToks EN gebede meng saam', gemeng.some(x => x.soort === 'gebed') && gemeng.some(x => x.soort === 'tiktok'))
+  eis('intro net voor TikToks, nooit voor gebede', gemeng.every((x, i) => x.rol !== 'intro' || gemeng[i + 1].soort === 'tiktok'))
+}
+
+// ── Randgevalle ──
+{
+  eis('niks opgelaai: niks speel', speel([], 5).length === 0)
+  eis('net liedjies, geen klanke: liedjies speel steeds', speel(maak('liedjie', 3), 10).length === 10 && speel(maak('liedjie', 3), 10).every(x => x.rol === 'liedjie'))
+  const netBoodskap = speel([...maak('tiktok', 3), ...maak('klank', 2)], 12)
+  eis('net boodskappe, geen musiek: boodskappe met klanke tussenin', netBoodskap.length === 12 && netBoodskap.filter(x => x.rol === 'boodskap').length >= 5)
+  eis('een liedjie: speel aanhou', speel(maak('liedjie', 1), 5).length === 5)
+  const vreemd = speel([{ id: 'a', soort: 'iets', url: 'x' }, { id: 'b', soort: 'liedjie' }, ...maak('liedjie', 2)], 4)
+  eis('vreemde soort of sonder url word geïgnoreer', vreemd.every(x => x.id !== 'a' && x.id !== 'b'))
+  // dieselfde saad, dieselfde volgorde; ander saad, ander volgorde
+  eis('vaste saad = vaste volgorde', speel(ALLES, 40, {}, [], 0, 5).map(x => x.id).join() === speel(ALLES, 40, {}, [], 0, 5).map(x => x.id).join())
+  eis('ander saad = ander volgorde', speel(ALLES, 40, {}, [], 0, 5).map(x => x.id).join() !== speel(ALLES, 40, {}, [], 0, 6).map(x => x.id).join())
+  // 'n item wat intussen uitgevee is, val uit
+  const v = verdeel(ALLES); let st = nuweStaat(3)
+  let r = volgende(st, v); r = volgende(r.staat, v)
+  const sonder = verdeel(ALLES.filter(x => !r.staat.tou.some(t => t.id === x.id)))
+  const r2 = volgende(r.staat, sonder)
+  eis('uitgeveede item speel nie', !r2.item || !!sonder.perId[r2.item.id])
+  eis('volgende verander nie die ou staat nie', JSON.stringify(st) === JSON.stringify(nuweStaat(3)))
+}
+
+// ── Instellings ──
+eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 3 }))
+eis('afgekap', JSON.stringify(skoonInstellings({ liedjiesTussen: 99, jingleElke: -4 })) === JSON.stringify({ liedjiesTussen: 10, jingleElke: 0 }))
+eis('gemors = verstek', skoonInstellings({ liedjiesTussen: 'baie' }).liedjiesTussen === 2)
+eis('ses soorte', SOORTE.length === 6)
+
+// ── Programme ──
+{
+  const begin = Date.parse('2026-12-10T14:00:00Z')
+  const prog = { id: 'p1', titel: 'Wanneer mense jou seermaak', begin, dele: [
+    { naam: 'Deel 1', url: 'https://x/d1.mp3', duur: 600 },
+    { naam: 'Deel 2', url: 'https://x/d2.mp3', duur: 600 },
+    { naam: 'Deel 3', url: 'https://x/d3.mp3', duur: 600 },
+  ] }
+  eis('lengte = som van dele', programLengte(prog) === 1800)
+  eis('voor die tyd: geen program', programNou([prog], begin - 1000) === null)
+  eis('ná die einde: geen program', programNou([prog], begin + 1800 * 1000) === null)
+  const m = programNou([prog], begin + 700 * 1000)
+  eis('middel-in: deel 2 op sekonde 100', m && m.deel === 1 && m.sekonde === 100)
+  const onbekend = { ...prog, dele: prog.dele.map(d => ({ ...d, duur: 0 })) }
+  eis('lengtes onbekend: begin by deel 1', programNou([onbekend], begin + 700 * 1000).deel === 0)
+  eis('program sonder dele: niks', programNou([{ id: 'x', begin, dele: [] }], begin) === null)
+
+  // Inskakel middel-in: die program eerste, op die regte deel en sekonde, dan die gewone rondte
+  const s = speel(ALLES, 12, {}, [prog], begin + 700 * 1000)
+  eis('inskakel tydens program: deel 2 eerste', s[0].rol === 'program' && s[0].naam === 'Deel 2' && s[0].beginBy === 100)
+  eis('dan deel 3 in volgorde', s[1].rol === 'program' && s[1].naam === 'Deel 3' && s[1].beginBy === 0)
+  eis('ná die program: klank, dan musiek', s[2].rol === 'klank' && s[3].rol === 'liedjie')
+  eis('die program speel net een keer', s.filter(x => x.rol === 'program').length === 2)
+
+  // Al aan die luister wanneer die program begin: klaar met die huidige item, klank, dan al die dele
+  const v = verdeel(ALLES); let st = nuweStaat(9); const uit = []
+  for (let i = 0; i < 3; i++) { const r = volgende(st, v, {}, [prog], begin - 60000); uit.push(r.item); st = r.staat }
+  // die tou leegmaak tot by die volgende segment
+  while (st.tou.length) { const r = volgende(st, v, {}, [prog], begin - 60000); uit.push(r.item); st = r.staat }
+  const daarna = []
+  for (let i = 0; i < 6; i++) { const r = volgende(st, v, {}, [prog], begin + 5000); daarna.push(r.item); st = r.staat }
+  eis('program begin: klank, dan deel 1, 2, 3 in volgorde', daarna[0].rol === 'klank' && daarna.slice(1, 4).map(x => x.naam).join() === 'Deel 1,Deel 2,Deel 3')
+  eis('dan hervat die gewone rondte', daarna[4].rol === 'klank' && daarna[5].rol === 'liedjie')
+}
+
+console.log(`${goed} goed, ${sleg} sleg`)
+process.exit(sleg ? 1 : 0)

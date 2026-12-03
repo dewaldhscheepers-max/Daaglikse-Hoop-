@@ -5,6 +5,7 @@ import BidNou from './screens/BidNou'
 import Sorg from './screens/Sorg'
 import Meer from './screens/Meer'
 import EngelseBoeke from './screens/EngelseBoeke'
+import HoopRadio from './screens/HoopRadio'
 import { isEngels } from './data/engelsBoeke'
 import Admin from './screens/Admin'
 import { DonationModal } from './screens/Webtuiste'
@@ -161,6 +162,12 @@ export default function App() {
      (z-index 2000) en verbruik intussen die dag — of, by die kennisgewing-
      vraag, een van die drie keer in 'n leeftyd. */
   const engelsOopRef = useRef(false)
+  /* Hoop Radio: 'n volskerm-oorname met sy eie klank. Geen opspringer bo-op
+     iemand wat na die radio luister nie — dieselfde hek as /english. */
+  const [radioOop, setRadioOop] = useState(() => {
+    try { return (window.location.pathname || '').toLowerCase().replace(/\/+$/, '') === '/radio' } catch { return false }
+  })
+  const radioOopRef = useRef(false)
   const [showLeuensDuiwel,    setShowLeuensDuiwel]    = useState(false)
   const [showBybelMaklik,     setShowBybelMaklik]     = useState(false)
   const [showWanneerAngs,     setShowWanneerAngs]     = useState(false)
@@ -348,7 +355,7 @@ export default function App() {
     if (reelId) return
     /* Op /english staan 'n eie Engelse knoppie na /go bo-aan; die Afrikaanse
        uitklap sou agter die blad sit en die dag verbruik. */
-    if (engelsOop) return
+    if (engelsOop || radioOop) return
     const today = new Date().toISOString().slice(0, 10)
     if (localStorage.getItem('installPopupDate') === today) return
     /* Op 'n rekenaar sonder Chrome se venster is daar niks om te doen nie —
@@ -371,7 +378,7 @@ export default function App() {
     }
     t = setTimeout(probeer, 3000)
     return () => clearTimeout(t)
-  }, [isInstalled, gebedId, gebedGebid, sorgGesprek, sorgGedra, hoopId, reelId, engelsOop, installPrompt])
+  }, [isInstalled, gebedId, gebedGebid, sorgGesprek, sorgGedra, hoopId, reelId, engelsOop, radioOop, installPrompt])
 
   // ── Popup manager ──
   useEffect(() => {
@@ -435,7 +442,7 @@ export default function App() {
       if (reelDeepRef.current) return
       /* Op /english: die Afrikaanse e-boek- of donasie-opspringer sou agter die
          Engelse blad sit, ongesiens, en die dag se vraag verbruik. */
-      if (engelsOopRef.current) return
+      if (engelsOopRef.current || radioOopRef.current) return
       /* Die voer is oop (haar eie app, haar eie oortjie). 'n Donasievraag oor 'n
          video word weggedruk sonder dat iemand hom lees — en dan is daardie
          vraag vir vandag verbruik. Hy WAG, net soos terwyl klank speel. */
@@ -673,7 +680,7 @@ export default function App() {
      * Dit word nie uitgestel nie — dit word net nie NOU gevra nie. `merkGevra`
      * loop eers wanneer die vraag werklik gewys is, dus bly die kans staan en
      * die volgende oopmaak vra weer. */
-    if (tmgOopRef.current || isPlayingRef.current || hoopOopRef.current || reelsOopRef.current || engelsOopRef.current) return false
+    if (tmgOopRef.current || isPlayingRef.current || hoopOopRef.current || reelsOopRef.current || engelsOopRef.current || radioOopRef.current) return false
     /* En nie bo-op 'n opspringer nie — die e-boek-, donasie- of deelkaart. */
     if (activePopupRef.current) return false
 
@@ -1377,6 +1384,31 @@ export default function App() {
     }
   }, [])
 
+  /* Hoop Radio: /radio is 'n deelbare adres (soos /english), en 'open-hoop-radio'
+     stoot die pad by sodat die terug-knoppie die radio toemaak. */
+  useEffect(() => {
+    const isRadio = () => { try { return (window.location.pathname || '').toLowerCase().replace(/\/+$/, '') === '/radio' } catch { return false } }
+    function onOpen() {
+      try { if (!isRadio()) window.history.pushState({}, '', '/radio') } catch {}
+      setRadioOop(true)
+    }
+    function onPop() { setRadioOop(isRadio()) }
+    window.addEventListener('open-hoop-radio', onOpen)
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('open-hoop-radio', onOpen)
+      window.removeEventListener('popstate', onPop)
+    }
+  }, [])
+
+  function radioSluit() {
+    setRadioOop(false)
+    try {
+      const pad = (window.location.pathname || '').toLowerCase().replace(/\/+$/, '')
+      if (pad === '/radio') window.history.replaceState({}, '', '/')
+    } catch {}
+  }
+
   function engelsSluit() {
     setEngelsOop(false)
     /* Terug land op die Afrikaanse e-boekblad — dit is waar die kaart staan en
@@ -1801,6 +1833,7 @@ export default function App() {
   reelsOopRef.current = tab === 'reels'
   reelDeepRef.current = !!reelId
   engelsOopRef.current = engelsOop
+  radioOopRef.current = radioOop
 
   /* Hoeveel lae die terug-knoppie kan afpel: die oortjie (as ons nie op
      Luister is nie) plus 'n oop oorlegblad. */
@@ -2118,6 +2151,8 @@ export default function App() {
           installPrompt={installPrompt}
         />
       )}
+
+      {radioOop && <HoopRadio onClose={radioSluit} />}
 
       {tmgOop && tmgNota && (
         <TydMetGod

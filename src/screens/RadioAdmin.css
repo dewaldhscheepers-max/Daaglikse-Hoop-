@@ -1,0 +1,26 @@
+.rda-wenk { font-size: 13px; color: #6b6480; line-height: 1.5; margin: 4px 0 10px; }
+.rda-fout { font-size: 13px; color: #b3261e; background: #fdecea; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+.rda-oop, .rda-stoor {
+  background: #5C4E8E; color: #fff; border: 0; border-radius: 10px;
+  padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.rda-oop:active, .rda-stoor:active { background: #463a73; }
+.rda-stoor:disabled { background: #a59cc4; }
+.rda-getal { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; font-size: 14px; color: #2d2d2d; }
+.rda-getal small { color: #8a83a0; }
+.rda-getal input { width: 70px; padding: 8px; border: 1px solid #d8d2ea; border-radius: 8px; font-size: 15px; text-align: center; }
+.rda-tel { display: inline-block; min-width: 24px; padding: 1px 8px; margin-left: 6px; border-radius: 999px; background: #efeaff; color: #5C4E8E; font-size: 12px; text-align: center; }
+.rda-kies {
+  display: block; text-align: center; border: 1.5px dashed #a59cc4; border-radius: 10px;
+  padding: 12px; color: #5C4E8E; font-weight: 700; font-size: 14px; cursor: pointer; background: #faf8ff;
+}
+.rda-kies:active { background: #efeaff; }
+.rda-kies.gesper { opacity: 0.55; cursor: default; }
+.rda-kies input { display: none; }
+.rda-vordering { font-size: 13px; color: #5C4E8E; font-weight: 700; margin: 8px 0 0; }
+.rda-lys { list-style: none; margin: 10px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.rda-lys li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0edf7; font-size: 13px; }
+.rda-naam { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #2d2d2d; }
+.rda-duur { color: #8a83a0; font-variant-numeric: tabular-nums; }
+.rda-weg { background: none; border: 0; font-size: 16px; padding: 4px 6px; cursor: pointer; }
+.rda-weg:active { background: #fdecea; border-radius: 6px; }

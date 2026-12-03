@@ -136,6 +136,7 @@ node api/_reelsVoegBy.toets.mjs               # die klomp-oplosser, vals TikTok 
 node src/data/reelsGebed.toets.mjs            # die gebedskaart in die voer, 34 toetse
 node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip uit te haal, 33
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
+node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok, 46 toetse
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -2996,6 +2997,50 @@ Dit verskil per toestel, die geslag kan nie gekies word nie (Chrome op Android
 wys dikwels net een stem), en dit klink soos 'n masjien. Die enigste weergawe
 wat sou werk, is 'n EGTE opname per boek (of een keer deur 'n AI-stemdiens
 gemaak), wat dan speel soos die stemboodskappe.
+
+## Hoop Radio (/radio)
+
+Dewald, 3 Desember 2026: *"Speel 'n kort radioklank by elke oorgang... Meng my
+TikTok-boodskappe en gebede tussen die musiek in... laat my later kan verander
+hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
+
+    Liedjie → klank → liedjie → klank → TikTok-intro → boodskap → klank → liedjie
+
+* **Elke foon bou sy eie volgorde** — dit is nie 'n stroom wat almal gelyk hoor
+  nie. `volgende()` in `src/data/hoopRadio.js` is suiwer (saad in die staat,
+  klok van buite) met toetse. Liedjies, klanke en boodskappe kom elk uit 'n eie
+  geskommelde SAK: alles een keer voor iets weer speel, nooit twee keer agter
+  mekaar nie, ook nie oor die naat van die sak nie.
+* **Die jingle** speel by inskakel en in die plek van die klank ná elke
+  `jingleElke`-de boodskap (verstek 3; 0 = net by inskakel). **Die intro**
+  speel net voor 'n TikTok-boodskap, nie voor 'n gebed nie.
+* **Programme het reeds 'n plek** (`programNou`): 'n begintyd en dele in
+  volgorde; wie middel-in inskakel, hoor die deel wat volgens die KLOK nou op die
+  lug is, op die regte sekonde as die lengtes bekend is. Ná die laaste deel gaan
+  die gewone rondte voort. Die eindpunt stuur nog `programme: []` — daar is nog
+  geen admin daarvoor nie.
+* **Die lys** is `api/hoop-radio.mjs`: GET is oop en rand-gekas (2 min), POST is
+  admin (`voegBy`, `verwyder`, `instellings`, `lees`). Die `hoopRadio`-versameling
+  word net deur die diensrekening gelees en geskryf, dus hoef niks in
+  `firestore.rules` gepubliseer te word nie. Net ons eie Storage-skakels onder
+  `audio/` word aanvaar (`isOnsSkakel`) — 'n oop "voeg 'n url by" is 'n radio
+  wat enige adres speel.
+* **Die lêers lê onder `audio/`** (`audio/radio_<soort>_<tyd>_<naam>.<ext>`),
+  dus kas die diensketter hulle nooit nie — 'n radio speel in Range-stukke,
+  dieselfde les as die stemboodskap-speler.
+* **Admin → 📻 Radio** (`RadioAdmin.jsx`): een blok per soort, baie lêers op
+  een slag, lengte gelees by die oplaai, elke tien lêers reeds gestoor. 'n Nuwe
+  jingle of intro VERVANG die oue.
+* **Die speler** (`HoopRadio.jsx`) is EEN `<audio>`, sodat die Android-app se
+  voorgronddiens dit met die skerm af laat speel. Geen "volgende"-knoppie nie.
+  'n Lêer wat nie laai nie, word oorgeslaan; ná vyf agter mekaar sê die skerm
+  dit en hou op — geen stille lus nie. Geen opspringer terwyl die radio oop is
+  nie (`radioOopRef`, dieselfde hekke as /english).
+* **Daar is nog GEEN publieke kaart nie.** Die radio is oop by `/radio` en uit
+  die admin; waar die ingang in die app kom, is Dewald se besluit.
+
+Blaaiertoets: `kykRadio.mjs` (vals eindpunt, stil WAV's; lees die volgorde wat
+werklik gespeel het, pouse, terug, leeg, stukkend, en die `/radio`-pad).
 
 ## Die afmeld-knoppie onder die weeklikse e-pos
 
