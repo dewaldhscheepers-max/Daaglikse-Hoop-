@@ -3051,6 +3051,13 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   op 'n ondeursigtige houer, nooit 'n `<img>` nie. Die mikrofoon vul die boonste
   derde, dus staan die woorde en die knoppie ONDER (`justify-content: flex-end`),
   met minder spasie op 'n kort foon sodat die titel nie aan die mikrofoon raak nie.
+* **Die skenk-uitnodiging staan heel onder** (`.hr-steun`): *"Hoop Radio is
+  gratis. Help my om dit so te hou"* met die BESTAANDE twee vorms
+  (`open-donation`, `open-hoop-vennoot`, z-index 10000 — bo die radio se 2000).
+  Dewald, 3 Desember 2026: die radio kos data vir elke luisteraar. Sag en met 'n
+  goue RAND, geen opspringer nie, en die musiek speel deur terwyl die venster oop
+  is. Op 'n kort foon val die onderskrif weg sodat die titel onder die mikrofoon
+  bly. Blaaiertoets: `kykRadioSkenk.mjs`.
 * **Daar is nog GEEN publieke kaart nie.** Die radio is oop by `/radio` en uit
   die admin; waar die ingang in die app kom, is Dewald se besluit.
 

@@ -199,6 +199,19 @@ export default function HoopRadio({ onClose }) {
             {stukkend && (
               <p className="hr-status">Die radio kon nie speel nie. Kyk jou verbinding en druk weer speel.</p>
             )}
+            {/* Die radio kos data vir elke luisteraar, dus 'n SAGTE uitnodiging
+                heel onder — dieselfde twee skenk-vorms as Tyd met God se
+                klaar-skerm (open-donation / open-hoop-vennoot), geen eie
+                betaalpad nie. Geen opspringer en geen goue pil: die speelknoppie
+                bly die enigste ding wat skree, en die musiek speel deur terwyl
+                die venster oop is. */}
+            <div className="hr-steun">
+              <p>Hoop Radio is gratis. Help my om dit so te hou:</p>
+              <div className="hr-steun-ry">
+                <button className="hr-steun-knop" onClick={() => window.dispatchEvent(new CustomEvent('open-donation'))}>Eenmalige skenking</button>
+                <button className="hr-steun-knop" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-vennoot'))}>Maandelikse skenking</button>
+              </div>
+            </div>
           </>
         )}
       </div>

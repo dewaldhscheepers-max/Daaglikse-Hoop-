@@ -64,3 +64,21 @@
   .hr-nou { margin-top: 16px; min-height: 52px; }
   .hr-program { margin-top: 12px; }
 }
+
+/* Die skenk-uitnodiging: sag, onder, met 'n goue RAND en nie 'n goue vlak nie. */
+.hr-steun { margin-top: 30px; width: 100%; padding-top: 18px; border-top: 1px solid rgba(226, 184, 102, 0.18); }
+.hr-steun p { margin: 0 0 10px; font-size: 13px; color: rgba(244, 237, 225, 0.62); }
+.hr-steun-ry { display: flex; gap: 10px; justify-content: center; }
+.hr-steun-knop {
+  flex: 1; max-width: 180px; padding: 10px 8px; border-radius: 10px; cursor: pointer;
+  background: rgba(23, 10, 12, 0.55); border: 1px solid rgba(226, 184, 102, 0.5);
+  color: #e8c987; font-size: 13.5px; font-weight: 600;
+}
+.hr-steun-knop:active { background: rgba(226, 184, 102, 0.18); }
+@media (max-height: 700px) {
+  .hr-steun { margin-top: 16px; padding-top: 12px; }
+  /* Met die skenk-ry en vandag se tema is daar op 'n kort foon nie plek vir
+     die onderskrif nie; sonder hom bly die titel onder die mikrofoon. */
+  .hr-onder { display: none; }
+  .hr-speel { margin-top: 18px; }
+}
