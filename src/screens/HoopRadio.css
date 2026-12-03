@@ -46,8 +46,10 @@
 .hr-fyn { font-size: 12.5px; color: rgba(244, 237, 225, 0.5); margin: 26px 0 0; }
 
 /* Vandag se tema: 'n stil uitnodiging, geen knoppie nie. */
-.hr-program { margin: 26px 0 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(244, 237, 225, 0.6); line-height: 1.8; }
-.hr-program span { font-family: var(--font-serif, Georgia, serif); font-size: 18px; letter-spacing: 0; text-transform: none; color: #f6e7c4; }
+.hr-program { margin: 24px 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hr-program-etiket { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(244, 237, 225, 0.55); }
+.hr-program-titel { font-family: var(--font-serif, Georgia, serif); font-size: 25px; line-height: 1.2; color: #f6e7c4; }
+.hr-program-tyd { font-size: 13.5px; color: #e2b866; }
 
 /* Op 'n breë skerm sou 'cover' die mikrofoon reusagtig maak: die prent staan
    dan op die volle hoogte in die middel, en die grondkleur vul die kante. */
@@ -62,7 +64,9 @@
   .hr-onder { margin-bottom: 22px; }
   .hr-speel { width: 96px; height: 96px; }
   .hr-nou { margin-top: 16px; min-height: 52px; }
-  .hr-program { margin-top: 12px; }
+  .hr-program { margin-top: 10px; gap: 2px; }
+  .hr-program-titel { font-size: 21px; }
+  .hr-nou { min-height: 40px; }
 }
 
 /* Die skenk-uitnodiging: sag, onder, met 'n goue RAND en nie 'n goue vlak nie. */

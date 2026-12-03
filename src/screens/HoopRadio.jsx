@@ -191,10 +191,13 @@ export default function HoopRadio({ onClose }) {
               {!speel && <span className="hr-nou-etiket">Druk speel om in te skakel</span>}
             </div>
             {vandag && !vandag.verby && (
-              <p className="hr-program">
-                {vandag.nou ? 'Nou op die lug' : `Vandag om ${insNou.programTyd}`}<br />
-                <span>{vandag.titel}</span>
-              </p>
+              /* Die ONDERWERP is die grootste reël — dit is wat 'n luisteraar
+                 laat besluit om in te skakel (Dewald, 3 Desember 2026). */
+              <div className="hr-program">
+                <span className="hr-program-etiket">{vandag.nou ? 'Nou op die lug' : 'Volgende program'}</span>
+                <span className="hr-program-titel">{vandag.titel}</span>
+                {!vandag.nou && <span className="hr-program-tyd">Vandag om {insNou.programTyd}</span>}
+              </div>
             )}
             {stukkend && (
               <p className="hr-status">Die radio kon nie speel nie. Kyk jou verbinding en druk weer speel.</p>

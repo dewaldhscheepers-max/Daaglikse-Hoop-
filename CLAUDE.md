@@ -3028,7 +3028,9 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   die regte sekonde (die lengtes word by die oplaai gelees). Kom die tyd terwyl
   iemand luister, word die res van die tou gelos: die huidige item speel klaar,
   'n klank, en dan die program. Ná die laaste deel gaan die gewone rondte voort.
-  Die radio-skerm sê "Vandag om 15:00 · <tema>" of "Nou op die lug".
+  Die radio-skerm wys dit in drie reëls: klein "VOLGENDE PROGRAM" (of "NOU OP
+  DIE LUG"), die TEMA as die grootste reël — die onderwerp laat 'n mens besluit
+  om in te skakel — en "Vandag om 15:00" daaronder.
 * **Die lys** is `api/hoop-radio.mjs`: GET is oop en rand-gekas (2 min), POST is
   admin (`voegBy`, `verwyder`, `instellings`, `lees`). Die `hoopRadio`-versameling
   word net deur die diensrekening gelees en geskryf, dus hoef niks in
