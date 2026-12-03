@@ -39,6 +39,16 @@ const ROL_WOORD = {
   program: 'Program',
 }
 
+// 'n TikTok-boodskap se lêernaam ("TikTok 38") is vir die admin, nie vir die
+// luisteraar nie. Dewald, 3 Desember 2026: "Wys 'n oomblik saam met Dewald
+// Scheepers." Een plek, sodat die skerm en die sluitskerm dieselfde sê.
+const TIKTOK_TITEL = "'n Oomblik saam met Dewald Scheepers"
+function titelVan(item) {
+  if (!item || !ROL_WOORD[item.rol]) return 'Hoop Radio'
+  if (item.soort === 'tiktok') return TIKTOK_TITEL
+  return item.naam
+}
+
 /* ── Twee elemente, sodat die radio met die skerm AF aanhou ──
  *
  * Dewald, 3 Desember 2026: *"Op die browser op die link stop die play speel as
@@ -160,7 +170,7 @@ export default function HoopRadio({ onClose }) {
   function stelMedia(item) {
     try {
       if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') return
-      const titel = ROL_WOORD[item.rol] ? item.naam : 'Hoop Radio'
+      const titel = titelVan(item)
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: titel, artist: 'Hoop Radio', album: 'Daaglikse Hoop',
         artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
@@ -388,7 +398,7 @@ export default function HoopRadio({ onClose }) {
               {speel && !besig && nou && (
                 <>
                   <span className="hr-nou-etiket">{nou.rol === 'program' ? `Program · ${nou.program || ''}` : (ROL_WOORD[nou.rol] || 'Hoop Radio')}</span>
-                  <span className="hr-nou-titel">{ROL_WOORD[nou.rol] ? nou.naam : 'Hoop Radio'}</span>
+                  <span className="hr-nou-titel">{titelVan(nou)}</span>
                 </>
               )}
               {!speel && <span className="hr-nou-etiket">Druk speel om in te skakel</span>}
