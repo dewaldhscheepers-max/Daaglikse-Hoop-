@@ -542,6 +542,11 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
   // ── MediaSession API ──
   useEffect(() => {
     if (!activeNote || !('mediaSession' in navigator)) return
+    /* Hoop Radio lê BO Luister en besit dan die sluitskerm. Sonder hierdie hek
+       het Luister (wat agter die radio gemonteer bly) die radio se hanteerders
+       oorskryf en 'paused' gestel terwyl die radio speel — die foon wys dan 'n
+       speelknoppie (Dewald, 3 Desember 2026). */
+    if (window.__hoopRadioOop) return
     navigator.mediaSession.metadata = new MediaMetadata({
       title:  activeNote.title  || 'Daaglikse Hoop',
       artist: 'Dewald Scheepers',

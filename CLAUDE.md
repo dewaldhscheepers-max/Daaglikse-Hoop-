@@ -3055,6 +3055,17 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   begin het. Die Android-brug volg albei elemente. Blaaiertoets:
   `kykRadioAgter.mjs` (die netwerk val ná die eerste item weg; die tweede speel
   steeds). Geen "volgende"-knoppie nie.
+* **Die radio besit die sluitskerm** (`window.__hoopRadioOop`). Luister bly
+  agter die radio gemonteer en sy mediasessie-effek het die radio se hanteerders
+  oorskryf en `playbackState = 'paused'` gestel terwyl die radio speel — op die
+  foon 'n speelknoppie. Luister se effek slaan oor solank die radio oop is.
+* **Skerm terug = voortgaan.** Het die stelsel die klank stilgemaak terwyl die
+  mens nooit gepouseer het nie (`speelRef`), speel die radio by
+  `visibilitychange` vanself voort. Self gepouseer bly gepouseer.
+* **`/radio?debug=1`** wys 'n logboek van die laaste 40 gebeure (einde, speel,
+  pouse, foute, `play geweier: <naam>`, skerm weg/terug). Dit is vir 'n
+  skermkiekie van Dewald se foon — die stop gebeur net op 'n foon. Blaaiertoets:
+  `kykRadioHerstel.mjs`.
 * **Die foon ONTHOU elke radio-lêer** (`FOON_KAS` in `RadioAdmin.jsx`:
   `Cache-Control: public, max-age=31536000, immutable` by die oplaai). Sonder
   dit gee Storage `private, max-age=0` en laai elke luisteraar dieselfde liedjie

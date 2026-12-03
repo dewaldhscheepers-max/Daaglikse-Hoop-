@@ -86,3 +86,6 @@
   .hr-onder { display: none; }
   .hr-speel { margin-top: 18px; }
 }
+
+/* Net met /radio?debug=1. */
+.hr-log { position: fixed; left: 8px; right: 8px; bottom: 8px; max-height: 38svh; overflow-y: auto; margin: 0; padding: 8px; background: #000; color: #9f9; font: 11px/1.35 monospace; border-radius: 8px; z-index: 5; white-space: pre-wrap; }

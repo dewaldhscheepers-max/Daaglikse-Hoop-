@@ -71,6 +71,14 @@ const STIL = (() => {
   } catch { return '' }
 })()
 
+/* ── Foutlogboek: /radio?debug=1 ──
+   Die radio stop op Dewald se foon en nie in 'n blaaier op 'n rekenaar nie. Met
+   ?debug=1 wys die skerm die laaste gebeure (einde, speel, pouse, foute, of die
+   foon play() geweier het, en wanneer die skerm af en aan gaan), sodat 'n
+   skermkiekie van die foon sê wat gebeur het. Sonder die vlag word niks gewys
+   en niks gestoor nie. */
+const DEBUG = (() => { try { return /(^|[?&])debug=1/.test(location.search) } catch { return false } })()
+
 function isIos() {
   try {
     const ua = navigator.userAgent || ''
@@ -96,6 +104,36 @@ export default function HoopRadio({ onClose }) {
   const foute = useRef(0)
   const speelRef = useRef(false)
   const elVan = i => (i === 0 ? el0.current : el1.current)
+  const [log, setLog] = useState([])
+  const skryf = (t) => {
+    if (!DEBUG) return
+    const d = new Date()
+    const tyd = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`
+    setLog(l => [`${tyd} ${t}`, ...l].slice(0, 40))
+  }
+
+  /* Die radio besit die sluitskerm solank hy oop is (Luister se hek kyk hierna). */
+  useEffect(() => {
+    window.__hoopRadioOop = true
+    return () => { window.__hoopRadioOop = false }
+  }, [])
+
+  /* Kom die skerm terug terwyl die radio moes speel, en speel niks nie, gaan hy
+     vanself voort — nooit 'n speelknoppie vir iemand wat nooit gepouseer het nie. */
+  useEffect(() => {
+    function opSigbaar() {
+      skryf(document.hidden ? 'skerm weg' : 'skerm terug')
+      if (document.hidden || !speelRef.current) return
+      const a = elVan(aktief.current)
+      if (!a || a.paused || a.ended) {
+        skryf('herstel ná skerm terug')
+        if (a && a.currentSrc && !a.ended && !a.error) a.play().then(() => skryf('play ok')).catch(e => skryf('play geweier: ' + (e && e.name)))
+        else speelVolgende()
+      }
+    }
+    document.addEventListener('visibilitychange', opSigbaar)
+    return () => document.removeEventListener('visibilitychange', opSigbaar)
+  })
 
   // Die lys: die foon se kas dadelik, dan die bediener.
   useEffect(() => {
@@ -128,8 +166,10 @@ export default function HoopRadio({ onClose }) {
         title: titel, artist: 'Hoop Radio', album: 'Daaglikse Hoop',
         artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
       })
-      navigator.mediaSession.setActionHandler('play', () => hervat())
-      navigator.mediaSession.setActionHandler('pause', () => pouseer())
+      navigator.mediaSession.setActionHandler('play', () => { skryf('sluitskerm: speel'); hervat() })
+      navigator.mediaSession.setActionHandler('pause', () => { skryf('sluitskerm: pouse'); pouseer() })
+      for (const a of ['seekbackward', 'seekforward', 'seekto']) { try { navigator.mediaSession.setActionHandler(a, null) } catch {} }
+      navigator.mediaSession.playbackState = 'playing'
     } catch {}
   }
 
@@ -184,7 +224,8 @@ export default function HoopRadio({ onClose }) {
     stelMedia(item)
     const a = elVan(idx)
     if (a.readyState < 3) setBesig(true)
-    a.play().catch(() => {})
+    skryf(`volgende: ${item.rol} ${item.naam}${v && idx === v.idx ? ' (gebuffer)' : ' (vars)'}`)
+    a.play().then(() => skryf('play ok')).catch(e => skryf('play geweier: ' + (e && e.name)))
   }
 
   function begin() {
@@ -212,11 +253,14 @@ export default function HoopRadio({ onClose }) {
   }
 
   function opKlaar(i) {
+    skryf(`einde ${i}${i === aktief.current ? '' : ' (nie aktief)'}`)
     if (i !== aktief.current) return
     foute.current = 0
     if (speelRef.current) speelVolgende()
   }
   function opFout(i) {
+    const fe = elVan(i) && elVan(i).error
+    skryf(`fout ${i} kode ${fe ? fe.code : '?'}${i === aktief.current ? '' : ' (vooruit)'}`)
     if (i !== aktief.current) {
       // Die vooruit-lêer wou nie laai nie: vergeet hom, die einde laai vars.
       if (voorRef.current && voorRef.current.idx === i) voorRef.current.fout = true
@@ -231,6 +275,7 @@ export default function HoopRadio({ onClose }) {
     setTimeout(() => { if (speelRef.current) speelVolgende() }, 800)
   }
   function opSpeel(i) {
+    skryf(`speel ${i}`)
     if (i !== aktief.current) return
     setBesig(false); foute.current = 0
     try { navigator.mediaSession && (navigator.mediaSession.playbackState = 'playing') } catch {}
@@ -258,7 +303,9 @@ export default function HoopRadio({ onClose }) {
           onEnded={() => opKlaar(i)}
           onError={() => opFout(i)}
           onPlaying={() => opSpeel(i)}
-          onWaiting={() => { if (i === aktief.current) setBesig(true) }}
+          onWaiting={() => { if (i === aktief.current) { setBesig(true); skryf(`wag ${i}`) } }}
+          onPause={() => skryf(`pouse ${i}`)}
+          onStalled={() => skryf(`haper ${i}`)}
         />
       ))}
       <div className="hr-kop">
@@ -321,6 +368,9 @@ export default function HoopRadio({ onClose }) {
           </>
         )}
       </div>
+      {DEBUG && (
+        <pre className="hr-log">{log.join('\n') || 'Logboek: druk speel…'}</pre>
+      )}
     </div>
   )
 }
