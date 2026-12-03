@@ -137,6 +137,7 @@ node src/data/reelsGebed.toets.mjs            # die gebedskaart in die voer, 34 
 node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip uit te haal, 33
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
 node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 74 toetse
+node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3091,6 +3092,21 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   bly. Blaaiertoets: `kykRadioSkenk.mjs`.
 * **Daar is nog GEEN publieke kaart nie.** Die radio is oop by `/radio` en uit
   die admin; waar die ingang in die app kom, is Dewald se besluit.
+
+**Die algoritme word met 'n STRESTOETS gekeur** (`hoopRadioStres.toets.mjs`).
+Dewald, 3 Desember 2026: *"Maak seker die algoritmes werk 100% reg. Ek soek geen
+geen geen foute nie."* Meer as 3 000 ewekansige radio's (0–30 liedjies, 0–15
+klanke, 0–50 TikToks, 0–10 gebede, met of sonder jingle/intro, elke instelling)
+plus die randgevalle, en elke reël word by elke item gekeur: nooit 'n leë item,
+'n oorgang tussen inhoud, die intro DIREK voor elke TikTok en nooit voor 'n
+gebed, presies N liedjies voor 'n boodskap, die jingle net waar hy hoort, elke
+sak volledig voor 'n herhaling en nooit twee keer agter mekaar, 'n uitgeveede
+item nooit weer, en die programme. **Die eerste liedjie** word oor 4 800 fone
+gemeet wat ms, sekondes, minute of ure uitmekaar inskakel: al 24 kom eerste,
+elkeen tussen 140 en 270 keer. Die toets is self gekeur: vier opsetlike foute
+(boodskap een liedjie te laat, sak-naat, intro voor gebed, almal dieselfde saad)
+laat hom almal val. Die eerste ding wat 'n mens hoor, is altyd die JINGLE — dit
+is ontwerp, nie 'n vaste eerste liedjie nie.
 
 Blaaiertoetse: `kykRadio.mjs` (vals eindpunt, stil WAV's; lees die volgorde wat
 werklik gespeel het, pouse, terug, leeg, stukkend, en die `/radio`-pad) en
