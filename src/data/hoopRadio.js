@@ -14,8 +14,10 @@
  *   · ná `liedjiesTussen` liedjies (verstek 2, in die admin verstelbaar) kom 'n
  *     BOODSKAP: 'n TikTok-boodskap of 'n gebed. Die TikTok-intro speel DIREK
  *     voor elke TikTok-boodskap — nie voor 'n gebed nie;
- *   · die jingle speel wanneer iemand inskakel, en elke `jingleElke`-de
- *     boodskap in die plek van die klank ná die boodskap (0 = net by inskakel);
+ *   · die jingle speel ná elke `jingleElke`-de boodskap (verstek: ná ELKE
+ *     boodskap) in die plek van die klank daarna, en nooit by inskakel nie:
+ *     Dewald, 3 Desember 2026 — *"elke keer as jy uit die app gaan, speel dit
+ *     die jingle... die jingle moet ná elke TikTok-boodskap speel"*;
  *   · liedjies, klanke en boodskappe word elkeen APART geskommel, uit 'n "sak":
  *     elke liedjie speel een keer voordat enige liedjie weer speel, en nooit
  *     twee keer agter mekaar nie — oor die naat van die sak heen ook nie.
@@ -47,7 +49,7 @@ export const SOORT_NAAM = {
   programdeel: 'Programme (stemnota-temas)',
 }
 /* `programTyd` is "HH:MM" in SA-tyd, of '' = geen program nie. */
-export const VERSTEK = { liedjiesTussen: 2, jingleElke: 3, programTyd: '' }
+export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '' }
 
 /* Die admin se twee getalle, altyd binne perke. */
 export function skoonInstellings(i) {
@@ -73,8 +75,11 @@ export function verdeel(items) {
     if (it.soort === 'liedjie') uit.liedjie.push(it.id)
     else if (it.soort === 'klank') uit.klank.push(it.id)
     else if (it.soort === 'tiktok' || it.soort === 'gebed') uit.boodskap.push(it.id)
-    else if (!uit[it.soort]) uit[it.soort] = it.id
+    else if (!uit[it.soort] || it.id < uit[it.soort]) uit[it.soort] = it.id
   }
+  /* Die VOLGORDE waarin die bediener die items stuur, mag nooit saak maak nie:
+     elke foon moet presies dieselfde rooster bou (sien "Een radio vir almal"). */
+  uit.liedjie.sort(); uit.klank.sort(); uit.boodskap.sort()
   return uit
 }
 
@@ -272,9 +277,8 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       staat.begin = true
       staat.sedertBoodskap = 0
     } else if (!staat.begin) {
-      // Inskakel: die jingle, dan 'n liedjie (of 'n boodskap as daar geen musiek is nie).
+      // Die dag se eerste item: 'n liedjie (of 'n boodskap as daar geen musiek is nie).
       staat.begin = true
-      seg.push(item(v.jingle, 'jingle'))
       const l = liedjie()
       if (l) { seg.push(l); staat.sedertBoodskap = 1 }
       else seg.push(...boodskapBlok(staat, v, item))
@@ -305,4 +309,109 @@ function boodskapBlok(staat, v, item) {
   const b = item(id, 'boodskap')
   if (!b) return []
   return b.soort === 'tiktok' ? [item(v.tiktokIntro, 'intro'), b] : [b]
+}
+
+/* ── Een radio vir almal: die DAGROOSTER ──
+ *
+ * Dewald, 3 Desember 2026: *"maak dat hierdie radio presies op elke app of
+ * blaaier dieselfde ding speel"*. Elke foon bou dus dieselfde rooster vir die
+ * dag — dieselfde saad (die DATUM), dieselfde inhoud (gesorteer), dieselfde
+ * lengtes — vanaf middernag SA-tyd, en kyk dan op die klok waar die radio NOU
+ * is. Wie inskakel, val in op die item wat op die lug is, op die regte sekonde;
+ * wie uit die app gaan en terugkom, is weer by die lewende uitsending, nie by
+ * 'n jingle nie.
+ *
+ * Die lengtes kom van die oplaai (`duur`); ontbreek een, gebruik ons 'n
+ * redelike skatting (`VALTERUG`). Die speler volg die rooster se VOLGORDE en
+ * spring net terug na die klok as hy meer as 'n halfminuut weggedryf het —
+ * anders sou elke oorgang die begin van 'n klank of intro afsny. */
+const SA_MS2 = 2 * 3600 * 1000
+const DAG_MS2 = 24 * 3600 * 1000
+export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300 }
+export const DRYF_MS = 30000
+
+export function saDag(nou) { return Math.floor((nou + SA_MS2) / DAG_MS2) }
+export function dagBegin(dag) { return dag * DAG_MS2 - SA_MS2 }
+
+/* Hoe lank hierdie item op die lug is, in sekondes. */
+export function speelDuur(it) {
+  const d = Number(it && it.duur)
+  const basis = d > 0 ? d : (VALTERUG[it && it.rol] || 60)
+  return Math.max(1, basis - (Number(it && it.beginBy) || 0))
+}
+
+function dagSaad(dag) {
+  let h = Math.imul(dag | 0, 2654435761) ^ 0x5bd1e995
+  h = Math.imul(h ^ (h >>> 15), 2246822519)
+  h ^= h >>> 13
+  return (h | 0) || 1
+}
+
+function handtekening(v, ins, programme) {
+  return [v.liedjie.join(','), v.klank.join(','), v.boodskap.join(','), v.jingle || '', v.tiktokIntro || '',
+    ins.liedjiesTussen, ins.jingleElke,
+    (programme || []).map(p => p.id + ':' + p.begin + ':' + p.dele.map(d => d.url + '@' + d.duur).join(';')).join('|'),
+    Object.keys(v.perId).sort().map(id => id + '@' + (Number(v.perId[id].duur) || 0)).join(',')].join('#')
+}
+
+const GEHEUE = new Map()
+const MAKS_GEHEUE = 6
+
+/* Die dag se rooster tot (minstens) `tot`: [{ item, begin, einde }], aaneen vanaf
+   middernag. `items` is die bediener se lys (vir die programme). Suiwer: dieselfde
+   insette gee op elke foon dieselfde rooster; die geheue is net spoed. */
+export function dagRooster(items, instellingsIn, dag, tot) {
+  const v = verdeel(items)
+  const ins = skoonInstellings(instellingsIn)
+  const begin0 = dagBegin(dag), einde0 = begin0 + DAG_MS2
+  const programme = programmeVanDag(items, ins.programTyd, begin0 + DAG_MS2 / 2)
+  const sleutel = dag + '§' + handtekening(v, ins, programme)
+  let g = GEHEUE.get(sleutel)
+  if (!g) {
+    g = { staat: nuweStaat(dagSaad(dag)), t: begin0, lys: [], klaar: false }
+    GEHEUE.set(sleutel, g)
+    if (GEHEUE.size > MAKS_GEHEUE) GEHEUE.delete(GEHEUE.keys().next().value)
+  }
+  const doel = Math.min(Number.isFinite(tot) ? tot : einde0, einde0)
+  while (!g.klaar && g.t <= doel) {
+    const r = volgende(g.staat, v, ins, programme, g.t)
+    if (!r.item) { g.klaar = true; break }
+    g.staat = r.staat
+    const einde = g.t + speelDuur(r.item) * 1000
+    g.lys.push({ item: r.item, begin: g.t, einde })
+    g.t = einde
+    if (g.t >= einde0) g.klaar = true
+  }
+  return g.lys
+}
+
+/* Wat is NOU op die lug? { dag, index, item, begin, einde, offset (s) } of null. */
+export function opLug(items, instellings, nou) {
+  const dag = saDag(nou)
+  const lys = dagRooster(items, instellings, dag, nou)
+  if (!lys.length) return null
+  let lo = 0, hi = lys.length - 1
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lys[mid].begin <= nou) lo = mid; else hi = mid - 1 }
+  const e = lys[lo]
+  return { dag, index: lo, item: e.item, begin: e.begin, einde: e.einde, offset: Math.max(0, (nou - e.begin) / 1000) }
+}
+
+/* Die item NÁ (dag, index) in die rooster — oor middernag heen na die volgende dag. */
+export function naOp(items, instellings, dag, index) {
+  const lys = dagRooster(items, instellings, dag, dagBegin(dag + 1))
+  const e = lys[index + 1]
+  if (e && e.begin < dagBegin(dag + 1)) return { dag, index: index + 1, item: e.item, begin: e.begin, einde: e.einde }
+  const m = dagRooster(items, instellings, dag + 1, dagBegin(dag + 1))
+  if (!m.length) return null
+  return { dag: dag + 1, index: 0, item: m[0].item, begin: m[0].begin, einde: m[0].einde }
+}
+
+/* By 'n einde: speel die VOLGENDE item in die rooster, of spring na die lewende
+   uitsending? Net as die foon AGTER is (meer as DRYF_MS) spring hy; is hy VÓÓR
+   die rooster — die lêer was korter as sy gestoorde lengte — speel hy net die
+   volgende item. Anders sou hy na "die lewende uitsending" spring, wat nog
+   steeds die item is wat pas klaar gespeel het, en dit oor en oor speel. */
+export function keuseByEinde(nou, volgendeBegin) {
+  if (!Number.isFinite(volgendeBegin)) return 'lewend'
+  return nou - volgendeBegin > DRYF_MS ? 'lewend' : 'volgende'
 }

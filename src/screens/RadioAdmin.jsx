@@ -42,7 +42,7 @@ const BLOKKE = [
   { soort: 'tiktok', wenk: 'Die TikTok-boodskappe. Die intro hieronder speel direk voor elkeen.', baie: true },
   { soort: 'gebed', wenk: 'Kort gebede. Hulle speel tussen die boodskappe in, sonder die TikTok-intro.', baie: true },
   { soort: 'tiktokIntro', wenk: 'Een lêer wat voor elke TikTok-boodskap speel. \'n Nuwe een vervang die oue.', baie: false },
-  { soort: 'jingle', wenk: 'Speel wanneer iemand inskakel, en ná elke paar boodskappe. \'n Nuwe een vervang die oue.', baie: false },
+  { soort: 'jingle', wenk: 'Speel ná elke boodskap (of ná elke paar, hieronder) — nooit by inskakel nie. \'n Nuwe een vervang die oue.', baie: false },
 ]
 
 function lengteVan(lêer) {
@@ -184,7 +184,7 @@ export default function RadioAdmin({ geheim }) {
     <div className="rda">
       <div className="admin-section">
         <div className="admin-section-title">📻 Hoop Radio</div>
-        <p className="rda-wenk">Liedjie → radioklank → liedjie → radioklank → TikTok-intro → boodskap → radioklank → liedjie. Elke foon skommel self.</p>
+        <p className="rda-wenk">Liedjie → radioklank → liedjie → radioklank → TikTok-intro → boodskap → jingle → liedjie. Almal hoor op dieselfde oomblik dieselfde ding, soos 'n regte radio.</p>
         <button className="rda-oop" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-radio'))}>▶ Maak die radio oop</button>
       </div>
 
@@ -196,7 +196,7 @@ export default function RadioAdmin({ geheim }) {
             onChange={e => setIns(v => ({ ...v, liedjiesTussen: e.target.value }))} />
         </label>
         <label className="rda-getal">
-          <span>Jingle ná elke … boodskappe <small>(0 = net by inskakel)</small></span>
+          <span>Jingle ná elke … boodskappe <small>(1 = ná elke boodskap, 0 = nooit)</small></span>
           <input type="number" min="0" max="20" value={ins.jingleElke}
             onChange={e => setIns(v => ({ ...v, jingleElke: e.target.value }))} />
         </label>

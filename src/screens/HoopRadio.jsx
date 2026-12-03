@@ -2,8 +2,10 @@
  *
  * Dewald, 3 Desember 2026: musiek, radioklanke by elke oorgang, en ná 'n paar
  * liedjies 'n TikTok-boodskap (met sy eie intro) of 'n gebed. Die volgorde self
- * is `volgende()` in src/data/hoopRadio.js — suiwer, met toetse. Hierdie skerm
- * speel net wat dit sê.
+ * is die DAGROOSTER in src/data/hoopRadio.js (`opLug`, `naOp`) — suiwer, met
+ * toetse, en op elke foon dieselfde: almal hoor op dieselfde oomblik dieselfde
+ * ding, soos 'n regte radio. Wie inskakel of terugkom, val in by die lewende
+ * uitsending. Hierdie skerm speel net wat die rooster sê.
  *
  * Wat 'n mens nie uit die kode aflei nie:
  *
@@ -21,7 +23,7 @@
  * Die lys kom van /api/hoop-radio (rand-gekas), met die foon se laaste kopie
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
-import { verdeel, nuweStaat, volgende, programmeVanDag, programNou, skoonInstellings } from '../data/hoopRadio'
+import { verdeel, opLug, naOp, keuseByEinde, programmeVanDag, programNou, skoonInstellings } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -51,10 +53,9 @@ const ROL_WOORD = {
  * einde begin daardie element dadelik: dit is reeds gebuffer, dus is daar geen
  * stilte en geen aflaai op die slegste oomblik nie. Die oorgang is ook naatloos.
  *
- * Die vooruit-keuse word by die einde weer met die werklike klok nagegaan
- * (`volgende` is suiwer en gee dieselfde item vir dieselfde staat), sodat 'n
- * program wat intussen begin het, steeds op tyd inkom. Verskil dit, word die
- * regte item vars gelaai.
+ * Die vooruit-item is die volgende inskrywing in die rooster. Is die foon by die
+ * einde meer as DRYF_MS van die klok af (die lengtes was nie presies nie, of die
+ * lys het intussen verander), spring hy na die lewende uitsending en laai vars.
  *
  * iOS laat 'n element net speel as hy een keer binne 'n TIK begin het; die
  * tweede element kry daarom by die eerste druk 'n stil klankie (`ontsluit`). */
@@ -96,10 +97,9 @@ export default function HoopRadio({ onClose }) {
   const el0 = useRef(null)
   const el1 = useRef(null)
   const aktief = useRef(0)                    // watter element nou speel
-  const voorRef = useRef(null)                // { idx, item, fout } — die volgende, reeds aan die laai
+  const voorRef = useRef(null)                // { idx, dag, index, fout } — die volgende, reeds aan die laai
+  const plekRef = useRef(null)                // { dag, index } — waar in die rooster ons nou speel
   const ontsluit = useRef(false)
-  const staatRef = useRef(nuweStaat(Date.now() % 2147483647))
-  const inhoudRef = useRef(null)
   const lysRef = useRef(lys)
   const foute = useRef(0)
   const speelRef = useRef(false)
@@ -127,8 +127,7 @@ export default function HoopRadio({ onClose }) {
       const a = elVan(aktief.current)
       if (!a || a.paused || a.ended) {
         skryf('herstel ná skerm terug')
-        if (a && a.currentSrc && !a.ended && !a.error) a.play().then(() => skryf('play ok')).catch(e => skryf('play geweier: ' + (e && e.name)))
-        else speelVolgende()
+        speelLewend()
       }
     }
     document.addEventListener('visibilitychange', opSigbaar)
@@ -149,7 +148,7 @@ export default function HoopRadio({ onClose }) {
     return () => { dood = true }
   }, [])
 
-  useEffect(() => { inhoudRef.current = lys ? verdeel(lys.items) : null; lysRef.current = lys }, [lys])
+  useEffect(() => { lysRef.current = lys }, [lys])
 
   // Toe: stilte, en albei elemente los.
   useEffect(() => () => {
@@ -173,59 +172,117 @@ export default function HoopRadio({ onClose }) {
     } catch {}
   }
 
-  function kies(staat) {
+  /* ── Een radio vir almal ──
+   * Die foon volg die DAGROOSTER (`opLug`, `naOp` in hoopRadio.js): wat nou op
+   * die lug is, is op elke foon dieselfde item op dieselfde sekonde. By 'n einde
+   * speel die VOLGENDE item in die rooster van voor af — tensy die foon meer as
+   * DRYF_MS van die klok af is, dan spring hy na die lewende uitsending. */
+  function bron() {
     const l = lysRef.current
-    const nu = Date.now()
-    const ins = skoonInstellings(l && l.instellings)
-    return volgende(staat, inhoudRef.current, ins, programmeVanDag(l && l.items, ins.programTyd, nu), nu)
+    return { items: (l && l.items) || [], ins: (l && l.instellings) || {} }
   }
 
-  function laaiIn(a, item) {
+  /* Waar in die LÊER ons moet wees: die program se eie beginpunt (`beginBy`), plus
+     — as ons die lewende uitsending volg — hoe lank die item al op die lug is.
+     Dit word op die oomblik van die sprong bereken, nie toe die laai begin het
+     nie: 'n lêer wat drie sekondes neem om te laai, is drie sekondes verder. */
+  function lêerPlek(e, lewend) {
+    return (Number(e.item.beginBy) || 0) + (lewend ? Math.max(0, (Date.now() - e.begin) / 1000) : 0)
+  }
+  /* Spring net as die lêer dit toelaat (die doel binne `seekable`). 'n Lêer wat
+     nie spring-baar is nie, speel van waar hy is — nooit 'n lus wat elke keer
+     weer probeer en die lêer so van voor af laat begin nie. */
+  function soek(a, e, lewend) {
+    const doel = lêerPlek(e, lewend)
+    if (doel < 0.5) return true
+    try {
+      if (Math.abs((a.currentTime || 0) - doel) <= 1.5) return true
+      const sb = a.seekable
+      if (!sb || !sb.length || sb.end(sb.length - 1) < doel) return false
+      a.currentTime = doel
+      return true
+    } catch { return false }
+  }
+  function laaiIn(a, e, lewend) {
     a.preload = 'auto'
-    a.src = item.url
-    if (item.beginBy > 0) {
-      const spring = () => { try { a.currentTime = item.beginBy } catch {} ; a.removeEventListener('loadedmetadata', spring) }
-      a.addEventListener('loadedmetadata', spring)
+    a.src = e.item.url
+    if (lêerPlek(e, lewend) >= 0.5) {
+      // By die metadata, en weer by canplay as dit nog nie kon nie — hoogstens
+      // drie pogings, dan speel hy net.
+      let pogings = 0
+      const los = () => { a.removeEventListener('loadedmetadata', probeer); a.removeEventListener('canplay', probeer) }
+      function probeer() {
+        if (!(a.currentSrc || a.src || '').includes(e.item.url)) return los()
+        pogings++
+        if (soek(a, e, lewend) || pogings >= 3) los()
+      }
+      a.addEventListener('loadedmetadata', probeer)
+      a.addEventListener('canplay', probeer)
     }
     try { a.load() } catch {}
   }
 
-  /* Die volgende item begin reeds laai in die ANDER element. */
+  /* Speel een inskrywing van die rooster — `lewend`: op die klok se plek daarin,
+     anders van die begin af. */
+  function speelInskrywing(e, lewend, hoe) {
+    const v = voorRef.current
+    voorRef.current = null
+    const plek = plekRef.current
+    const oud = elVan(aktief.current)
+    let idx
+    if (plek && plek.dag === e.dag && plek.index === e.index && oud && oud.currentSrc && oud.currentSrc !== STIL && !oud.error) {
+      idx = aktief.current                         // dieselfde item: net soek en speel
+      soek(oud, e, true)
+    } else if (v && !v.fout && v.dag === e.dag && v.index === e.index) {
+      idx = v.idx                                   // reeds gebuffer
+      soek(elVan(idx), e, lewend)
+    } else {
+      idx = 1 - aktief.current
+      laaiIn(elVan(idx), e, lewend)
+    }
+    const nuut = elVan(idx)
+    if (oud && nuut !== oud) { try { oud.pause() } catch {} }
+    aktief.current = idx
+    plekRef.current = { dag: e.dag, index: e.index }
+    const item = e.item
+    if (item.rol === 'liedjie' || item.rol === 'boodskap' || item.rol === 'program' || !nou) setNou(item)
+    stelMedia(item)
+    if (nuut.readyState < 3) setBesig(true)
+    const plekS = lêerPlek(e, lewend)
+    skryf(`${hoe}: ${item.rol} ${item.naam}${plekS > 1 ? ` @${Math.round(plekS)}s` : ''}${v && idx === v.idx ? ' (gebuffer)' : ''}`)
+    nuut.play().then(() => skryf('play ok')).catch(er => skryf('play geweier: ' + (er && er.name)))
+  }
+
+  /* Na wat NOU op die lug is. */
+  function speelLewend() {
+    const { items, ins } = bron()
+    const o = opLug(items, ins, Date.now())
+    if (!o) { setSpeel(false); speelRef.current = false; return }
+    speelInskrywing(o, true, 'lewend')
+  }
+
+  /* By 'n einde (of 'n stukkende lêer): die volgende in die rooster. */
+  function speelVolgende() {
+    const plek = plekRef.current
+    if (!plek) { speelLewend(); return }
+    const { items, ins } = bron()
+    const n = naOp(items, ins, plek.dag, plek.index)
+    if (n && keuseByEinde(Date.now(), n.begin) === 'volgende') speelInskrywing(n, false, 'volgende')
+    else { skryf('agter: terug na die lewende uitsending'); speelLewend() }
+  }
+
+  /* Die volgende item in die rooster laai reeds in die ANDER element. */
   function berei() {
-    if (voorRef.current || !inhoudRef.current) return
-    const r = kies(staatRef.current)
-    if (!r.item) return
+    const plek = plekRef.current
+    if (voorRef.current || !plek) return
+    const { items, ins } = bron()
+    const n = naOp(items, ins, plek.dag, plek.index)
+    if (!n) return
     const idx = 1 - aktief.current
     const a = elVan(idx)
     if (!a) return
-    voorRef.current = { idx, item: r.item, fout: false }
-    laaiIn(a, r.item)
-  }
-
-  function speelVolgende() {
-    if (!inhoudRef.current) return
-    const r = kies(staatRef.current)
-    staatRef.current = r.staat
-    const v = voorRef.current
-    voorRef.current = null
-    if (!r.item) { setSpeel(false); speelRef.current = false; return }
-    const item = r.item
-    const oud = elVan(aktief.current)
-    let idx
-    if (v && !v.fout && v.item.id === item.id && Math.abs((v.item.beginBy || 0) - (item.beginBy || 0)) < 5) {
-      idx = v.idx                                   // reeds gebuffer
-    } else {
-      idx = 1 - aktief.current
-      laaiIn(elVan(idx), item)
-    }
-    if (oud && elVan(idx) !== oud) { try { oud.pause() } catch {} }
-    aktief.current = idx
-    if (item.rol === 'liedjie' || item.rol === 'boodskap' || item.rol === 'program' || !nou) setNou(item)
-    stelMedia(item)
-    const a = elVan(idx)
-    if (a.readyState < 3) setBesig(true)
-    skryf(`volgende: ${item.rol} ${item.naam}${v && idx === v.idx ? ' (gebuffer)' : ' (vars)'}`)
-    a.play().then(() => skryf('play ok')).catch(e => skryf('play geweier: ' + (e && e.name)))
+    voorRef.current = { idx, dag: n.dag, index: n.index, fout: false }
+    laaiIn(a, n, false)
   }
 
   function begin() {
@@ -239,12 +296,8 @@ export default function HoopRadio({ onClose }) {
       const b = elVan(1 - aktief.current)
       if (b && !b.currentSrc) { try { b.src = STIL; b.play().then(() => b.pause()).catch(() => {}) } catch {} }
     }
-    const a = elVan(aktief.current)
-    if (a && a.currentSrc && a.currentSrc !== STIL && !a.error && !a.ended) {
-      a.play().catch(() => {})
-    } else {
-      speelVolgende()
-    }
+    // 'n Radio: wie weer druk, hoor wat NOU op die lug is.
+    speelLewend()
   }
   function hervat() { begin() }
   function pouseer() {

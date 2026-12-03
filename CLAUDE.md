@@ -138,6 +138,7 @@ node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip 
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
 node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 74 toetse
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
+node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde, 632 toetse
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3007,13 +3008,28 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
 
     Liedjie → klank → liedjie → klank → TikTok-intro → boodskap → klank → liedjie
 
-* **Elke foon bou sy eie volgorde** — dit is nie 'n stroom wat almal gelyk hoor
-  nie. `volgende()` in `src/data/hoopRadio.js` is suiwer (saad in die staat,
-  klok van buite) met toetse. Liedjies, klanke en boodskappe kom elk uit 'n eie
+* **Een radio vir almal: almal hoor op dieselfde oomblik dieselfde ding.**
+  Dewald, 3 Desember 2026: *"maak dat hierdie radio presies op elke app of
+  blaaier dieselfde ding speel"*. Elke foon bou dieselfde DAGROOSTER
+  (`dagRooster`, `opLug`, `naOp` in `src/data/hoopRadio.js`): die saad is die
+  SA-DATUM, die inhoud word gesorteer (die bediener se volgorde maak nie saak
+  nie), die lengtes kom van die oplaai (`duur`; ontbreek een, `VALTERUG`), en
+  die rooster loop aaneen vanaf middernag SA-tyd. Wie inskakel, terugkom of ná
+  'n pouse weer druk, val in by wat NOU op die lug is, op die regte sekonde. By
+  'n einde speel die speler die VOLGENDE item van voor af (`keuseByEinde`) en
+  spring net na die lewende uitsending as hy meer as `DRYF_MS` (30s) AGTER is —
+  is hy VÓÓR (die lêer was korter as sy lengte), speel hy net die volgende, want
+  "die lewende uitsending" sou dieselfde item weer wees. 'n Sprong in 'n lêer
+  gebeur net as `seekable` dit toelaat, hoogstens drie pogings — 'n lus het
+  eers 'n lêer eindeloos van voor af laat begin. Blaaiertoets: `kykRadioSaam.mjs`
+  (twee fone, die tweede met die lys in 'n ander volgorde: dieselfde item binne
+  0,1s; ook ná toemaak-en-oopmaak en ná 'n pouse). `volgende()` bou die rooster
+  item vir item, suiwer (saad in die staat, klok van buite) met toetse. Liedjies, klanke en boodskappe kom elk uit 'n eie
   geskommelde SAK: alles een keer voor iets weer speel, nooit twee keer agter
   mekaar nie, ook nie oor die naat van die sak nie.
-* **Die jingle** speel by inskakel en in die plek van die klank ná elke
-  `jingleElke`-de boodskap (verstek 3; 0 = net by inskakel). **Die intro**
+* **Die jingle** speel in die plek van die klank ná elke `jingleElke`-de
+  boodskap (verstek 1: ná ELKE boodskap; 0 = nooit) en **nooit by inskakel
+  nie** — Dewald: *"elke keer as jy uit die app gaan, speel dit die jingle"*. **Die intro**
   speel net voor 'n TikTok-boodskap, nie voor 'n gebed nie.
 * **Programme: een stemnota-TEMA per dag.** Dewald sny sy stemnotas in stukke
   en stel 'n tema van sowat 'n halfuur saam (*"one day you play this, one day

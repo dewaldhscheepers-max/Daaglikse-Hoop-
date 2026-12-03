@@ -24,10 +24,11 @@ const rolle = lys => lys.map(x => x.rol)
 // ── Die volgorde ──
 {
   const s = speel(ALLES, 60)
-  eis('begin met die jingle, dan \'n liedjie', s[0].rol === 'jingle' && s[1].rol === 'liedjie')
-  // Dewald: L → K → L → K → intro → boodskap → K → L
-  eis('Dewald se volgorde presies', rolle(s.slice(1, 9)).join(',') === 'liedjie,klank,liedjie,klank,intro,boodskap,klank,liedjie')
-  eis('intro is die TikTok-intro', s[5].soort === 'tiktokIntro' && s[6].soort === 'tiktok')
+  eis('begin met \'n liedjie, NIE die jingle nie (3 Des 2026)', s[0].rol === 'liedjie')
+  // Dewald: L → K → L → K → intro → boodskap → JINGLE → L (jingle ná elke boodskap)
+  eis('Dewald se volgorde presies', rolle(s.slice(0, 8)).join(',') === 'liedjie,klank,liedjie,klank,intro,boodskap,jingle,liedjie')
+  eis('intro is die TikTok-intro', s[4].soort === 'tiktokIntro' && s[5].soort === 'tiktok')
+  eis('ná ELKE boodskap die jingle (verstek)', s.every((x, i) => x.rol !== 'boodskap' || !s[i + 1] || s[i + 1].rol === 'jingle'))
   // Tussen elke twee "hoof"-items (liedjie/boodskap) staan 'n klank (of die jingle)
   let oorgangSonderKlank = 0
   for (let i = 1; i < s.length; i++) {
@@ -66,10 +67,10 @@ for (const n of [1, 2, 3, 5]) {
   const s = speel(ALLES, 300, { liedjiesTussen: 2, jingleElke: 3 })
   const jingles = s.map((x, i) => [x.rol, i]).filter(([r]) => r === 'jingle').map(([, i]) => i)
   const boodskappe = s.filter(x => x.rol === 'boodskap').length
-  eis('jingle by inskakel + elke 3de boodskap', jingles.length === 1 + Math.floor(boodskappe / 3))
-  eis('die jingle vervang die klank ná die boodskap', jingles.slice(1).every(i => s[i - 1].rol === 'boodskap' && s[i + 1].rol === 'liedjie'))
+  eis('jingle net ná elke 3de boodskap, nooit by inskakel', jingles.length === Math.floor(boodskappe / 3) && s[0].rol !== 'jingle')
+  eis('die jingle vervang die klank ná die boodskap', jingles.every(i => s[i - 1].rol === 'boodskap' && s[i + 1].rol === 'liedjie'))
   const s0 = speel(ALLES, 300, { jingleElke: 0 })
-  eis('jingleElke=0: net by inskakel', s0.filter(x => x.rol === 'jingle').length === 1)
+  eis('jingleElke=0: geen jingle nie', s0.filter(x => x.rol === 'jingle').length === 0)
 }
 
 // ── Gebede: geen TikTok-intro nie ──
@@ -105,7 +106,7 @@ for (const n of [1, 2, 3, 5]) {
 }
 
 // ── Instellings ──
-eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 3, programTyd: '' }))
+eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 1, programTyd: '' }))
 eis('afgekap', JSON.stringify(skoonInstellings({ liedjiesTussen: 99, jingleElke: -4 })) === JSON.stringify({ liedjiesTussen: 10, jingleElke: 0, programTyd: '' }))
 eis('gemors = verstek', skoonInstellings({ liedjiesTussen: 'baie' }).liedjiesTussen === 2)
 eis('sewe soorte', SOORTE.length === 7 && SOORTE.includes('programdeel'))
