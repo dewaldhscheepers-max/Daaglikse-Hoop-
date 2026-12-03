@@ -3043,8 +3043,26 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
 * **Admin → 📻 Radio** (`RadioAdmin.jsx`): een blok per soort, baie lêers op
   een slag, lengte gelees by die oplaai, elke tien lêers reeds gestoor. 'n Nuwe
   jingle of intro VERVANG die oue.
-* **Die speler** (`HoopRadio.jsx`) is EEN `<audio>`, sodat die Android-app se
-  voorgronddiens dit met die skerm af laat speel. Geen "volgende"-knoppie nie.
+* **Die speler** (`HoopRadio.jsx`) het TWEE `<audio>`-elemente. Dewald, 3
+  Desember 2026: in die blaaier het die radio met die skerm af gestop sodra 'n
+  liedjie klaar was — elke einde was 'n NUWE aflaai op die oomblik dat die foon
+  stil is en die netwerk smoor. Nou laai die volgende item reeds in die ander
+  element terwyl die huidige speel (`berei`), en by die einde begin hy dadelik,
+  gebuffer en naatloos. By die einde word die keuse weer met die werklike klok
+  gemaak; verskil dit (bv. 'n program het begin), word die regte item vars
+  gelaai. iOS kry 'n stil klankie in die tweede element by die eerste tik
+  (`ontsluit`), want iOS laat 'n element net speel as hy een keer binne 'n tik
+  begin het. Die Android-brug volg albei elemente. Blaaiertoets:
+  `kykRadioAgter.mjs` (die netwerk val ná die eerste item weg; die tweede speel
+  steeds). Geen "volgende"-knoppie nie.
+* **Die foon ONTHOU elke radio-lêer** (`FOON_KAS` in `RadioAdmin.jsx`:
+  `Cache-Control: public, max-age=31536000, immutable` by die oplaai). Sonder
+  dit gee Storage `private, max-age=0` en laai elke luisteraar dieselfde liedjie
+  by elke speel weer af — die radio se koste IS die data. Veilig omdat elke
+  oplaai 'n eie naam het. Dit is die blaaier se HTTP-kas, wat Range reg hanteer;
+  die diensketter kas steeds nooit klank nie. "Laat ou lêers ook op die foon
+  bly" in die admin sit dieselfde kopstuk op lêers van voor 3 Desember
+  (`updateMetadata`).
   'n Lêer wat nie laai nie, word oorgeslaan; ná vyf agter mekaar sê die skerm
   dit en hou op — geen stille lus nie. Geen opspringer terwyl die radio oop is
   nie (`radioOopRef`, dieselfde hekke as /english).

@@ -23,9 +23,18 @@
  * kom 10 ná 9), en 'n tweede oplaai by dieselfde tema sit agteraan. */
 import { useEffect, useRef, useState } from 'react'
 import { storage } from '../firebase'
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
+import { ref, uploadBytesResumable, getDownloadURL, updateMetadata } from 'firebase/storage'
 import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag } from '../data/hoopRadio'
 import './RadioAdmin.css'
+
+/* Die foon mag elke radio-lêer self ONTHOU (Dewald, 3 Desember 2026: die
+   radio se koste is die data). Sonder hierdie kopstuk gee Storage
+   "private, max-age=0" en laai die foon dieselfde liedjie elke keer weer van
+   Google af. Dit is VEILIG om dit vir altyd te kas: elke oplaai het 'n eie naam
+   (radio_<soort>_<tyd>_…), dus verander 'n lêer nooit onder dieselfde adres nie.
+   Dit is die BLAAIER se eie HTTP-kas, wat Range-versoeke reg hanteer — nie die
+   diensketter nie, wat klank nooit mag kas nie (CLAUDE.md, die stemboodskap). */
+const FOON_KAS = 'public, max-age=31536000, immutable'
 
 const BLOKKE = [
   { soort: 'liedjie', wenk: 'Die liedjies. Hulle word geskommel; elkeen speel een keer voor enige weer speel.', baie: true },
@@ -114,7 +123,7 @@ export default function RadioAdmin({ geheim }) {
         const veilig = naamVan(f).replace(/[^a-zA-Z0-9]/g, '_').slice(0, 40) || 'klank'
         const sRef = ref(storage, `audio/radio_${soort}_${Date.now()}_${veilig}.${ext}`)
         const url = await new Promise((reg, verkeerd) => {
-          const t = uploadBytesResumable(sRef, f, { contentType: f.type || 'audio/mpeg' })
+          const t = uploadBytesResumable(sRef, f, { contentType: f.type || 'audio/mpeg', cacheControl: FOON_KAS })
           t.on('state_changed',
             s => setBesig({ soort, klaar: i, totaal: werk.length, pers: Math.round(s.bytesTransferred / s.totalBytes * 100) }),
             verkeerd,
@@ -146,6 +155,20 @@ export default function RadioAdmin({ geheim }) {
   async function verwyder(it) {
     if (!window.confirm(`Haal "${it.naam}" uit die radio?`)) return
     try { await pos({ doen: 'verwyder', id: it.id }); laai() } catch (e) { setFout(e.message) }
+  }
+
+  /* Lêers wat opgelaai is voordat FOON_KAS bestaan het, kry dit hier. Elke
+     lêer is een metadata-skryf; misluk een, gaan die res voort. */
+  const [kasBesig, setKasBesig] = useState('')
+  async function stelOuKas() {
+    const lys = items || []
+    if (!lys.length) return
+    let goed = 0, sleg = 0
+    for (let i = 0; i < lys.length; i++) {
+      setKasBesig(`Besig: ${i + 1} van ${lys.length}`)
+      try { await updateMetadata(ref(storage, lys[i].url), { cacheControl: FOON_KAS }); goed++ } catch { sleg++ }
+    }
+    setKasBesig(sleg ? `✅ ${goed} reg · ${sleg} kon nie` : `✅ Al ${goed} lêers bly nou op die foon`)
   }
 
   async function stoorIns() {
@@ -185,6 +208,15 @@ export default function RadioAdmin({ geheim }) {
         <button className="rda-stoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor'}</button>
         {insStoor && <p className="rda-wenk">{insStoor}</p>}
       </div>
+
+      {items && items.length > 0 && (
+        <div className="admin-section">
+          <div className="admin-section-title">Data spaar</div>
+          <p className="rda-wenk">Nuwe lêers bly vanself op die luisteraar se foon, sodat 'n liedjie net die eerste keer afgelaai word. Het jy lêers opgelaai voor 3 Desember? Druk een keer hier, dan kry hulle dit ook.</p>
+          <button className="rda-stoor" onClick={stelOuKas} disabled={!!kasBesig && kasBesig.startsWith('Besig')}>Laat ou lêers ook op die foon bly</button>
+          {kasBesig && <p className="rda-wenk">{kasBesig}</p>}
+        </div>
+      )}
 
       {fout && <p className="rda-fout">{fout}</p>}
       {items === null && !fout && <p className="rda-wenk">Besig om te laai…</p>}

@@ -7,9 +7,10 @@
  *
  * Wat 'n mens nie uit die kode aflei nie:
  *
- *   · EEN <audio>-element vir alles. Die Android-app se brug (inheemsBrug.js)
- *     skakel die voorgronddiens aan uit die ELEMENT se gebeure, dus speel die
- *     radio ook met die skerm af — dieselfde pad as die stemboodskap;
+ *   · TWEE <audio>-elemente: een speel, die ander laai reeds die volgende item
+ *     (sien "Twee elemente" hieronder). Die Android-app se brug (inheemsBrug.js)
+ *     volg ELKE element se gebeure, dus hou die voorgronddiens aan oor die
+ *     oorgang — die volgende element begin lank voor die 5s-wag verby is;
  *   · geen "volgende"-knoppie nie. Dit is 'n radio, nie 'n speellys nie;
  *   · 'n item wat nie wil laai nie, word oorgeslaan — maar ná vyf agter mekaar
  *     sê die skerm dit eerlik, in plaas van om vir altyd stil te probeer
@@ -36,6 +37,47 @@ const ROL_WOORD = {
   program: 'Program',
 }
 
+/* ── Twee elemente, sodat die radio met die skerm AF aanhou ──
+ *
+ * Dewald, 3 Desember 2026: *"Op die browser op die link stop die play speel as
+ * die liedjie klaar is... as iemand luister moet dit aanhou speel tot hulle dit
+ * stop en al gaan hulle uit die app uit... soos met luister nou."*
+ *
+ * Luister speel EEN lêer; die radio moet by elke einde 'n NUWE lêer begin. Met
+ * die skerm af was dit 'n nuwe aflaai op die oomblik dat die foon die minste
+ * wil doen — die blad is stil (die vorige lêer het klaar gespeel), die netwerk
+ * word gesmoor, en die volgende lêer kom nooit. Nou laai die VOLGENDE item
+ * reeds terwyl die huidige speel, in die tweede element (`berei`), en by die
+ * einde begin daardie element dadelik: dit is reeds gebuffer, dus is daar geen
+ * stilte en geen aflaai op die slegste oomblik nie. Die oorgang is ook naatloos.
+ *
+ * Die vooruit-keuse word by die einde weer met die werklike klok nagegaan
+ * (`volgende` is suiwer en gee dieselfde item vir dieselfde staat), sodat 'n
+ * program wat intussen begin het, steeds op tyd inkom. Verskil dit, word die
+ * regte item vars gelaai.
+ *
+ * iOS laat 'n element net speel as hy een keer binne 'n TIK begin het; die
+ * tweede element kry daarom by die eerste druk 'n stil klankie (`ontsluit`). */
+const STIL = (() => {
+  try {
+    const n = 400, b = new Uint8Array(44 + n), d = new DataView(b.buffer)
+    const sk = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i) }
+    sk(0, 'RIFF'); d.setUint32(4, 36 + n, true); sk(8, 'WAVE'); sk(12, 'fmt ')
+    d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true)
+    d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true)
+    sk(36, 'data'); d.setUint32(40, n, true); b.fill(128, 44)
+    let bin = ''; for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i])
+    return 'data:audio/wav;base64,' + btoa(bin)
+  } catch { return '' }
+})()
+
+function isIos() {
+  try {
+    const ua = navigator.userAgent || ''
+    return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+  } catch { return false }
+}
+
 export default function HoopRadio({ onClose }) {
   const [lys, setLys] = useState(() => leesKas())
   const [laaiFout, setLaaiFout] = useState(false)
@@ -43,11 +85,17 @@ export default function HoopRadio({ onClose }) {
   const [besig, setBesig] = useState(false)
   const [nou, setNou] = useState(null)        // die item wat nou speel
   const [stukkend, setStukkend] = useState(false)
-  const klank = useRef(null)
+  const el0 = useRef(null)
+  const el1 = useRef(null)
+  const aktief = useRef(0)                    // watter element nou speel
+  const voorRef = useRef(null)                // { idx, item, fout } — die volgende, reeds aan die laai
+  const ontsluit = useRef(false)
   const staatRef = useRef(nuweStaat(Date.now() % 2147483647))
   const inhoudRef = useRef(null)
+  const lysRef = useRef(lys)
   const foute = useRef(0)
   const speelRef = useRef(false)
+  const elVan = i => (i === 0 ? el0.current : el1.current)
 
   // Die lys: die foon se kas dadelik, dan die bediener.
   useEffect(() => {
@@ -63,12 +111,13 @@ export default function HoopRadio({ onClose }) {
     return () => { dood = true }
   }, [])
 
-  useEffect(() => { inhoudRef.current = lys ? verdeel(lys.items) : null }, [lys])
+  useEffect(() => { inhoudRef.current = lys ? verdeel(lys.items) : null; lysRef.current = lys }, [lys])
 
-  // Toe: stilte, en die element los.
+  // Toe: stilte, en albei elemente los.
   useEffect(() => () => {
-    const a = klank.current
-    if (a) { try { a.pause(); a.removeAttribute('src'); a.load() } catch {} }
+    for (const a of [el0.current, el1.current]) {
+      if (a) { try { a.pause(); a.removeAttribute('src'); a.load() } catch {} }
+    }
   }, [])
 
   function stelMedia(item) {
@@ -84,34 +133,73 @@ export default function HoopRadio({ onClose }) {
     } catch {}
   }
 
-  function speelVolgende() {
-    const a = klank.current
-    const inhoud = inhoudRef.current
-    if (!a || !inhoud) return
+  function kies(staat) {
+    const l = lysRef.current
     const nu = Date.now()
-    const ins = skoonInstellings(lys && lys.instellings)
-    const r = volgende(staatRef.current, inhoud, ins, programmeVanDag(lys && lys.items, ins.programTyd, nu), nu)
-    staatRef.current = r.staat
-    if (!r.item) { setSpeel(false); speelRef.current = false; return }
-    const item = r.item
-    if (item.rol === 'liedjie' || item.rol === 'boodskap' || item.rol === 'program' || !nou) setNou(item)
-    stelMedia(item)
+    const ins = skoonInstellings(l && l.instellings)
+    return volgende(staat, inhoudRef.current, ins, programmeVanDag(l && l.items, ins.programTyd, nu), nu)
+  }
+
+  function laaiIn(a, item) {
+    a.preload = 'auto'
     a.src = item.url
     if (item.beginBy > 0) {
       const spring = () => { try { a.currentTime = item.beginBy } catch {} ; a.removeEventListener('loadedmetadata', spring) }
       a.addEventListener('loadedmetadata', spring)
     }
-    setBesig(true)
+    try { a.load() } catch {}
+  }
+
+  /* Die volgende item begin reeds laai in die ANDER element. */
+  function berei() {
+    if (voorRef.current || !inhoudRef.current) return
+    const r = kies(staatRef.current)
+    if (!r.item) return
+    const idx = 1 - aktief.current
+    const a = elVan(idx)
+    if (!a) return
+    voorRef.current = { idx, item: r.item, fout: false }
+    laaiIn(a, r.item)
+  }
+
+  function speelVolgende() {
+    if (!inhoudRef.current) return
+    const r = kies(staatRef.current)
+    staatRef.current = r.staat
+    const v = voorRef.current
+    voorRef.current = null
+    if (!r.item) { setSpeel(false); speelRef.current = false; return }
+    const item = r.item
+    const oud = elVan(aktief.current)
+    let idx
+    if (v && !v.fout && v.item.id === item.id && Math.abs((v.item.beginBy || 0) - (item.beginBy || 0)) < 5) {
+      idx = v.idx                                   // reeds gebuffer
+    } else {
+      idx = 1 - aktief.current
+      laaiIn(elVan(idx), item)
+    }
+    if (oud && elVan(idx) !== oud) { try { oud.pause() } catch {} }
+    aktief.current = idx
+    if (item.rol === 'liedjie' || item.rol === 'boodskap' || item.rol === 'program' || !nou) setNou(item)
+    stelMedia(item)
+    const a = elVan(idx)
+    if (a.readyState < 3) setBesig(true)
     a.play().catch(() => {})
   }
 
   function begin() {
+    const eie = [el0.current, el1.current]
     // Ander klank in die app hou op: twee spelers tegelyk is 'n stukkende app.
-    document.querySelectorAll('audio').forEach(el => { if (el !== klank.current) { try { el.pause() } catch {} } })
+    document.querySelectorAll('audio').forEach(el => { if (!eie.includes(el)) { try { el.pause() } catch {} } })
     setStukkend(false); foute.current = 0
     speelRef.current = true; setSpeel(true)
-    const a = klank.current
-    if (a && a.currentSrc && !a.error && !a.ended) {
+    if (!ontsluit.current && isIos() && STIL) {
+      ontsluit.current = true
+      const b = elVan(1 - aktief.current)
+      if (b && !b.currentSrc) { try { b.src = STIL; b.play().then(() => b.pause()).catch(() => {}) } catch {} }
+    }
+    const a = elVan(aktief.current)
+    if (a && a.currentSrc && a.currentSrc !== STIL && !a.error && !a.ended) {
       a.play().catch(() => {})
     } else {
       speelVolgende()
@@ -120,14 +208,20 @@ export default function HoopRadio({ onClose }) {
   function hervat() { begin() }
   function pouseer() {
     speelRef.current = false; setSpeel(false)
-    try { klank.current && klank.current.pause() } catch {}
+    try { const a = elVan(aktief.current); a && a.pause() } catch {}
   }
 
-  function opKlaar() {
+  function opKlaar(i) {
+    if (i !== aktief.current) return
     foute.current = 0
     if (speelRef.current) speelVolgende()
   }
-  function opFout() {
+  function opFout(i) {
+    if (i !== aktief.current) {
+      // Die vooruit-lêer wou nie laai nie: vergeet hom, die einde laai vars.
+      if (voorRef.current && voorRef.current.idx === i) voorRef.current.fout = true
+      return
+    }
     if (!speelRef.current) return
     foute.current += 1
     if (foute.current >= MAKS_FOUTE) {
@@ -135,6 +229,12 @@ export default function HoopRadio({ onClose }) {
       return
     }
     setTimeout(() => { if (speelRef.current) speelVolgende() }, 800)
+  }
+  function opSpeel(i) {
+    if (i !== aktief.current) return
+    setBesig(false); foute.current = 0
+    try { navigator.mediaSession && (navigator.mediaSession.playbackState = 'playing') } catch {}
+    berei()
   }
 
   const inhoud = lys ? verdeel(lys.items) : null
@@ -150,14 +250,17 @@ export default function HoopRadio({ onClose }) {
 
   return (
     <div className="hr" role="dialog" aria-label="Hoop Radio">
-      <audio
-        ref={klank}
-        preload="auto"
-        onEnded={opKlaar}
-        onError={opFout}
-        onPlaying={() => { setBesig(false); foute.current = 0 }}
-        onWaiting={() => setBesig(true)}
-      />
+      {[0, 1].map(i => (
+        <audio
+          key={i}
+          ref={i === 0 ? el0 : el1}
+          preload="auto"
+          onEnded={() => opKlaar(i)}
+          onError={() => opFout(i)}
+          onPlaying={() => opSpeel(i)}
+          onWaiting={() => { if (i === aktief.current) setBesig(true) }}
+        />
+      ))}
       <div className="hr-kop">
         <button className="hr-terug" onClick={onClose} aria-label="Terug">‹ Terug</button>
       </div>
