@@ -5,9 +5,10 @@
  *        dit EEN keer en bou self sy volgorde (src/data/hoopRadio.js).
  *
  *   POST /api/hoop-radio  (admin: x-sorg-geheim)
- *        { doen: 'voegBy', items: [{ soort, naam, url, duur? }] }
+ *        { doen: 'voegBy', items: [{ soort, naam, url, duur?, program?, volgorde? }] }
+ *          ('n `programdeel` dra die TEMA se naam in `program` en sy plek in `volgorde`)
  *        { doen: 'verwyder', id }
- *        { doen: 'instellings', liedjiesTussen, jingleElke }
+ *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd }
  *
  * Dieselfde vorm as `reels-lys.mjs`: die bediener lees en skryf met die
  * diensrekening, dus is die `hoopRadio`-versameling TOE vir kliënte en hoef
@@ -43,11 +44,21 @@ export function skoonItem(rou) {
   if (!isOnsSkakel(rou.url)) return null
   const naam = String(rou.naam || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Sonder naam'
   const duur = Number(rou.duur)
-  return { soort, naam, url: String(rou.url), duur: Number.isFinite(duur) && duur > 0 && duur < 6 * 3600 ? Math.round(duur) : 0 }
+  const uit = { soort, naam, url: String(rou.url), duur: Number.isFinite(duur) && duur > 0 && duur < 6 * 3600 ? Math.round(duur) : 0 }
+  if (soort === 'programdeel') {
+    const program = String(rou.program || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+    if (!program) return null          // 'n deel sonder 'n tema hoort nêrens nie
+    const v = Math.round(Number(rou.volgorde))
+    uit.program = program
+    uit.volgorde = Number.isFinite(v) && v >= 0 && v < 100000 ? v : 0
+  }
+  return uit
 }
 
 function openbaar(d) {
-  return { id: d.id, soort: d.soort, naam: d.naam || '', url: d.url, duur: Number(d.duur) || 0 }
+  const o = { id: d.id, soort: d.soort, naam: d.naam || '', url: d.url, duur: Number(d.duur) || 0 }
+  if (d.soort === 'programdeel') { o.program = String(d.program || ''); o.volgorde = Number(d.volgorde) || 0 }
+  return o
 }
 
 export default async function handler(req, res) {
@@ -60,6 +71,8 @@ export default async function handler(req, res) {
         .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
         .map(openbaar)
       res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600')
+      // Die programme word op die FOON uit die items gebou (programmeVanDag),
+      // want "vandag" mag nie twee minute lank in die rand se kas vassit nie.
       return res.status(200).json({ items, instellings: skoonInstellings(ins), programme: [] })
     } catch (e) {
       console.warn('[hoop-radio] kon nie lees nie:', e.message)

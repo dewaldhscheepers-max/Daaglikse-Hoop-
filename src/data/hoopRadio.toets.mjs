@@ -1,5 +1,5 @@
 // node src/data/hoopRadio.toets.mjs
-import { verdeel, nuweStaat, volgende, skoonInstellings, programNou, programLengte, SOORTE } from './hoopRadio.js'
+import { verdeel, nuweStaat, volgende, skoonInstellings, programNou, programLengte, SOORTE, temas, temaVirDag, programmeVanDag } from './hoopRadio.js'
 
 let goed = 0, sleg = 0
 const eis = (n, j) => { if (j) goed++; else { sleg++; console.log('✗', n) } }
@@ -105,10 +105,10 @@ for (const n of [1, 2, 3, 5]) {
 }
 
 // ── Instellings ──
-eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 3 }))
-eis('afgekap', JSON.stringify(skoonInstellings({ liedjiesTussen: 99, jingleElke: -4 })) === JSON.stringify({ liedjiesTussen: 10, jingleElke: 0 }))
+eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 3, programTyd: '' }))
+eis('afgekap', JSON.stringify(skoonInstellings({ liedjiesTussen: 99, jingleElke: -4 })) === JSON.stringify({ liedjiesTussen: 10, jingleElke: 0, programTyd: '' }))
 eis('gemors = verstek', skoonInstellings({ liedjiesTussen: 'baie' }).liedjiesTussen === 2)
-eis('ses soorte', SOORTE.length === 6)
+eis('sewe soorte', SOORTE.length === 7 && SOORTE.includes('programdeel'))
 
 // ── Programme ──
 {
@@ -143,6 +143,64 @@ eis('ses soorte', SOORTE.length === 6)
   for (let i = 0; i < 6; i++) { const r = volgende(st, v, {}, [prog], begin + 5000); daarna.push(r.item); st = r.staat }
   eis('program begin: klank, dan deel 1, 2, 3 in volgorde', daarna[0].rol === 'klank' && daarna.slice(1, 4).map(x => x.naam).join() === 'Deel 1,Deel 2,Deel 3')
   eis('dan hervat die gewone rondte', daarna[4].rol === 'klank' && daarna[5].rol === 'liedjie')
+}
+
+// ── Die stemnota-temas ──
+eis('programTyd 15:00', skoonInstellings({ programTyd: '15:00' }).programTyd === '15:00')
+eis('programTyd met spasies', skoonInstellings({ programTyd: ' 07:05 ' }).programTyd === '07:05')
+eis('programTyd gemors = af', skoonInstellings({ programTyd: '25:00' }).programTyd === '' && skoonInstellings({ programTyd: '3pm' }).programTyd === '')
+{
+  const u = n => `https://firebasestorage.googleapis.com/v0/b/x/o/audio%2F${n}.mp3`
+  const deel = (id, program, volgorde, duur = 180) => ({ id, soort: 'programdeel', program, volgorde, naam: id, url: u(id), duur })
+  const items = [
+    deel('s3', 'Seer', 3), deel('s1', 'Seer', 1), deel('s2', 'Seer', 2),
+    deel('v1', 'Vrede', 1), deel('h1', 'Hoop', 1), deel('h2', 'Hoop', 2),
+    { id: 'l1', soort: 'liedjie', naam: 'L', url: u('l1') },
+    { id: 'k1', soort: 'klank', naam: 'K', url: u('k1') },
+    deel('leeg', '', 1),
+  ]
+  const t = temas(items)
+  eis('drie temas', t.length === 3)
+  eis('dele in volgorde', t.find(x => x.naam === 'Seer').dele.map(d => d.id).join() === 's1,s2,s3')
+  eis('naamlose deel tel nie', !t.some(x => x.dele.some(d => d.id === 'leeg')))
+  eis('programdeel is nie musiek nie', !verdeel(items).liedjie.includes('s1') && !verdeel(items).boodskap.includes('s1') && !('programdeel' in verdeel(items)))
+  // elke tema een keer per siklus, nooit twee dae agter mekaar
+  for (const n of [2, 3, 5, 8]) {
+    let ok = true, opeen = false
+    for (let k = 0; k < 40; k++) {
+      const s = new Set(); for (let i = 0; i < n; i++) s.add(temaVirDag(n, k * n + i))
+      if (s.size !== n) ok = false
+    }
+    for (let d = 1; d < 400; d++) if (temaVirDag(n, d) === temaVirDag(n, d - 1)) opeen = true
+    eis(`n=${n}: elke tema een keer per siklus`, ok)
+    eis(`n=${n}: nooit twee dae dieselfde`, !opeen)
+  }
+  eis('een tema: elke dag', temaVirDag(1, 9) === 0 && temaVirDag(0, 9) === -1)
+  // 3 Des 2026 15:05 SA = 13:05 UTC (die langste tema is 3 × 180s = 9 min)
+  const nou = Date.UTC(2026, 11, 3, 13, 5)
+  const pr = programmeVanDag(items, '15:00', nou)
+  eis('gister en vandag', pr.length === 2)
+  const vandag = pr[1]
+  eis('begin om 15:00 SA', new Date(vandag.begin).toISOString() === '2026-12-03T13:00:00.000Z')
+  const op = programNou(pr, nou)
+  eis('op die lug om 15:05', op && op.program.id === vandag.id)
+  eis('5 min in: die tweede deel, op sekonde 120', op && op.deel === 1 && op.sekonde === 120)
+  eis('ná die laaste deel is dit verby', programNou(pr, Date.UTC(2026, 11, 3, 13, 30)) === null)
+  eis('geen tyd = geen program', programmeVanDag(items, '', nou).length === 0)
+  eis('geen temas = geen program', programmeVanDag([], '15:00', nou).length === 0)
+  eis('voor 15:00 nie op die lug nie', programNou(programmeVanDag(items, '15:00', Date.UTC(2026, 11, 3, 12, 50)), Date.UTC(2026, 11, 3, 12, 50)) === null)
+  eis('ander foon, selfde dag, selfde tema', programmeVanDag(items, '15:00', nou + 3600e3)[1].titel === vandag.titel)
+  // die tou word gelos wanneer die program begin
+  const v = verdeel(items.concat([{ id: 't1', soort: 'tiktok', naam: 'T', url: u('t1') }, { id: 'i', soort: 'tiktokIntro', naam: 'I', url: u('i') }]))
+  let st = nuweStaat(5), r
+  const voor = Date.UTC(2026, 11, 3, 12, 59)
+  for (let i = 0; i < 4; i++) { r = volgende(st, v, { liedjiesTussen: 1 }, programmeVanDag(items, '15:00', voor), voor); st = r.staat }
+  eis('daar wag nog items in die tou', st.tou.length > 0)
+  const by = Date.UTC(2026, 11, 3, 13, 0, 30)
+  r = volgende(st, v, { liedjiesTussen: 1 }, programmeVanDag(items, '15:00', by), by)
+  eis('program begin dadelik ná die huidige item (klank eers)', r.item.rol === 'klank')
+  r = volgende(r.staat, v, { liedjiesTussen: 1 }, programmeVanDag(items, '15:00', by), by)
+  eis('dan die eerste deel', r.item.rol === 'program' && r.item.program === vandag.titel)
 }
 
 console.log(`${goed} goed, ${sleg} sleg`)

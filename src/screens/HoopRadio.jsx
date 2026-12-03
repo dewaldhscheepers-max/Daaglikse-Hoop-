@@ -20,7 +20,7 @@
  * Die lys kom van /api/hoop-radio (rand-gekas), met die foon se laaste kopie
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
-import { verdeel, nuweStaat, volgende } from '../data/hoopRadio'
+import { verdeel, nuweStaat, volgende, programmeVanDag, programNou, skoonInstellings } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -88,7 +88,9 @@ export default function HoopRadio({ onClose }) {
     const a = klank.current
     const inhoud = inhoudRef.current
     if (!a || !inhoud) return
-    const r = volgende(staatRef.current, inhoud, (lys && lys.instellings) || {}, (lys && lys.programme) || [], Date.now())
+    const nu = Date.now()
+    const ins = skoonInstellings(lys && lys.instellings)
+    const r = volgende(staatRef.current, inhoud, ins, programmeVanDag(lys && lys.items, ins.programTyd, nu), nu)
     staatRef.current = r.staat
     if (!r.item) { setSpeel(false); speelRef.current = false; return }
     const item = r.item
@@ -137,6 +139,14 @@ export default function HoopRadio({ onClose }) {
 
   const inhoud = lys ? verdeel(lys.items) : null
   const leeg = inhoud && !inhoud.liedjie.length && !inhoud.boodskap.length
+  /* Vandag se tema, sodat 'n mens weet wanneer om in te skakel. */
+  const insNou = skoonInstellings(lys && lys.instellings)
+  const vandag = (() => {
+    const pr = programmeVanDag(lys && lys.items, insNou.programTyd, Date.now())
+    if (!pr.length) return null
+    const op = programNou(pr, Date.now())
+    return op ? { titel: op.program.titel, nou: true } : { titel: pr[1].titel, nou: false, verby: Date.now() > pr[1].begin }
+  })()
 
   return (
     <div className="hr" role="dialog" aria-label="Hoop Radio">
@@ -181,6 +191,12 @@ export default function HoopRadio({ onClose }) {
               )}
               {!speel && <span className="hr-nou-etiket">Druk speel om in te skakel</span>}
             </div>
+            {vandag && !vandag.verby && (
+              <p className="hr-program">
+                {vandag.nou ? 'Nou op die lug' : `Vandag om ${insNou.programTyd}`}<br />
+                <span>{vandag.titel}</span>
+              </p>
+            )}
             {stukkend && (
               <p className="hr-status">Die radio kon nie speel nie. Kyk jou verbinding en druk weer speel.</p>
             )}

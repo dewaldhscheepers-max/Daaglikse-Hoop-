@@ -136,7 +136,7 @@ node api/_reelsVoegBy.toets.mjs               # die klomp-oplosser, vals TikTok 
 node src/data/reelsGebed.toets.mjs            # die gebedskaart in die voer, 34 toetse
 node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip uit te haal, 33
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
-node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok, 46 toetse
+node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 74 toetse
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3014,11 +3014,21 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
 * **Die jingle** speel by inskakel en in die plek van die klank ná elke
   `jingleElke`-de boodskap (verstek 3; 0 = net by inskakel). **Die intro**
   speel net voor 'n TikTok-boodskap, nie voor 'n gebed nie.
-* **Programme het reeds 'n plek** (`programNou`): 'n begintyd en dele in
-  volgorde; wie middel-in inskakel, hoor die deel wat volgens die KLOK nou op die
-  lug is, op die regte sekonde as die lengtes bekend is. Ná die laaste deel gaan
-  die gewone rondte voort. Die eindpunt stuur nog `programme: []` — daar is nog
-  geen admin daarvoor nie.
+* **Programme: een stemnota-TEMA per dag.** Dewald sny sy stemnotas in stukke
+  en stel 'n tema van sowat 'n halfuur saam (*"one day you play this, one day
+  you play that theme"*). 'n Tema is al die `programdeel`-items met dieselfde
+  `program`-naam, in `volgorde` (die admin neem dit uit die LÊERNAME, numeries:
+  10 kom ná 9; 'n latere oplaai by dieselfde tema sit agteraan). Elke dag om
+  `programTyd` (SA-tyd, admin) speel EEN tema; die keuse hang net aan die DATUM
+  (`temaVirDag`), dus hoor elke foon dieselfde tema op dieselfde dag. Die temas
+  loop in 'n geskommelde siklus: elkeen een keer voor enige weer speel, nooit
+  twee dae agter mekaar nie. `programmeVanDag` bou dit op die FOON — "vandag" mag
+  nie in die rand se kas vassit nie, dus stuur die eindpunt nog `programme: []`.
+  Wie middel-in inskakel, hoor die deel wat volgens die KLOK op die lug is, op
+  die regte sekonde (die lengtes word by die oplaai gelees). Kom die tyd terwyl
+  iemand luister, word die res van die tou gelos: die huidige item speel klaar,
+  'n klank, en dan die program. Ná die laaste deel gaan die gewone rondte voort.
+  Die radio-skerm sê "Vandag om 15:00 · <tema>" of "Nou op die lug".
 * **Die lys** is `api/hoop-radio.mjs`: GET is oop en rand-gekas (2 min), POST is
   admin (`voegBy`, `verwyder`, `instellings`, `lees`). Die `hoopRadio`-versameling
   word net deur die diensrekening gelees en geskryf, dus hoef niks in
@@ -3039,8 +3049,10 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
 * **Daar is nog GEEN publieke kaart nie.** Die radio is oop by `/radio` en uit
   die admin; waar die ingang in die app kom, is Dewald se besluit.
 
-Blaaiertoets: `kykRadio.mjs` (vals eindpunt, stil WAV's; lees die volgorde wat
-werklik gespeel het, pouse, terug, leeg, stukkend, en die `/radio`-pad).
+Blaaiertoetse: `kykRadio.mjs` (vals eindpunt, stil WAV's; lees die volgorde wat
+werklik gespeel het, pouse, terug, leeg, stukkend, en die `/radio`-pad) en
+`kykRadioProgram.mjs` (tema op die lug, later vandag, geen tyd, en die admin se
+tema-blok en tydveld).
 
 ## Die afmeld-knoppie onder die weeklikse e-pos
 

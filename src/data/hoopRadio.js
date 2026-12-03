@@ -40,12 +40,14 @@
  * nie. Toetse in hoopRadio.toets.mjs.
  */
 
-export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro']
+export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel']
 export const SOORT_NAAM = {
   liedjie: 'Musiek', klank: 'Radioklanke', tiktok: 'TikTok-boodskappe',
   gebed: 'Gebede', jingle: 'Jingle', tiktokIntro: 'Intro voor TikTok-boodskappe',
+  programdeel: 'Programme (stemnota-temas)',
 }
-export const VERSTEK = { liedjiesTussen: 2, jingleElke: 3 }
+/* `programTyd` is "HH:MM" in SA-tyd, of '' = geen program nie. */
+export const VERSTEK = { liedjiesTussen: 2, jingleElke: 3, programTyd: '' }
 
 /* Die admin se twee getalle, altyd binne perke. */
 export function skoonInstellings(i) {
@@ -54,9 +56,11 @@ export function skoonInstellings(i) {
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : vs
   }
   const o = i && typeof i === 'object' ? i : {}
+  const tyd = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(o.programTyd || '').trim())
   return {
     liedjiesTussen: heel(o.liedjiesTussen, 1, 10, VERSTEK.liedjiesTussen),
     jingleElke: heel(o.jingleElke, 0, 20, VERSTEK.jingleElke),
+    programTyd: tyd ? `${tyd[1]}:${tyd[2]}` : '',
   }
 }
 
@@ -64,7 +68,7 @@ export function skoonInstellings(i) {
 export function verdeel(items) {
   const uit = { liedjie: [], klank: [], boodskap: [], jingle: null, tiktokIntro: null, perId: {} }
   for (const it of Array.isArray(items) ? items : []) {
-    if (!it || !it.id || !it.url || !SOORTE.includes(it.soort)) continue
+    if (!it || !it.id || !it.url || !SOORTE.includes(it.soort) || it.soort === 'programdeel') continue
     uit.perId[it.id] = it
     if (it.soort === 'liedjie') uit.liedjie.push(it.id)
     else if (it.soort === 'klank') uit.klank.push(it.id)
@@ -162,6 +166,72 @@ export function programNou(programme, nou) {
   return null
 }
 
+/* ── Die stemnota-temas: een per dag ──
+ *
+ * Dewald, 3 Desember 2026: *"Maybe it's about hurting people who hurt you. Then
+ * I will cut the 3-minute voice notes out and make it like half an hour thing...
+ * One day you play this, one day you play that theme."*
+ *
+ * 'n TEMA is al die `programdeel`-items met dieselfde `program`-naam, in
+ * `volgorde`. Elke dag om `programTyd` (SA-tyd, UTC+2 sonder somertyd) speel EEN
+ * tema. Die keuse hang net aan die DATUM, dus hoor elke foon dieselfde tema op
+ * dieselfde dag — soos 'n regte radio. Die temas gaan in 'n geskommelde SIKLUS:
+ * elkeen een keer voor enige weer speel, en nooit twee dae agter mekaar nie (ook
+ * nie oor die naat van twee siklusse nie). Kom daar 'n nuwe tema by, skuif die
+ * siklus — dit is reg so. */
+const SA_MS = 2 * 3600 * 1000
+const DAG_MS = 24 * 3600 * 1000
+
+export function temas(items) {
+  const per = {}
+  for (const it of Array.isArray(items) ? items : []) {
+    if (!it || it.soort !== 'programdeel' || !it.url) continue
+    const naam = String(it.program || '').trim()
+    if (!naam) continue
+    ;(per[naam] = per[naam] || []).push(it)
+  }
+  return Object.keys(per).sort().map(naam => ({
+    naam,
+    dele: per[naam].slice().sort((a, b) => (Number(a.volgorde) || 0) - (Number(b.volgorde) || 0) || String(a.naam).localeCompare(String(b.naam))),
+  }))
+}
+
+function siklus(n, k) {
+  const st = { rng: (k * 2654435761 + 97) | 0 || 1 }
+  return skommel(st, Array.from({ length: n }, (_, i) => i))
+}
+
+/* Watter tema op SA-dag `dag` (dae sedert 1970) speel: 'n indeks, of -1. */
+export function temaVirDag(n, dag) {
+  if (!(n > 0)) return -1
+  if (n === 1) return 0
+  /* By twee wissel hulle net af. (By drie en meer raak die ruil hieronder net
+     plek 0 en 1, dus bly elke siklus se LAASTE een dieselfde en die naat-toets
+     teen die vorige siklus klop.) */
+  if (n === 2) return ((dag % 2) + 2) % 2
+  const k = Math.floor(dag / n), i = ((dag % n) + n) % n
+  const s = siklus(n, k)
+  const vorige = siklus(n, k - 1)
+  if (s[0] === vorige[n - 1]) [s[0], s[1]] = [s[1], s[0]]
+  return s[i]
+}
+
+/* Vandag se program (en gister s'n as hy oor middernag loop), in die vorm wat
+   `programNou` ken. */
+export function programmeVanDag(items, programTyd, nou) {
+  const lys = temas(items)
+  const m = /^(\d\d):(\d\d)$/.exec(String(programTyd || ''))
+  if (!lys.length || !m || !Number.isFinite(nou)) return []
+  const dagNou = Math.floor((nou + SA_MS) / DAG_MS)
+  const uit = []
+  for (const dag of [dagNou - 1, dagNou]) {
+    const t = lys[temaVirDag(lys.length, dag)]
+    const begin = dag * DAG_MS - SA_MS + (Number(m[1]) * 60 + Number(m[2])) * 60000
+    uit.push({ id: `${t.naam}@${dag}`, titel: t.naam, begin, dele: t.dele.map(d => ({ url: d.url, naam: d.naam, duur: Number(d.duur) || 0 })) })
+  }
+  return uit
+}
+
 /* ── Die volgende item ──
  *
  * `inhoud` is `verdeel(items)`; `instellings` gaan deur `skoonInstellings`;
@@ -184,9 +254,14 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
   const klank = () => item(uitSak(staat, 'klank', v.klank), 'klank')
   const liedjie = () => item(uitSak(staat, 'liedjie', v.liedjie), 'liedjie')
 
+  /* 'n Program wat op die lug kom, wag nie vir die res van die tou nie: die
+     item wat nou speel, speel klaar, en dan begin die program. */
+  const opLug = programNou(programme, nou)
+  if (opLug && !staat.programGespeel[opLug.program.id] && staat.tou.some(t => t.rol !== 'program')) staat.tou = []
+
   if (!staat.tou.length) {
     const seg = []
-    const op = programNou(programme, nou)
+    const op = opLug
     if (op && !staat.programGespeel[op.program.id]) {
       // 'n Program begin (of is aan die gang): ná 'n klank, die dele in volgorde.
       staat.programGespeel[op.program.id] = true

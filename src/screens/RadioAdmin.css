@@ -24,3 +24,9 @@
 .rda-duur { color: #8a83a0; font-variant-numeric: tabular-nums; }
 .rda-weg { background: none; border: 0; font-size: 16px; padding: 4px 6px; cursor: pointer; }
 .rda-weg:active { background: #fdecea; border-radius: 6px; }
+
+.rda-tyd { width: 110px !important; }
+.rda-tema { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d8d2ea; border-radius: 8px; font-size: 15px; margin: 0 0 10px; }
+.rda-vandag { font-size: 14px; color: #2d2d2d; background: #f5f3ff; border-radius: 8px; padding: 9px 12px; margin: 0 0 10px; }
+.rda-temablok { margin-top: 14px; border-top: 1px solid #ece8f5; padding-top: 10px; }
+.rda-temakop { display: flex; align-items: center; gap: 8px; font-size: 14px; }

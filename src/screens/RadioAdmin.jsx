@@ -12,13 +12,19 @@
  * · die lys self skryf die BEDIENER (`/api/hoop-radio`), met die admin-geheim;
  * · 'n nuwe jingle of intro VERVANG die oue: daar is net een van elk.
  *
- * Wat hy hier kan stel: hoeveel liedjies tussen boodskappe, en ná elke
- * hoeveelste boodskap die jingle speel. Die volgorde self is
- * src/data/hoopRadio.js. */
+ * Wat hy hier kan stel: hoeveel liedjies tussen boodskappe, ná elke
+ * hoeveelste boodskap die jingle speel, en hoe laat die dag se PROGRAM speel.
+ * Die volgorde self is src/data/hoopRadio.js.
+ *
+ * ── Programme ──
+ * Dewald se stemnotas, in stukke gesny en as 'n TEMA van sowat 'n halfuur
+ * saamgestel ("mense wat jou seermaak"). Een tema per dag, om die vaste tyd.
+ * Die dele speel in die volgorde van hulle LÊERNAME (1, 2, 3 … — numeries, dus
+ * kom 10 ná 9), en 'n tweede oplaai by dieselfde tema sit agteraan. */
 import { useEffect, useRef, useState } from 'react'
 import { storage } from '../firebase'
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
-import { SOORT_NAAM, skoonInstellings } from '../data/hoopRadio'
+import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag } from '../data/hoopRadio'
 import './RadioAdmin.css'
 
 const BLOKKE = [
@@ -62,6 +68,7 @@ export default function RadioAdmin({ geheim }) {
   const [insBesig, setInsBesig] = useState(false)
   const [insStoor, setInsStoor] = useState('')
   const insette = useRef({})
+  const [tema, setTema] = useState('')
 
   async function pos(liggaam) {
     const r = await fetch('/api/hoop-radio', {
@@ -84,10 +91,15 @@ export default function RadioAdmin({ geheim }) {
   }
   useEffect(() => { laai() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function laaiOp(soort, lêers) {
+  async function laaiOp(soort, lêers, program) {
     const lys = Array.from(lêers || []).filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus)$/i.test(f.name))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
     if (!lys.length) { setFout('Kies klanklêers (mp3, m4a, wav).'); return }
-    const enkel = !BLOKKE.find(b => b.soort === soort).baie
+    if (soort === 'programdeel' && !program) { setFout('Tik eers die tema se naam.'); return }
+    const reeds = soort === 'programdeel' ? (items || []).filter(i => i.soort === 'programdeel' && i.program === program) : []
+    let volgorde = reeds.reduce((m, i) => Math.max(m, Number(i.volgorde) || 0), 0)
+    const blok = BLOKKE.find(b => b.soort === soort)
+    const enkel = blok ? !blok.baie : false
     const werk = enkel ? lys.slice(0, 1) : lys
     setFout('')
     const oud = enkel ? (items || []).filter(i => i.soort === soort) : []
@@ -108,7 +120,9 @@ export default function RadioAdmin({ geheim }) {
             verkeerd,
             async () => { try { reg(await getDownloadURL(t.snapshot.ref)) } catch (e) { verkeerd(e) } })
         })
-        nuut.push({ soort, naam: naamVan(f) || 'Sonder naam', url, duur })
+        const it = { soort, naam: naamVan(f) || 'Sonder naam', url, duur }
+        if (soort === 'programdeel') { it.program = program; it.volgorde = ++volgorde }
+        nuut.push(it)
         // Elke 10 lêers skryf ons reeds: val die blad halfpad toe, is die
         // werk tot dusver nie weg nie.
         if (nuut.length >= 10) { await pos({ doen: 'voegBy', items: nuut.splice(0) }) }
@@ -122,6 +136,11 @@ export default function RadioAdmin({ geheim }) {
     if (misluk.length) setFout(`${misluk.length} lêer(s) kon nie oplaai nie: ${misluk.slice(0, 5).join(', ')}${misluk.length > 5 ? '…' : ''}`)
     if (insette.current[soort]) insette.current[soort].value = ''
     laai()
+  }
+
+  async function verwyderTema(naam, dele) {
+    if (!window.confirm(`Haal die hele tema "${naam}" uit (${dele.length} dele)?`)) return
+    try { for (const d of dele) await pos({ doen: 'verwyder', id: d.id }); laai() } catch (e) { setFout(e.message) }
   }
 
   async function verwyder(it) {
@@ -157,6 +176,11 @@ export default function RadioAdmin({ geheim }) {
           <span>Jingle ná elke … boodskappe <small>(0 = net by inskakel)</small></span>
           <input type="number" min="0" max="20" value={ins.jingleElke}
             onChange={e => setIns(v => ({ ...v, jingleElke: e.target.value }))} />
+        </label>
+        <label className="rda-getal">
+          <span>Program speel elke dag om <small>(SA-tyd; leeg = geen program)</small></span>
+          <input type="time" value={ins.programTyd || ''} className="rda-tyd"
+            onChange={e => setIns(v => ({ ...v, programTyd: e.target.value }))} />
         </label>
         <button className="rda-stoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor'}</button>
         {insStoor && <p className="rda-wenk">{insStoor}</p>}
@@ -195,6 +219,51 @@ export default function RadioAdmin({ geheim }) {
           </div>
         )
       })}
+
+      {items && (() => {
+        const lys = temas(items)
+        const vandag = programmeVanDag(items, ins.programTyd, Date.now())[1]
+        const dié = besig && besig.soort === 'programdeel'
+        return (
+          <div className="admin-section rda-blok" data-soort="programdeel">
+            <div className="admin-section-title">🎙️ Programme (stemnota-temas) <span className="rda-tel">{lys.length}</span></div>
+            <p className="rda-wenk">Een tema per dag, om die tyd hierbo. Gee die lêers name wat met 'n nommer begin (1, 2, 3 …) — so weet die radio die volgorde. Laai jy later nog dele by dieselfde tema op, kom hulle agteraan.</p>
+            {vandag && <p className="rda-vandag">Vandag om {ins.programTyd}: <b>{vandag.titel}</b></p>}
+            {!ins.programTyd && lys.length > 0 && <p className="rda-wenk"><b>Nog geen tyd gekies nie</b> — die temas speel eers wanneer jy hierbo 'n tyd stoor.</p>}
+            <input className="rda-tema" list="rda-temas" placeholder="Die tema se naam, bv. Mense wat jou seermaak"
+              value={tema} onChange={e => setTema(e.target.value)} disabled={!!besig} />
+            <datalist id="rda-temas">{lys.map(t => <option key={t.naam} value={t.naam} />)}</datalist>
+            <label className={`rda-kies ${besig || !tema.trim() ? 'gesper' : ''}`}>
+              ↑ Kies die dele (een of baie)
+              <input type="file" accept="audio/*" multiple disabled={!!besig || !tema.trim()}
+                ref={el => { insette.current.programdeel = el }}
+                onChange={e => laaiOp('programdeel', e.target.files, tema.replace(/\s+/g, ' ').trim())} />
+            </label>
+            {dié && <p className="rda-vordering">Laai op: {besig.klaar + 1} van {besig.totaal} · {besig.pers}%</p>}
+            {lys.map(t => {
+              const lengte = t.dele.reduce((s, d) => s + (Number(d.duur) || 0), 0)
+              return (
+                <div className="rda-temablok" key={t.naam}>
+                  <div className="rda-temakop">
+                    <span className="rda-naam"><b>{t.naam}</b> · {t.dele.length} dele{lengte ? ` · ${minute(lengte)}` : ''}</span>
+                    <button className="rda-weg" onClick={() => verwyderTema(t.naam, t.dele)} aria-label={`Haal tema ${t.naam} uit`}>🗑</button>
+                  </div>
+                  <ul className="rda-lys">
+                    {t.dele.map((d, i) => (
+                      <li key={d.id}>
+                        <span className="rda-duur">{i + 1}.</span>
+                        <span className="rda-naam">{d.naam}</span>
+                        <span className="rda-duur">{minute(d.duur)}</span>
+                        <button className="rda-weg" onClick={() => verwyder(d)} aria-label={`Haal ${d.naam} uit`}>🗑</button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </div>
+        )
+      })()}
     </div>
   )
 }
