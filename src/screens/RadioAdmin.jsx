@@ -26,6 +26,7 @@ import { storage } from '../firebase'
 import { ref, uploadBytesResumable, getDownloadURL, updateMetadata } from 'firebase/storage'
 import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag, vandagSeNota } from '../data/hoopRadio'
 import { lengteVan } from '../utils/klankLengte'
+import { radioSyfers } from '../data/radioMeet'
 import './RadioAdmin.css'
 
 /* Die foon mag elke radio-lêer self ONTHOU (Dewald, 3 Desember 2026: die
@@ -65,6 +66,16 @@ export default function RadioAdmin({ geheim }) {
   const [insStoor, setInsStoor] = useState('')
   const insette = useRef({})
   const [tema, setTema] = useState('')
+  /* Die gebruik-getalle word op 'n KNOPPIE gehaal, nie by elke oopmaak nie —
+     dit is tien dokument-lesings (dieselfde besluit as Reels se getalle). */
+  const [syfers, setSyfers] = useState(null)
+  const [syferBesig, setSyferBesig] = useState(false)
+  async function haalSyfers() {
+    setSyferBesig(true)
+    try { const d = await pos({ doen: 'tellers' }); setSyfers(radioSyfers(d.tellers)) }
+    catch (e) { setSyfers({ fout: e.message }) }
+    setSyferBesig(false)
+  }
 
   async function pos(liggaam) {
     const r = await fetch('/api/hoop-radio', {
@@ -176,6 +187,26 @@ export default function RadioAdmin({ geheim }) {
         <button className="rda-oop" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-radio'))}>▶ Maak die radio oop</button>
       </div>
 
+      <div className="admin-section rda-meet">
+        <div className="admin-section-title">📊 Word die radio gebruik?</div>
+        <p className="rda-wenk">Net totale — geen name, geen fone. Een "keer" is een oopmaak van die radio. "Geluister" is tyd wat die klank werklik speel, nie tyd wat die skerm oop is nie.</p>
+        <button className="rda-stoor rda-meetknop" onClick={haalSyfers} disabled={syferBesig}>{syferBesig ? 'Besig…' : (syfers ? '↻ Haal weer' : 'Wys die getalle')}</button>
+        {syfers && syfers.fout && <p className="rda-fout">Kon nie die getalle haal nie: {syfers.fout}</p>}
+        {syfers && !syfers.fout && (
+          <>
+            <div className="rda-syfers">
+              <div><b>{syfers.oop}</b><span>keer oopgemaak</span></div>
+              <div><b>{syfers.speel}</b><span>op speel gedruk</span></div>
+            </div>
+            <ul className="rda-lys rda-meetlys">
+              {syfers.rye.map(ry => (
+                <li key={ry.merk}><span className="rda-naam">{ry.woorde}</span><span className="rda-duur"><b>{ry.aantal}</b></span></li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
       <div className="admin-section">
         <div className="admin-section-title">Hoe die radio speel</div>
         <label className="rda-getal">
@@ -193,7 +224,7 @@ export default function RadioAdmin({ geheim }) {
           <input type="time" value={ins.programTyd || ''} className="rda-tyd"
             onChange={e => setIns(v => ({ ...v, programTyd: e.target.value }))} />
         </label>
-        <button className="rda-stoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor'}</button>
+        <button className="rda-stoor rda-insstoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor'}</button>
         {insStoor && <p className="rda-wenk">{insStoor}</p>}
       </div>
 

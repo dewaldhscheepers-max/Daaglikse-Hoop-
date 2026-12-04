@@ -23,6 +23,7 @@
  * Die lys kom van /api/hoop-radio (rand-gekas), met die foon se laaste kopie
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
+import { drempelsOor, tikTyd } from '../data/radioMeet'
 import { verdeel, opLug, naOp, keuseByEinde, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
 import './HoopRadio.css'
 
@@ -92,6 +93,23 @@ const STIL = (() => {
    en niks gestoor nie. */
 const DEBUG = (() => { try { return /(^|[?&])debug=1/.test(location.search) } catch { return false } })()
 
+/* ── Die telling (Dewald, 4 Desember 2026) ──
+   Net totale: hoeveel keer oopgemaak, op speel gedruk, en langer as 5, 15 en 60
+   minute geluister. Die eenheid is 'n SESSIE (een oopmaak van hierdie skerm),
+   en elke drempel word getel op die oomblik dat hy oorgesteek word — sien
+   src/data/radioMeet.js. 'n Telling wat misluk, breek niks: geen wag, geen fout
+   op die skerm. `keepalive`, sodat 'n drempel wat net voor die toemaak kom,
+   steeds uitgaan. */
+function tel(wat) {
+  try {
+    fetch('/api/hoop-radio', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ doen: 'tel', wat }),
+    }).catch(() => {})
+  } catch {}
+}
+
 function isIos() {
   try {
     const ua = navigator.userAgent || ''
@@ -106,6 +124,7 @@ export default function HoopRadio({ onClose }) {
   const [besig, setBesig] = useState(false)
   const [nou, setNou] = useState(null)        // die item wat nou speel
   const [stukkend, setStukkend] = useState(false)
+  const [steunOop, setSteunOop] = useState(false)
   const el0 = useRef(null)
   const el1 = useRef(null)
   const aktief = useRef(0)                    // watter element nou speel
@@ -115,6 +134,9 @@ export default function HoopRadio({ onClose }) {
   const lysRef = useRef(lys)
   const foute = useRef(0)
   const speelRef = useRef(false)
+  /* Hierdie sessie se luistertyd. `laasTik` is 0 wanneer niks speel nie, dus
+     tel 'n pouse, 'n laai of 'n hang nooit as luister nie. */
+  const meet = useRef({ gelui: 0, laasTik: 0, speelGetel: false })
   const elVan = i => (i === 0 ? el0.current : el1.current)
   const [log, setLog] = useState([])
   const skryf = (t) => {
@@ -122,6 +144,26 @@ export default function HoopRadio({ onClose }) {
     const d = new Date()
     const tyd = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`
     setLog(l => [`${tyd} ${t}`, ...l].slice(0, 40))
+  }
+
+  /* Een oopmaak is een sessie. Die ref-hek hou dit by EEN, ook as React die
+     effek twee keer loop (StrictMode in dev doen dit). */
+  const oopGetel = useRef(false)
+  useEffect(() => { if (oopGetel.current) return; oopGetel.current = true; tel('oop') }, [])
+
+  /* Elke `timeupdate` van die element wat NOU speel, tel die klok sedert die
+     vorige een (hoogstens 15s — 'n foon wat geslaap het, tel nie). */
+  function opTyd(i) {
+    const a = elVan(i)
+    const m = meet.current
+    if (i !== aktief.current || !a || a.paused || !speelRef.current) { m.laasTik = 0; return }
+    const nouMs = Date.now()
+    const d = tikTyd(m.laasTik, nouMs)
+    m.laasTik = nouMs
+    if (!d) return
+    const voor = m.gelui
+    m.gelui += d
+    drempelsOor(voor, m.gelui).forEach(wat => { skryf(`telling: ${wat}`); tel(wat) })
   }
 
   /* Die radio besit die sluitskerm solank hy oop is (Luister se hek kyk hierna). */
@@ -303,6 +345,7 @@ export default function HoopRadio({ onClose }) {
     document.querySelectorAll('audio').forEach(el => { if (!eie.includes(el)) { try { el.pause() } catch {} } })
     setStukkend(false); foute.current = 0
     speelRef.current = true; setSpeel(true)
+    if (!meet.current.speelGetel) { meet.current.speelGetel = true; tel('speel') }
     if (!ontsluit.current && isIos() && STIL) {
       ontsluit.current = true
       const b = elVan(1 - aktief.current)
@@ -313,7 +356,7 @@ export default function HoopRadio({ onClose }) {
   }
   function hervat() { begin() }
   function pouseer() {
-    speelRef.current = false; setSpeel(false)
+    speelRef.current = false; setSpeel(false); meet.current.laasTik = 0
     try { const a = elVan(aktief.current); a && a.pause() } catch {}
   }
 
@@ -377,8 +420,9 @@ export default function HoopRadio({ onClose }) {
           onEnded={() => opKlaar(i)}
           onError={() => opFout(i)}
           onPlaying={() => opSpeel(i)}
-          onWaiting={() => { if (i === aktief.current) { setBesig(true); skryf(`wag ${i}`) } }}
-          onPause={() => skryf(`pouse ${i}`)}
+          onWaiting={() => { if (i === aktief.current) { setBesig(true); meet.current.laasTik = 0; skryf(`wag ${i}`) } }}
+          onPause={() => { skryf(`pouse ${i}`); if (i === aktief.current) meet.current.laasTik = 0 }}
+          onTimeUpdate={() => opTyd(i)}
           onStalled={() => skryf(`haper ${i}`)}
         />
       ))}
@@ -387,6 +431,15 @@ export default function HoopRadio({ onClose }) {
       </div>
 
       <div className="hr-lyf">
+        {/* Die SPELER vul die skerm (onder die mikrofoon, soos altyd); die
+            skenk-kaart staan direk daaronder en sy bokant loer uit — 'n mens
+            rol af. Langs mekaar op een skerm het die kaart die titel tot oor
+            die mikrofoon gedruk (kykRadioSkenk.mjs meet dit). */}
+        <div className="hr-speler">
+        {/* Dewald, 4 Desember 2026: die radio gaan lewendig terwyl hy nog musiek
+            maak — en dit moet so sê. 'n Hapering in iets wat sê dit is nuut,
+            word vergewe; in iets wat klaar lyk, lyk dit na 'n stukkende app. */}
+        <span className="hr-proef">Nuut · proeflopie</span>
         <h1 className="hr-naam">Hoop Radio</h1>
         <p className="hr-onder">Musiek, gebede en boodskappe van hoop</p>
 
@@ -429,19 +482,38 @@ export default function HoopRadio({ onClose }) {
             {stukkend && (
               <p className="hr-status">Die radio kon nie speel nie. Kyk jou verbinding en druk weer speel.</p>
             )}
-            {/* Die radio kos data vir elke luisteraar, dus 'n SAGTE uitnodiging
-                heel onder — dieselfde twee skenk-vorms as Tyd met God se
-                klaar-skerm (open-donation / open-hoop-vennoot), geen eie
-                betaalpad nie. Geen opspringer en geen goue pil: die speelknoppie
-                bly die enigste ding wat skree, en die musiek speel deur terwyl
-                die venster oop is. */}
+          </>
+        )}
+        </div>
+
+        {inhoud && !leeg && (
+          <>
+            {/* ── Die skenk-kaart (Dewald, 4 Desember 2026, met sy eie ontwerp:
+                "I think the donation button should look something like this...
+                if they klik it they get the option like the rest of the app
+                eenmalig of maandeliks"). Die radio kos data vir elke luisteraar.
+                EEN goue knoppie; 'n druk vou die twee keuses oop, en hulle maak
+                dieselfde twee skenk-vensters oop as oral in die app
+                (open-donation / open-hoop-vennoot, z-index 10000 — bo die radio).
+                Geen eie betaalpad nie, en die musiek speel deur terwyl die
+                venster oop is. ── */}
             <div className="hr-steun">
-              <p>Hoop Radio is gratis. Help my om dit so te hou:</p>
-              <div className="hr-steun-ry">
-                <button className="hr-steun-knop" onClick={() => window.dispatchEvent(new CustomEvent('open-donation'))}>Eenmalige skenking</button>
-                <button className="hr-steun-knop" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-vennoot'))}>Maandelikse skenking</button>
-              </div>
+              <svg className="hr-steun-hart" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.9 1.3 5.1 3 1.2-1.7 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
+                <path d="M7.5 12.5l2.5-2.3 2.2 1.8 2.4-2.2 1.9 1.6" />
+              </svg>
+              <h2 className="hr-steun-titel">Help ons om hoop uit te saai</h2>
+              <p className="hr-steun-teks">Hoop Radio is gratis om na te luister, maar jou ondersteuning help ons om die radio aan die gang te hou en meer mense met die evangelie te bereik.</p>
+              {!steunOop ? (
+                <button className="hr-steun-goud" onClick={() => setSteunOop(true)}>♡ Ondersteun Hoop Radio</button>
+              ) : (
+                <div className="hr-steun-ry">
+                  <button className="hr-steun-knop" onClick={() => window.dispatchEvent(new CustomEvent('open-donation'))}>Eenmalige skenking</button>
+                  <button className="hr-steun-knop" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-vennoot'))}>Maandelikse skenking</button>
+                </div>
+              )}
             </div>
+            <p className="hr-proef-reel">Ons bou nog aan Hoop Radio. Meer musiek kom binnekort.</p>
           </>
         )}
       </div>

@@ -1,0 +1,65 @@
+/* Hoop Radio se kaart op Luister — Dewald se ontwerp, in CSS geteken.
+   Net kleur op :active; geen transform, opacity, filter of backdrop-filter
+   (CLAUDE.md, die Android-strepe). Die grond is ondeursigtig. */
+.hrk {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  grid-template-areas: "ikoon lyn teks speel" "tye tye tye tye";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 12px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 16px 14px 14px 16px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  border: 1.5px solid #D9B26A;
+  box-shadow: 0 0 0 1px rgba(90, 50, 20, 0.35), 0 8px 22px rgba(46, 20, 64, 0.35);
+  background-color: #3E2459;
+  background-image:
+    radial-gradient(circle at 76% 50%, rgba(255, 236, 190, 0.95) 0, rgba(255, 196, 120, 0.7) 2.5%, rgba(244, 148, 92, 0.32) 11%, rgba(214, 112, 96, 0) 32%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V78l40-14 38 10 46-26 44 18 40-30 52 24 40-16 50 20 50-12v88z' fill='%23422556' fill-opacity='.55'/%3E%3Cpath d='M0 120V96l60-12 50 8 60-20 50 14 60-16 60 14 60-8v44z' fill='%232f1a40' fill-opacity='.6'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, #3E2459 0%, #45285F 42%, #5E366B 66%, #7E4A69 86%, #8C5466 100%);
+  background-size: auto, 72% 46%, auto;
+  background-position: 0 0, right bottom, 0 0;
+  background-repeat: no-repeat;
+  text-align: left;
+  color: #FBF3E6;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hrk:active { border-color: #F6DA95; box-shadow: 0 0 0 1px rgba(246, 218, 149, 0.5), 0 8px 22px rgba(46, 20, 64, 0.35); }
+
+.hrk-ikoon { grid-area: ikoon; color: #E7C77A; display: flex; }
+.hrk-lyn { grid-area: lyn; width: 1px; align-self: stretch; margin: 6px 0; background: rgba(231, 199, 122, 0.55); }
+.hrk-teks { grid-area: teks; display: flex; flex-direction: column; min-width: 0; }
+.hrk-proef {
+  align-self: flex-start; margin: 0 0 4px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid rgba(231, 199, 122, 0.6); color: #E7C77A;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+}
+.hrk-titel { font-family: var(--font-serif, Georgia, serif); font-size: 29px; line-height: 1.05; font-weight: 600; color: #FFF8EC; text-shadow: 0 1px 6px rgba(30, 10, 40, 0.45); }
+.hrk-onder { margin-top: 4px; font-size: 13px; color: rgba(255, 242, 228, 0.88); text-shadow: 0 1px 4px rgba(30, 10, 40, 0.5); }
+.hrk-speel {
+  grid-area: speel; width: 54px; height: 54px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; padding-left: 3px; box-sizing: border-box;
+  background: radial-gradient(circle at 40% 35%, #7A529E 0%, #553578 70%);
+  border: 2.5px solid #E2BC72;
+  box-shadow: 0 4px 12px rgba(30, 10, 40, 0.45);
+}
+.hrk-tye {
+  grid-area: tye; justify-self: start;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(231, 199, 122, 0.35);
+  color: #F4E4C8; font-size: 12.5px; font-weight: 600;
+}
+.hrk-tye svg { color: #E7C77A; flex: none; }
+@media (max-width: 380px) {
+  .hrk-titel { font-size: 25px; }
+  .hrk-onder { font-size: 11.5px; }
+  .hrk-tye { font-size: 11.5px; padding: 6px 11px; }
+}

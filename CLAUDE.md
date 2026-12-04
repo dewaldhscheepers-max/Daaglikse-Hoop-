@@ -136,10 +136,12 @@ node api/_reelsVoegBy.toets.mjs               # die klomp-oplosser, vals TikTok 
 node src/data/reelsGebed.toets.mjs            # die gebedskaart in die voer, 34 toetse
 node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip uit te haal, 33
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
-node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 74 toetse
+node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 78 toetse
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
 node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag, 657 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
+node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
+node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3121,15 +3123,35 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   op 'n ondeursigtige houer, nooit 'n `<img>` nie. Die mikrofoon vul die boonste
   derde, dus staan die woorde en die knoppie ONDER (`justify-content: flex-end`),
   met minder spasie op 'n kort foon sodat die titel nie aan die mikrofoon raak nie.
-* **Die skenk-uitnodiging staan heel onder** (`.hr-steun`): *"Hoop Radio is
-  gratis. Help my om dit so te hou"* met die BESTAANDE twee vorms
-  (`open-donation`, `open-hoop-vennoot`, z-index 10000 — bo die radio se 2000).
-  Dewald, 3 Desember 2026: die radio kos data vir elke luisteraar. Sag en met 'n
-  goue RAND, geen opspringer nie, en die musiek speel deur terwyl die venster oop
-  is. Op 'n kort foon val die onderskrif weg sodat die titel onder die mikrofoon
-  bly. Blaaiertoets: `kykRadioSkenk.mjs`.
-* **Daar is nog GEEN publieke kaart nie.** Die radio is oop by `/radio` en uit
-  die admin; waar die ingang in die app kom, is Dewald se besluit.
+* **Die skenk-kaart staan direk ONDER die speler** (`.hr-steun`, Dewald se
+  ontwerp van 4 Desember 2026): *"Help ons om hoop uit te saai"* met EEN goue
+  knoppie, **♡ Ondersteun Hoop Radio**; 'n druk vou die twee keuses oop
+  (Eenmalige / Maandelikse skenking), soos oral in die app, en hulle maak die
+  BESTAANDE vorms oop (`open-donation`, `open-hoop-vennoot`, z-index 10000 — bo
+  die radio se 2000). Die musiek speel deur terwyl die venster oop is. **Die
+  speler vul die skerm** (`.hr-speler`, `min-height: calc(100svh - 104px)`) en
+  die kaart se bokant loer onder uit — langs mekaar op een skerm het die kaart
+  die titel tot oor die mikrofoon gedruk. Blaaiertoets: `kykRadioSkenk.mjs`
+  (meet die titel teen die mikrofoon en dat die kaart uitloer).
+* **"NUUT · PROEFLOPIE"** staan bo die titel en op die kaart, en onderaan *"Ons
+  bou nog aan Hoop Radio. Meer musiek kom binnekort."* Dewald, 4 Desember 2026:
+  die radio gaan lewendig terwyl hy nog musiek maak. Haal dit af wanneer hy sê
+  die radio is klaar.
+* **Die kaart staan op LUISTER, direk onder Tyd met God** (`HoopRadioKaart.jsx`,
+  een reël in Luister.jsx). Dewald: *"Nee op luister nou maak dit meer sin"* —
+  die radio speel sy stemboodskap. Sy ontwerp is in CSS GETEKEN, nie as prent
+  ingesit nie: die prent het die tye ingebak. Die tye kom uit die radio se eie
+  kas op die foon (`hoopRadioKas`) — geen ekstra versoek op Luister nie — anders
+  die verstek. Blaaiertoets: `kykRadioKaart.mjs`.
+* **Die telling** (`src/data/radioMeet.js`, `POST /api/hoop-radio
+  { doen: 'tel' }` — oop; `{ doen: 'tellers' }` — admin): `oop`, `speel` (een
+  keer per sessie) en `luister5/15/60` op `tellers/hoopRadio` oor tien skerwe.
+  Dieselfde reëls as Reels se drempels: net totale, die eenheid is 'n sessie,
+  'n drempel word getel op die oomblik dat hy oorgesteek word, en "geluister" is
+  tyd wat die klank werklik SPEEL (`timeupdate`, 'n gaping van meer as 15s tel
+  nie). In die BESTAANDE eindpunt, nie 'n nuwe een nie. 'n Ref-hek hou 'oop' by
+  een (StrictMode loop effekte in dev twee keer). Admin → 📻 Radio → "📊 Word
+  die radio gebruik?" haal dit op 'n knoppie. Blaaiertoets: `kykRadioTel.mjs`.
 
 **Die algoritme word met 'n STRESTOETS gekeur** (`hoopRadioStres.toets.mjs`).
 Dewald, 3 Desember 2026: *"Maak seker die algoritmes werk 100% reg. Ek soek geen

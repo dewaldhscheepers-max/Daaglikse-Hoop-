@@ -21,9 +21,18 @@
 }
 .hr-terug:active { color: #fff; }
 .hr-lyf {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  text-align: center; padding: 16px 24px calc(env(safe-area-inset-bottom, 0px) + 56px);
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 32px);
   max-width: 460px; width: 100%; margin: 0 auto; box-sizing: border-box;
+}
+/* Die speler vul die skerm minus 'n strokie, sodat die skenk-kaart se bokant
+   net-net onder uitloer: 'n mens SIEN daar is meer, en die titel bly onder die
+   mikrofoon. Gemeet teen svh, nooit dvh nie (CLAUDE.md). */
+.hr-speler {
+  width: 100%; box-sizing: border-box;
+  min-height: calc(100svh - 104px - env(safe-area-inset-top, 0px));
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-top: 16px; padding-bottom: 8px;
 }
 .hr-naam {
   font-family: var(--font-serif, Georgia, serif); font-size: 40px; font-weight: 600;
@@ -46,6 +55,12 @@
 .hr-fyn { font-size: 12.5px; color: rgba(244, 237, 225, 0.5); margin: 26px 0 0; }
 
 /* Vandag se tema: 'n stil uitnodiging, geen knoppie nie. */
+.hr-proef {
+  display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid rgba(231, 199, 122, 0.55); color: #E7C77A;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.hr-proef-reel { font-size: 12px; color: rgba(244, 237, 225, 0.5); margin: 14px 0 0; line-height: 1.4; }
 .hr-dh { font-size: 13px; color: rgba(244, 237, 225, 0.7); margin: 18px 0 0; line-height: 1.4; }
 .hr-dh b { color: #E7C77A; font-weight: 600; }
 .hr-program { margin: 24px 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -62,7 +77,8 @@
 /* 'n Kort foon: minder lug tussen die dele, sodat die titel onder die
    mikrofoon bly. */
 @media (max-height: 700px) {
-  .hr-lyf { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  .hr-proef-reel { margin-top: 10px; }
+  .hr-proef { margin-bottom: 4px; }
   .hr-onder { margin-bottom: 22px; }
   .hr-speel { width: 96px; height: 96px; }
   .hr-nou { margin-top: 16px; min-height: 52px; }
@@ -73,19 +89,30 @@
 }
 
 /* Die skenk-uitnodiging: sag, onder, met 'n goue RAND en nie 'n goue vlak nie. */
-.hr-steun { margin-top: 30px; width: 100%; padding-top: 18px; border-top: 1px solid rgba(226, 184, 102, 0.18); }
-.hr-steun p { margin: 0 0 10px; font-size: 13px; color: rgba(244, 237, 225, 0.62); }
-.hr-steun-ry { display: flex; gap: 10px; justify-content: center; }
-.hr-steun-knop {
-  flex: 1; max-width: 180px; padding: 10px 8px; border-radius: 10px; cursor: pointer;
-  background: rgba(23, 10, 12, 0.55); border: 1px solid rgba(226, 184, 102, 0.5);
-  color: #e8c987; font-size: 13.5px; font-weight: 600;
+.hr-steun {
+  margin-top: 14px; width: 100%; box-sizing: border-box;
+  padding: 18px 18px 18px; border-radius: 20px;
+  background: #33213F; border: 1px solid rgba(226, 184, 102, 0.22);
+  display: flex; flex-direction: column; align-items: center;
 }
-.hr-steun-knop:active { background: rgba(226, 184, 102, 0.18); }
+.hr-steun-hart { color: #E2BC72; }
+.hr-steun-titel { font-family: inherit; font-size: 20px; font-weight: 700; color: #fff; margin: 6px 0 6px; line-height: 1.25; }
+.hr-steun-teks { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: rgba(244, 237, 225, 0.78); }
+.hr-steun-goud {
+  width: 100%; padding: 13px 12px; border-radius: 12px; border: 0; cursor: pointer;
+  background: #E2C27E; color: #3A2350; font-size: 16px; font-weight: 700;
+}
+.hr-steun-goud:active { background: #CDAA62; }
+.hr-steun-ry { display: flex; gap: 10px; justify-content: center; width: 100%; }
+.hr-steun-knop {
+  flex: 1; padding: 13px 6px; border-radius: 12px; cursor: pointer;
+  background: #E2C27E; border: 0;
+  color: #3A2350; font-size: 13px; font-weight: 700; line-height: 1.25;
+}
+.hr-steun-knop:active { background: #CDAA62; }
 @media (max-height: 700px) {
-  .hr-steun { margin-top: 16px; padding-top: 12px; }
-  /* Met die skenk-ry en vandag se tema is daar op 'n kort foon nie plek vir
-     die onderskrif nie; sonder hom bly die titel onder die mikrofoon. */
+  /* Op 'n kort foon is daar nie plek vir die onderskrif nie; sonder hom bly
+     die titel onder die mikrofoon. */
   .hr-onder { display: none; }
   .hr-speel { margin-top: 18px; }
 }

@@ -6,6 +6,7 @@ import './Luister.css'
 import './DaeVanVrede.css'
 import DonationCard from '../components/DonationCard'
 import TydMetGodKaart from '../components/TydMetGodKaart'
+import HoopRadioKaart from '../components/HoopRadioKaart'
 import { merkGeluisterNou as tmgGeluister } from '../data/tydMetGodBerging'
 import { like as likeNota, leesGelike, GEBEURTENIS as LIKE_GEBEURTENIS } from '../data/notaLike'
 import VorigePrente from '../components/VorigePrente'
@@ -1358,6 +1359,10 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
             opBegin={() => window.dispatchEvent(new CustomEvent('open-tyd-met-god', { detail: { nota: today } }))}
           />
         )}
+        {/* Hoop Radio (Dewald, 4 Desember 2026): die radio speel vandag se
+            stemboodskap drie keer 'n dag, dus hoort hy hier. Een reël; die
+            hele kaart staan in HoopRadioKaart.jsx. */}
+        <HoopRadioKaart />
       </div>
 
 

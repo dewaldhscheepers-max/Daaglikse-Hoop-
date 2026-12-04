@@ -9,6 +9,13 @@
  *          ('n `programdeel` dra die TEMA se naam in `program` en sy plek in `volgorde`)
  *        { doen: 'verwyder', id }
  *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd, dhTye }
+ *        { doen: 'tellers' }  → die radio se gebruik-getalle (admin)
+ *
+ *   POST /api/hoop-radio  { doen: 'tel', wat }   — OOP, geen geheim
+ *        Tel een gebeurtenis uit `src/data/radioMeet.js` se witlys op
+ *        `tellers/hoopRadio` (tien skerwe). Net totale, nooit per mens nie.
+ *        In HIERDIE eindpunt en nie 'n nuwe een nie: elke funksie op Vercel
+ *        kos iets, en die radio het reeds een.
  *
  *   Die GET stuur ook die laaste drie Daaglikse Hoop-NOTAS saam (soort
  *   'daaglikseHoop', met hulle SA-dag) — sien `haalNotas` hieronder.
@@ -23,10 +30,13 @@
  * WITLYS na buite: net id, soort, naam, url en duur gaan oor die draad.
  */
 import geheim from './_geheim.js'
+import skerwe from './_telSkerwe.js'
+import { isMeetGebeurtenis } from '../src/data/radioMeet.js'
 import { lysDokke, skryfDok, veeDok, kryToken, uitDok, PROJEK } from './_sorgFirestore.mjs'
 import { SOORTE, skoonInstellings, saDag } from '../src/data/hoopRadio.js'
 
 const { wieMag } = geheim
+const { skerfPad, alleSkerfPaaie, kiesSkerf, telOp: telSkerweOp } = skerwe
 const VERSAMELING = 'hoopRadio'
 const INSTELLINGS = '_instellings'
 const MAKS_PER_KEER = 100
@@ -106,6 +116,34 @@ async function haalNotas() {
   }
 }
 
+/* ── Die telling (Dewald, 4 Desember 2026) ──
+   Dieselfde vorm as `api/reels-tel.mjs`: 'n atomiese `increment` op 'n
+   TOEVALLIGE skerf, want 'oop' skryf by elke oopmaak en dit is bursty. */
+const TEL_DOK = 'tellers/hoopRadio'
+const WORTEL = `projects/${PROJEK}/databases/(default)/documents`
+
+export async function telGebeurtenis(wat, { haal = fetch, token, skerf = Math.random() } = {}) {
+  if (!isMeetGebeurtenis(wat)) throw new Error('onbekende gebeurtenis')
+  const pad = skerfPad(kiesSkerf(skerf), TEL_DOK)
+  const r = await haal(`https://firestore.googleapis.com/v1/${WORTEL}:commit`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes: [{ transform: { document: `${WORTEL}/${pad}`, fieldTransforms: [{ fieldPath: wat, increment: { integerValue: '1' } }] } }] }),
+  })
+  if (!r.ok) throw new Error('commit ' + r.status)
+}
+
+async function leesTellers(token) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/${WORTEL}:batchGet`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ documents: alleSkerfPaaie(TEL_DOK).map(p => `${WORTEL}/${p}`) }),
+  })
+  if (!r.ok) throw new Error('batchGet ' + r.status)
+  const uit = await r.json()
+  return telSkerweOp((Array.isArray(uit) ? uit : []).map(ry => ry && ry.found).filter(Boolean))
+}
+
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     try {
@@ -131,9 +169,26 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST')
     return res.status(405).json({ fout: 'Net GET of POST' })
   }
+  let b = req.body || {}
+  if (typeof b === 'string') { try { b = JSON.parse(b) } catch { b = {} } }
+
+  /* Die enigste OOP pad: 'n foon tel sy eie sessie. `isMeetGebeurtenis` is 'n
+     witlys, dus beland nooit 'n string uit die liggaam as 'n veldnaam nie. 'n
+     Telling wat misluk, breek niks vir die luisteraar nie. */
+  if (b.doen === 'tel') {
+    res.setHeader('Cache-Control', 'no-store')
+    if (!isMeetGebeurtenis(b.wat)) return res.status(400).json({ fout: 'onbekende gebeurtenis' })
+    try {
+      await telGebeurtenis(b.wat, { token: await kryToken() })
+      return res.status(200).json({ ok: true })
+    } catch (e) {
+      console.warn('[hoop-radio] kon nie tel nie:', e.message)
+      return res.status(500).json({ fout: 'kon nie tel nie' })
+    }
+  }
+
   if (wieMag(req) !== 'admin') return res.status(401).json({ fout: 'Nee' })
 
-  const b = req.body || {}
   res.setHeader('Cache-Control', 'no-store')
   try {
     if (b.doen === 'voegBy') {
@@ -159,6 +214,9 @@ export default async function handler(req, res) {
       const ins = skoonInstellings(b)
       await skryfDok(VERSAMELING, INSTELLINGS, ins)
       return res.status(200).json({ instellings: ins })
+    }
+    if (b.doen === 'tellers') {
+      return res.status(200).json({ tellers: await leesTellers(await kryToken()) })
     }
     if (b.doen === 'lees') {
       // Die admin se eie lys: sonder die rand-kas, sodat 'n oplaai dadelik wys.
