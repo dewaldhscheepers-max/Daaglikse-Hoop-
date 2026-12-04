@@ -24,7 +24,7 @@
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
 import { drempelsOor, tikTyd } from '../data/radioMeet'
-import { verdeel, opLug, naOp, keuseByEinde, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
+import { verdeel, opLug, naOp, dagRooster, keuseByEinde, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -218,18 +218,34 @@ export default function HoopRadio({ onClose }) {
     return () => document.removeEventListener('visibilitychange', opSigbaar)
   })
 
-  // Die lys: die foon se kas dadelik, dan die bediener.
+  /* Die lys: die foon se kas dadelik, dan die bediener — en daarna elke tien
+     minute weer, en wanneer die skerm terugkom ná vyf minute. Sonder dit het 'n
+     foon wat van 06:00 af luister, nooit van die boodskap gehoor wat om 06:30
+     opgelaai is nie: om 07:00 het elke ander foon die Daaglikse Hoop gespeel en
+     hy musiek, en hy was die res van die dag uit pas. Die GET word op die rand
+     gekas, dus kos dit amper niks. */
+  const laasHaal = useRef(0)
   useEffect(() => {
     let dood = false
-    fetch('/api/hoop-radio')
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then(d => {
-        if (dood || !d || !Array.isArray(d.items)) return
-        setLys(d)
-        try { localStorage.setItem(KAS, JSON.stringify(d)) } catch {}
-      })
-      .catch(() => { if (!dood) setLaaiFout(true) })
-    return () => { dood = true }
+    function haal() {
+      laasHaal.current = Date.now()
+      fetch('/api/hoop-radio')
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(d => {
+          if (dood || !d || !Array.isArray(d.items)) return
+          const ou = lysRef.current
+          if (ou && JSON.stringify(ou.items) === JSON.stringify(d.items) && JSON.stringify(ou.instellings) === JSON.stringify(d.instellings)) return
+          lysRef.current = d
+          setLys(d)
+          try { localStorage.setItem(KAS, JSON.stringify(d)) } catch {}
+        })
+        .catch(() => { if (!dood && !lysRef.current) setLaaiFout(true) })
+    }
+    haal()
+    const t = setInterval(haal, 10 * 60 * 1000)
+    const sigbaar = () => { if (!document.hidden && Date.now() - laasHaal.current > 5 * 60 * 1000) haal() }
+    document.addEventListener('visibilitychange', sigbaar)
+    return () => { dood = true; clearInterval(t); document.removeEventListener('visibilitychange', sigbaar) }
   }, [])
 
   useEffect(() => { lysRef.current = lys }, [lys])
@@ -314,10 +330,10 @@ export default function HoopRadio({ onClose }) {
     const plek = plekRef.current
     const oud = elVan(aktief.current)
     let idx
-    if (plek && plek.dag === e.dag && plek.index === e.index && oud && oud.currentSrc && oud.currentSrc !== STIL && !oud.error) {
+    if (plek && plek.dag === e.dag && plek.index === e.index && plek.url === e.item.url && oud && oud.currentSrc && oud.currentSrc !== STIL && !oud.error) {
       idx = aktief.current                         // dieselfde item: net soek en speel
       soek(oud, e, true)
-    } else if (v && !v.fout && v.dag === e.dag && v.index === e.index) {
+    } else if (v && !v.fout && v.dag === e.dag && v.index === e.index && v.url === e.item.url) {
       idx = v.idx                                   // reeds gebuffer
       soek(elVan(idx), e, lewend)
     } else {
@@ -327,7 +343,7 @@ export default function HoopRadio({ onClose }) {
     const nuut = elVan(idx)
     if (oud && nuut !== oud) { try { oud.pause() } catch {} }
     aktief.current = idx
-    plekRef.current = { dag: e.dag, index: e.index }
+    plekRef.current = { dag: e.dag, index: e.index, url: e.item.url }
     const item = e.item
     if (ROL_WOORD[item.rol] || !nou) setNou(item)
     stelMedia(item)
@@ -350,6 +366,11 @@ export default function HoopRadio({ onClose }) {
     const plek = plekRef.current
     if (!plek) { speelLewend(); return }
     const { items, ins } = bron()
+    /* Het die lys intussen verander (nuwe inhoud), wys ons plek in die rooster
+       dalk na 'n ander item. Dan is "die volgende" betekenisloos: na die lewende
+       uitsending, soos elke ander foon. */
+    const hier = dagRooster(items, ins, plek.dag, Date.now())[plek.index]
+    if (!hier || hier.item.url !== plek.url) { skryf('lys het verander: na die lewende uitsending'); voorRef.current = null; speelLewend(); return }
     const n = naOp(items, ins, plek.dag, plek.index)
     if (n && keuseByEinde(Date.now(), n.begin) === 'volgende') speelInskrywing(n, false, 'volgende')
     else { skryf('agter: terug na die lewende uitsending'); speelLewend() }
@@ -365,7 +386,7 @@ export default function HoopRadio({ onClose }) {
     const idx = 1 - aktief.current
     const a = elVan(idx)
     if (!a) return
-    voorRef.current = { idx, dag: n.dag, index: n.index, fout: false }
+    voorRef.current = { idx, dag: n.dag, index: n.index, url: n.item.url, fout: false }
     laaiIn(a, n, false)
   }
 

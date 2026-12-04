@@ -18,6 +18,7 @@
  * · Die sonsondergang is 'n `radial-gradient` en die berge 'n SVG as
  *   agtergrond op 'n ONDEURSIGTIGE knoppie — geen `<img>`, geen `filter`, geen
  *   `transform` op `:active` nie (CLAUDE.md, die Android-strepe). */
+import { useState } from 'react'
 import { skoonInstellings } from '../data/hoopRadio'
 import './HoopRadioKaart.css'
 
@@ -28,7 +29,9 @@ export function radioTye() {
 }
 
 export default function HoopRadioKaart() {
-  const tye = radioTye()
+  /* EEN keer gelees: Luister herteken sowat vier keer per sekonde terwyl 'n
+     stemboodskap speel, en die kas dra die radio se hele lys. */
+  const [tye] = useState(radioTye)
   return (
     <button className="hrk" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-radio'))} aria-label="Maak Hoop Radio oop">
       <span className="hrk-ikoon" aria-hidden="true">

@@ -3101,6 +3101,16 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   begin het. Die Android-brug volg albei elemente. Blaaiertoets:
   `kykRadioAgter.mjs` (die netwerk val ná die eerste item weg; die tweede speel
   steeds). Geen "volgende"-knoppie nie.
+* **Die lys word elke tien minute weer gehaal** (en wanneer die skerm ná vyf
+  minute terugkom). Gevind in die oudit van 4 Desember 2026: dit is net by
+  oopmaak gehaal, dus het 'n foon wat van 06:00 af luister, nooit van die
+  boodskap van 06:30 gehoor nie, om 07:00 musiek gespeel terwyl almal die
+  Daaglikse Hoop hoor, en die res van die dag uit pas gebly. Verander die lys
+  middel-in, wys die foon se plek dalk na 'n ander item: `speelVolgende` kyk of
+  die rooster by daardie plek nog dieselfde URL het, en anders gaan hy na die
+  lewende uitsending; die vooruit-element word net gebruik as sy URL klop
+  (anders speel 'n ou lêer onder 'n nuwe titel). Blaaiertoets: `kykRadioVars.mjs`
+  (`page.clock`).
 * **Die radio besit die sluitskerm** (`window.__hoopRadioOop`). Luister bly
   agter die radio gemonteer en sy mediasessie-effek het die radio se hanteerders
   oorskryf en `playbackState = 'paused'` gestel terwyl die radio speel — op die
