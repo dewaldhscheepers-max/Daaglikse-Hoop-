@@ -19,6 +19,7 @@ import { reekseUit, stelReeksGelyk } from '../data/reekse'
 /* Die opspringer se boeklys hou ses uur. Laai Dewald 'n boek op, moet hy nie
    ses uur wag voordat die app dit kan adverteer nie. */
 import { vergeetBoeke } from '../data/eboekLys'
+import { lengteVan } from '../utils/klankLengte'
 
 function plaaslikeDatum() {
   const d = new Date()
@@ -671,12 +672,18 @@ export default function Admin({ onClose }) {
 
     setUploading(false); setSaving(true)
 
+    /* Die lengte vir Hoop Radio, wat die boodskap drie keer 'n dag speel. 'n EIE
+       veld: `lengthSeconds` bly 0, want die stemboodskap-speler meet dit self
+       en toets 'n vroeë `ended` daarteen — die radio raak nie aan die speler nie. */
+    const radioDuur = Math.round(await lengteVan(audioFile))
+
     try {
       await setDoc(doc(db, 'notes', fileId), {
         title: title.trim(), audioUrl, fileId,
         publishedAt: new Date(publishedAt + 'T06:00:00'),
         scripture: scripture.trim(), scriptureText: scriptureText.trim(),
-        series: stelReeksGelyk(series, reekse), color: '', lengthSeconds: 0
+        series: stelReeksGelyk(series, reekse), color: '', lengthSeconds: 0,
+        ...(radioDuur > 0 ? { radioDuur } : {}),
       })
       try { localStorage.removeItem('cachedNotesTime') } catch {}
       setSaved(true)
@@ -978,6 +985,8 @@ export default function Admin({ onClose }) {
       setKlankTarget(null); return
     }
     setKlankBesig(note.id); setKlankPers(0)
+    // Die nuwe opname se lengte vir Hoop Radio (0 = die radio skat dit).
+    const radioDuur = Math.round(await lengteVan(file))
     try {
       const basis = String(note.fileId || note.id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)
       const sRef = ref(storage, `audio/${basis}_v${Date.now()}.${ext || 'mp3'}`)
@@ -988,7 +997,7 @@ export default function Admin({ onClose }) {
           reject,
           async () => {
             const audioUrl = await getDownloadURL(task.snapshot.ref)
-            await setDoc(doc(db, 'notes', note.id), { audioUrl, lengthSeconds: 0 }, { merge: true })
+            await setDoc(doc(db, 'notes', note.id), { audioUrl, lengthSeconds: 0, radioDuur }, { merge: true })
             try { localStorage.removeItem('cachedNotesTime') } catch {}
             resolve()
           }

@@ -42,14 +42,18 @@
  * nie. Toetse in hoopRadio.toets.mjs.
  */
 
-export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel']
+export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel', 'dhIntro']
 export const SOORT_NAAM = {
   liedjie: 'Musiek', klank: 'Radioklanke', tiktok: 'TikTok-boodskappe',
   gebed: 'Gebede', jingle: 'Jingle', tiktokIntro: 'Intro voor TikTok-boodskappe',
   programdeel: 'Programme (stemnota-temas)',
+  dhIntro: 'Aankondiging voor die Daaglikse Hoop-boodskap',
 }
 /* `programTyd` is "HH:MM" in SA-tyd, of '' = geen program nie. */
-export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '' }
+/* `dhTye`: wanneer vandag se Daaglikse Hoop-boodskap op die radio speel
+   (Dewald, 4 Desember 2026). Oggend op pad werk toe, etenstyd, die aand. */
+export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'] }
+const MAKS_DH_TYE = 6
 
 /* Die admin se twee getalle, altyd binne perke. */
 export function skoonInstellings(i) {
@@ -59,10 +63,16 @@ export function skoonInstellings(i) {
   }
   const o = i && typeof i === 'object' ? i : {}
   const tyd = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(o.programTyd || '').trim())
+  /* Geen lys gestoor nie (elke radio van voor 4 Desember) → die verstek. 'n
+     LEË lys is 'n keuse: dan speel die boodskap nie op die radio nie. */
+  const dhTye = Array.isArray(o.dhTye)
+    ? [...new Set(o.dhTye.map(t => String(t || '').trim()).filter(t => /^([01]\d|2[0-3]):([0-5]\d)$/.test(t)))].sort().slice(0, MAKS_DH_TYE)
+    : VERSTEK.dhTye.slice()
   return {
     liedjiesTussen: heel(o.liedjiesTussen, 1, 10, VERSTEK.liedjiesTussen),
     jingleElke: heel(o.jingleElke, 0, 20, VERSTEK.jingleElke),
     programTyd: tyd ? `${tyd[1]}:${tyd[2]}` : '',
+    dhTye,
   }
 }
 
@@ -149,12 +159,16 @@ const STANDAARD_VENSTER = 3 * 3600   // 'n program met geen bekende lengte nie
 
 /* Is daar NOU 'n program op die lug? Gee { program, deel, sekonde } — die
    deel en die sekonde daarin wat volgens die klok nou speel — of null. */
-export function programNou(programme, nou) {
+export function programNou(programme, nou, gespeel = null) {
   for (const p of Array.isArray(programme) ? programme : []) {
     if (!p || !p.id || !Array.isArray(p.dele) || !p.dele.length) continue
+    if (gespeel && gespeel[p.id]) continue
     const begin = Number(p.begin)
     if (!Number.isFinite(begin) || !Number.isFinite(nou) || nou < begin) continue
-    const lengte = programLengte(p) || STANDAARD_VENSTER
+    /* `venster`: hoe lank ná sy tyd 'n program nog mag BEGIN. Die Daaglikse
+       Hoop-boodskap wag so vir 'n tema wat op daardie oomblik op die lug is,
+       en speel direk daarna in plaas van om te verval. */
+    const lengte = Math.max(programLengte(p) || STANDAARD_VENSTER, Number(p.venster) || 0)
     const verby = (nou - begin) / 1000
     if (verby >= lengte) continue
     /* Ken ons elke deel se lengte, vind die deel wat nou speel; anders deel 1. */
@@ -232,7 +246,7 @@ export function programmeVanDag(items, programTyd, nou) {
   for (const dag of [dagNou - 1, dagNou]) {
     const t = lys[temaVirDag(lys.length, dag)]
     const begin = dag * DAG_MS - SA_MS + (Number(m[1]) * 60 + Number(m[2])) * 60000
-    uit.push({ id: `${t.naam}@${dag}`, titel: t.naam, begin, dele: t.dele.map(d => ({ url: d.url, naam: d.naam, duur: Number(d.duur) || 0 })) })
+    uit.push({ id: `${t.naam}@${dag}`, titel: t.naam, begin, vanVoor: true, dele: t.dele.map(d => ({ url: d.url, naam: d.naam, duur: Number(d.duur) || 0 })) })
   }
   return uit
 }
@@ -254,25 +268,28 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
   const item = (id, rol, ekstra) => (id && v.perId[id] ? { ...v.perId[id], rol, ...ekstra } : null)
 
   // Items wat intussen uitgevee is, val uit die tou.
-  staat.tou = (staat.tou || []).filter(t => t.rol === 'program' || v.perId[t.id])
+  staat.tou = (staat.tou || []).filter(t => BESKERM.has(t.rol) || v.perId[t.id])
 
   const klank = () => item(uitSak(staat, 'klank', v.klank), 'klank')
   const liedjie = () => item(uitSak(staat, 'liedjie', v.liedjie), 'liedjie')
 
   /* 'n Program wat op die lug kom, wag nie vir die res van die tou nie: die
      item wat nou speel, speel klaar, en dan begin die program. */
-  const opLug = programNou(programme, nou)
-  if (opLug && !staat.programGespeel[opLug.program.id] && staat.tou.some(t => t.rol !== 'program')) staat.tou = []
+  const opLug = programNou(programme, nou, staat.programGespeel)
+  if (opLug && staat.tou.some(t => !BESKERM.has(t.rol))) staat.tou = []
 
   if (!staat.tou.length) {
     const seg = []
     const op = opLug
-    if (op && !staat.programGespeel[op.program.id]) {
+    if (op) {
       // 'n Program begin (of is aan die gang): ná 'n klank, die dele in volgorde.
+      // `vanVoor`: altyd van die eerste deel af, van die eerste sekonde — die
+      // rooster is vir almal dieselfde, dus hoef niks afgesny te word nie.
       staat.programGespeel[op.program.id] = true
       if (staat.begin) seg.push(klank())
-      op.program.dele.slice(op.deel).forEach((d, i) => {
-        if (d && d.url) seg.push({ id: `${op.program.id}#${op.deel + i}`, soort: 'program', naam: d.naam || op.program.titel || 'Program', url: d.url, duur: d.duur || 0, rol: 'program', program: op.program.titel || '', beginBy: i === 0 ? op.sekonde : 0 })
+      const vanaf = op.program.vanVoor ? 0 : op.deel
+      op.program.dele.slice(vanaf).forEach((d, i) => {
+        if (d && d.url) seg.push({ id: `${op.program.id}#${vanaf + i}`, soort: 'program', naam: d.naam || op.program.titel || 'Program', url: d.url, duur: d.duur || 0, rol: d.rol || 'program', program: op.program.titel || '', beginBy: (i === 0 && !op.program.vanVoor) ? op.sekonde : 0 })
       })
       staat.begin = true
       staat.sedertBoodskap = 0
@@ -304,6 +321,60 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
   return { item: volg, staat }
 }
 
+/* Items wat in die tou mag bly wanneer 'n program op die lug kom: hulle IS 'n
+   program, en 'n tweede program wag dus netjies tot die eerste klaar is. */
+const BESKERM = new Set(['program', 'daagliks', 'dhIntro'])
+
+/* ── Vandag se Daaglikse Hoop-boodskap op die radio ──
+ *
+ * Dewald, 4 Desember 2026: *"What if we play the Daaglikse Hoop boodskap that i
+ * uploaded the morning on the hoop radio."* Drie keer 'n dag op vaste tye
+ * (`dhTye`), soos die nuus op 'n regte radio: klank → aankondiging (`dhIntro`)
+ * → die boodskap → klank → musiek.
+ *
+ * · NET as die nota VIR VANDAG is (`dag`, die SA-dag uit `publishedAt`). Is hy
+ *   om 07:00 nog nie op nie, word daardie keer oorgeslaan — nooit gister se
+ *   boodskap onder vandag se naam nie (dieselfde les as Tyd met God).
+ * · Speel 'n tema op daardie oomblik, wag die boodskap (`venster`) en speel
+ *   direk daarna.
+ * · Die bediener stuur die laaste paar notas as items met soort
+ *   'daaglikseHoop'; `verdeel` ken daardie soort nie en los hulle uit die
+ *   gewone rondte. */
+const DH_VENSTER = 90 * 60
+
+export function vandagSeNota(items, nou) {
+  const dag = Math.floor((nou + SA_MS) / DAG_MS)
+  let beste = null
+  for (const it of Array.isArray(items) ? items : []) {
+    if (!it || it.soort !== 'daaglikseHoop' || !it.url || Number(it.dag) !== dag) continue
+    if (!beste || String(it.id) > String(beste.id)) beste = it
+  }
+  return beste
+}
+
+export function daaglikseHoopVanDag(items, dhTye, nou) {
+  if (!Number.isFinite(nou)) return []
+  const nota = vandagSeNota(items, nou)
+  if (!nota) return []
+  const dag = Math.floor((nou + SA_MS) / DAG_MS)
+  let intro = null
+  for (const it of Array.isArray(items) ? items : []) {
+    if (it && it.soort === 'dhIntro' && it.url && (!intro || String(it.id) < String(intro.id))) intro = it
+  }
+  const titel = String(nota.naam || '') || 'Daaglikse Hoop'
+  const dele = []
+  if (intro) dele.push({ url: intro.url, naam: titel, duur: Number(intro.duur) || 0, rol: 'dhIntro' })
+  dele.push({ url: nota.url, naam: titel, duur: Number(nota.duur) || 0, rol: 'daagliks' })
+  const uit = []
+  for (const t of Array.isArray(dhTye) ? dhTye : []) {
+    const m = /^(\d\d):(\d\d)$/.exec(String(t))
+    if (!m) continue
+    const begin = dag * DAG_MS - SA_MS + (Number(m[1]) * 60 + Number(m[2])) * 60000
+    uit.push({ id: `dh@${dag}@${t}`, titel, begin, venster: DH_VENSTER, vanVoor: true, dele })
+  }
+  return uit
+}
+
 function boodskapBlok(staat, v, item) {
   const id = uitSak(staat, 'boodskap', v.boodskap)
   const b = item(id, 'boodskap')
@@ -327,7 +398,7 @@ function boodskapBlok(staat, v, item) {
  * anders sou elke oorgang die begin van 'n klank of intro afsny. */
 const SA_MS2 = 2 * 3600 * 1000
 const DAG_MS2 = 24 * 3600 * 1000
-export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300 }
+export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300, daagliks: 300, dhIntro: 10 }
 export const DRYF_MS = 30000
 
 export function saDag(nou) { return Math.floor((nou + SA_MS2) / DAG_MS2) }
@@ -365,6 +436,7 @@ export function dagRooster(items, instellingsIn, dag, tot) {
   const ins = skoonInstellings(instellingsIn)
   const begin0 = dagBegin(dag), einde0 = begin0 + DAG_MS2
   const programme = programmeVanDag(items, ins.programTyd, begin0 + DAG_MS2 / 2)
+    .concat(daaglikseHoopVanDag(items, ins.dhTye, begin0 + DAG_MS2 / 2))
   const sleutel = dag + '§' + handtekening(v, ins, programme)
   let g = GEHEUE.get(sleutel)
   if (!g) {

@@ -23,7 +23,7 @@
  * Die lys kom van /api/hoop-radio (rand-gekas), met die foon se laaste kopie
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
-import { verdeel, opLug, naOp, keuseByEinde, programmeVanDag, programNou, skoonInstellings } from '../data/hoopRadio'
+import { verdeel, opLug, naOp, keuseByEinde, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -37,6 +37,8 @@ const ROL_WOORD = {
   liedjie: 'Musiek',
   boodskap: 'Boodskap',
   program: 'Program',
+  daagliks: 'Vandag se Daaglikse Hoop',
+  dhIntro: 'Vandag se Daaglikse Hoop',
 }
 
 // 'n TikTok-boodskap se lêernaam ("TikTok 38") is vir die admin, nie vir die
@@ -255,7 +257,7 @@ export default function HoopRadio({ onClose }) {
     aktief.current = idx
     plekRef.current = { dag: e.dag, index: e.index }
     const item = e.item
-    if (item.rol === 'liedjie' || item.rol === 'boodskap' || item.rol === 'program' || !nou) setNou(item)
+    if (ROL_WOORD[item.rol] || !nou) setNou(item)
     stelMedia(item)
     if (nuut.readyState < 3) setBesig(true)
     const plekS = lêerPlek(e, lewend)
@@ -355,6 +357,15 @@ export default function HoopRadio({ onClose }) {
     const op = programNou(pr, Date.now())
     return op ? { titel: op.program.titel, nou: true } : { titel: pr[1].titel, nou: false, verby: Date.now() > pr[1].begin }
   })()
+  /* Wanneer vandag se Daaglikse Hoop-boodskap weer speel — 'n rede om terug
+     te kom. Net as daar vandag 'n boodskap IS, en net 'n tyd wat nog kom. */
+  const dhVolgende = (() => {
+    const t = Date.now()
+    const g = daaglikseHoopVanDag(lys && lys.items, insNou.dhTye, t).find(p => p.begin > t)
+    if (!g) return ''
+    return g.id.split('@')[2]
+  })()
+  const dhNou = nou && (nou.rol === 'daagliks' || nou.rol === 'dhIntro')
 
   return (
     <div className="hr" role="dialog" aria-label="Hoop Radio">
@@ -411,6 +422,9 @@ export default function HoopRadio({ onClose }) {
                 <span className="hr-program-titel">{vandag.titel}</span>
                 {!vandag.nou && <span className="hr-program-tyd">Vandag om {insNou.programTyd}</span>}
               </div>
+            )}
+            {dhVolgende && !(speel && dhNou) && (
+              <p className="hr-dh">Vandag se Daaglikse Hoop speel weer om <b>{dhVolgende}</b></p>
             )}
             {stukkend && (
               <p className="hr-status">Die radio kon nie speel nie. Kyk jou verbinding en druk weer speel.</p>

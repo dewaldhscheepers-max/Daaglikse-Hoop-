@@ -2,7 +2,7 @@
 //
 // "Een radio vir almal" (Dewald, 3 Desember 2026): elke foon bou dieselfde
 // dagrooster en hoor op dieselfde oomblik dieselfde item, op dieselfde sekonde.
-import { dagRooster, opLug, naOp, saDag, dagBegin, speelDuur, VALTERUG, keuseByEinde, DRYF_MS } from './hoopRadio.js'
+import { dagRooster, opLug, naOp, saDag, dagBegin, speelDuur, VALTERUG, keuseByEinde, DRYF_MS, daaglikseHoopVanDag, vandagSeNota } from './hoopRadio.js'
 
 let goed = 0, sleg = 0
 const eis = (n, j, d) => { if (j) goed++; else { sleg++; console.log('✗', n, d ? JSON.stringify(d).slice(0, 300) : '') } }
@@ -116,6 +116,79 @@ eis('geen inhoud: niks op die lug, geen fout', opLug([], ins, Date.now()) === nu
   const o = opLug(met, pins, vyf + 10 * 60e3)
   eis('om 15:10 is die program op die lug', o.item.rol === 'program')
   eis('ná die program: \'n klank, dan die gewone rondte', lys[lys.indexOf(p[3]) + 1].item.rol === 'klank')
+}
+
+
+// ── Vandag se Daaglikse Hoop-boodskap, drie keer 'n dag ──
+{
+  const nota = { id: 'dh_Hoop_1', soort: 'daaglikseHoop', naam: 'Jy is nie alleen nie', url: u('nota'), duur: 260, dag }
+  const intro = { id: 'dhi', soort: 'dhIntro', naam: 'Aankondiging', url: u('dhi'), duur: 8 }
+  const met = items.concat([nota, intro])
+  const lys = dagRooster(met, ins, dag, dagBegin(dag + 1))
+  const dh = lys.filter(e => e.item.rol === 'daagliks')
+  eis('die boodskap speel drie keer', dh.length === 3, { n: dh.length })
+  const tye = [7 * 60, 12 * 60 + 30, 20 * 60].map(m => dagBegin(dag) + m * 60e3)
+  eis('elke keer binne een item ná sy tyd (07:00, 12:30, 20:00)', dh.every((e, i) => {
+    const a = lys[lys.indexOf(e) - 1]
+    return a.item.rol === 'dhIntro' && a.begin >= tye[i] && a.begin - tye[i] <= 6 * 60e3
+  }), dh.map((e, i) => (lys[lys.indexOf(e) - 1].begin - tye[i]) / 1000))
+  eis('klank → aankondiging → boodskap → klank', dh.every(e => { const i = lys.indexOf(e); return lys[i - 2].item.rol === 'klank' && lys[i - 1].item.rol === 'dhIntro' && lys[i + 1].item.rol === 'klank' }))
+  eis('die boodskap speel van die begin af, en heeltemal', dh.every(e => !e.item.beginBy && e.einde - e.begin === 260e3))
+  eis('die aankondiging dra die boodskap se titel', lys.filter(e => e.item.rol === 'dhIntro').every(e => e.item.naam === 'Jy is nie alleen nie'))
+  eis('die aankondiging speel NET voor die boodskap', lys.filter(e => e.item.rol === 'dhIntro').length === 3)
+  // Voor 07:00 verander die oplaai NIKS: wie om 06:00 luister, hoor presies dieselfde.
+  const voor = dagRooster(items, ins, dag, tye[0]).filter(e => e.einde <= tye[0]).map(e => e.item.id + e.begin).join()
+  const na = lys.filter(e => e.einde <= tye[0]).map(e => e.item.id + e.begin).join()
+  eis('die nota wat om 06:00 opgelaai word, skud nie die rooster voor 07:00 nie', voor === na)
+  // Gister se nota: niks.
+  const gister = items.concat([{ ...nota, dag: dag - 1 }, intro])
+  eis('gister se nota speel NOOIT onder vandag se naam nie', !dagRooster(gister, ins, dag, dagBegin(dag + 1)).some(e => e.item.rol === 'daagliks'))
+  eis('vandagSeNota: net vandag', vandagSeNota(gister, dagBegin(dag) + 3600e3) === null && vandagSeNota(met, dagBegin(dag) + 3600e3).id === 'dh_Hoop_1')
+  // Môre se nota (vooruit opgelaai) speel nie vandag nie, maar die van vandag wel.
+  const vooruit = met.concat([{ ...nota, id: 'dh_Hoop_2', dag: dag + 1, naam: 'Môre' }])
+  eis('môre se nota wag vir môre', dagRooster(vooruit, ins, dag, dagBegin(dag + 1)).filter(e => e.item.rol === 'daagliks').every(e => e.item.naam === 'Jy is nie alleen nie'))
+  // Geen aankondiging opgelaai nie: net die boodskap.
+  const sonder = items.concat([nota])
+  const ls = dagRooster(sonder, ins, dag, dagBegin(dag + 1))
+  eis('sonder aankondiging: klank → boodskap', ls.filter(e => e.item.rol === 'daagliks').every(e => ls[ls.indexOf(e) - 1].item.rol === 'klank') && ls.filter(e => e.item.rol === 'daagliks').length === 3)
+  // Die admin skakel dit af.
+  eis('dhTye leeg: geen boodskap', !dagRooster(met, { ...ins, dhTye: [] }, dag, dagBegin(dag + 1)).some(e => e.item.rol === 'daagliks'))
+  // Lengte onbekend: VALTERUG.
+  const kaal = items.concat([{ ...nota, duur: 0 }])
+  eis('sonder lengte: 5 minute', dagRooster(kaal, ins, dag, dagBegin(dag + 1)).filter(e => e.item.rol === 'daagliks').every(e => e.einde - e.begin === VALTERUG.daagliks * 1000))
+  // Twee fone, lys in ander volgorde: dieselfde.
+  let selfde = true
+  for (let k = 0; k < 100; k++) {
+    const t = tye[k % 3] + Math.floor(rng(k + 9)() * 15 * 60e3)
+    const a = opLug(met, ins, t), b = opLug(skommel(met, rng(k + 50)), ins, t)
+    if (a.item.id !== b.item.id || a.offset !== b.offset) selfde = false
+  }
+  eis('rondom die boodskap hoor elke foon dieselfde', selfde)
+  // Wie om 07:02 inskakel, hoor die boodskap op die regte sekonde.
+  const e0 = dh[0]
+  const o = opLug(met, ins, e0.begin + 30e3)
+  eis('inskakel middel-in: die boodskap, 30s in', o.item.rol === 'daagliks' && Math.abs(o.offset - 30) < 1e-6)
+  eis('daaglikseHoopVanDag: drie gleuwe, elk met \'n eie id', new Set(daaglikseHoopVanDag(met, ['07:00', '12:30', '20:00'], tye[0]).map(p => p.id)).size === 3)
+}
+
+// ── Die boodskap en die TEMA op dieselfde tyd: die tema, dan direk die boodskap ──
+{
+  const nota = { id: 'dh_x', soort: 'daaglikseHoop', naam: 'Hoop', url: u('nota'), duur: 240, dag }
+  const dele = Array.from({ length: 4 }, (_, i) => ({ id: 'p' + i, soort: 'programdeel', program: 'Seer', volgorde: i + 1, naam: '' + (i + 1), url: u('p' + i), duur: 420 }))
+  for (const [pt, dt, wie] of [['12:30', ['12:30'], 'gelyk'], ['12:25', ['12:30'], 'tema eers'], ['12:30', ['12:25'], 'boodskap eers']]) {
+    const lys = dagRooster(items.concat(dele, [nota]), { liedjiesTussen: 2, programTyd: pt, dhTye: dt }, dag, dagBegin(dag + 1))
+    const p = lys.filter(e => e.item.rol === 'program'), d = lys.filter(e => e.item.rol === 'daagliks')
+    eis(`${wie}: tema al vier dele, boodskap een keer`, p.length === 4 && d.length === 1, { p: p.length, d: d.length })
+    if (wie === 'boodskap eers') {
+      const t = dagBegin(dag) + (12 * 60 + 30) * 60e3
+      eis('boodskap eers: dan begin die tema steeds op sy tyd', lys.indexOf(d[0]) < lys.indexOf(p[0]) && p[0].begin >= t && p[0].begin - t <= 6 * 60e3)
+    } else eis(`${wie}: geen gewone item tussen in nie`, (() => {
+      const a = lys.indexOf(p[0]), b = lys.indexOf(d[0])
+      const [x, y] = a < b ? [lys.indexOf(p[3]), b] : [b, a]
+      return lys.slice(x + 1, y).every(e => e.item.rol === 'klank')
+    })())
+    eis(`${wie}: die tema begin van voor af`, p.every(e => !e.item.beginBy) && p[0].item.id.endsWith('#0'))
+  }
 }
 
 // ── Spoed: 'n hele dag van nuuts af op 'n stadige foon ──

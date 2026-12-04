@@ -24,7 +24,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { storage } from '../firebase'
 import { ref, uploadBytesResumable, getDownloadURL, updateMetadata } from 'firebase/storage'
-import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag } from '../data/hoopRadio'
+import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag, vandagSeNota } from '../data/hoopRadio'
+import { lengteVan } from '../utils/klankLengte'
 import './RadioAdmin.css'
 
 /* Die foon mag elke radio-lêer self ONTHOU (Dewald, 3 Desember 2026: die
@@ -43,22 +44,8 @@ const BLOKKE = [
   { soort: 'gebed', wenk: 'Kort gebede. Hulle speel tussen die boodskappe in, sonder die TikTok-intro.', baie: true },
   { soort: 'tiktokIntro', wenk: 'Een lêer wat voor elke TikTok-boodskap speel. \'n Nuwe een vervang die oue.', baie: false },
   { soort: 'jingle', wenk: 'Speel ná elke boodskap (of ná elke paar, hieronder) — nooit by inskakel nie. \'n Nuwe een vervang die oue.', baie: false },
+  { soort: 'dhIntro', wenk: 'Een kort opname wat DIREK voor vandag se Daaglikse Hoop-boodskap speel, bv. "Dit is tyd vir vandag se Daaglikse Hoop." \'n Nuwe een vervang die oue.', baie: false },
 ]
-
-function lengteVan(lêer) {
-  return new Promise(klaar => {
-    try {
-      const url = URL.createObjectURL(lêer)
-      const a = new Audio()
-      const los = d => { try { URL.revokeObjectURL(url) } catch {} ; klaar(Number.isFinite(d) && d > 0 ? d : 0) }
-      a.preload = 'metadata'
-      a.onloadedmetadata = () => los(a.duration)
-      a.onerror = () => los(0)
-      setTimeout(() => los(0), 8000)
-      a.src = url
-    } catch { klaar(0) }
-  })
-}
 
 function naamVan(lêer) {
   return String(lêer.name || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_]+/g, ' ').trim()
@@ -161,7 +148,8 @@ export default function RadioAdmin({ geheim }) {
      lêer is een metadata-skryf; misluk een, gaan die res voort. */
   const [kasBesig, setKasBesig] = useState('')
   async function stelOuKas() {
-    const lys = items || []
+    // Net die radio se EIE lêers — nooit Luister se stemboodskappe nie.
+    const lys = (items || []).filter(i => i.soort !== 'daaglikseHoop')
     if (!lys.length) return
     let goed = 0, sleg = 0
     for (let i = 0; i < lys.length; i++) {
@@ -184,7 +172,7 @@ export default function RadioAdmin({ geheim }) {
     <div className="rda">
       <div className="admin-section">
         <div className="admin-section-title">📻 Hoop Radio</div>
-        <p className="rda-wenk">Liedjie → radioklank → liedjie → radioklank → TikTok-intro → boodskap → jingle → liedjie. Almal hoor op dieselfde oomblik dieselfde ding, soos 'n regte radio.</p>
+        <p className="rda-wenk">Liedjie → radioklank → liedjie → radioklank → TikTok-intro → boodskap → jingle → liedjie. Drie keer 'n dag speel vandag se Daaglikse Hoop-boodskap. Almal hoor op dieselfde oomblik dieselfde ding, soos 'n regte radio.</p>
         <button className="rda-oop" onClick={() => window.dispatchEvent(new CustomEvent('open-hoop-radio'))}>▶ Maak die radio oop</button>
       </div>
 
@@ -208,6 +196,37 @@ export default function RadioAdmin({ geheim }) {
         <button className="rda-stoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor'}</button>
         {insStoor && <p className="rda-wenk">{insStoor}</p>}
       </div>
+
+      {items && (() => {
+        /* Vandag se Daaglikse Hoop-boodskap (Dewald, 4 Desember 2026). Die
+           boodskap self kom uit Luister se notas — hier word net die TYE
+           gekies. Drie gleuwe; 'n leë gleuf speel nie. */
+        const nota = vandagSeNota(items, Date.now())
+        const gleuwe = [0, 1, 2].map(i => (ins.dhTye || [])[i] || '')
+        const stel = (i, t) => setIns(v => { const g = [0, 1, 2].map(k => (v.dhTye || [])[k] || ''); g[i] = t; return { ...v, dhTye: g } })
+        const aan = gleuwe.filter(Boolean)
+        const intro = items.some(i => i.soort === 'dhIntro')
+        return (
+          <div className="admin-section rda-blok" data-soort="dh">
+            <div className="admin-section-title">☀️ Vandag se Daaglikse Hoop op die radio</div>
+            <p className="rda-wenk">Die boodskap wat jy elke oggend op Luister oplaai, speel op hierdie tye: radioklank → die aankondiging → die boodskap → musiek. Net die boodskap VIR VANDAG — is hy nog nie op nie, word daardie keer oorgeslaan. Speel 'n tema op daardie tyd, kom die boodskap direk daarna.</p>
+            {nota
+              ? <p className="rda-vandag" data-dh="ja">Vandag: <b>{nota.naam}</b>{nota.duur ? ` · ${minute(nota.duur)}` : ''}</p>
+              : <p className="rda-wenk" data-dh="nee"><b>Nog geen boodskap vir vandag nie.</b> Sodra jy een op Luister oplaai, speel hy op die tye hieronder.</p>}
+            {nota && !nota.duur && <p className="rda-wenk">Die radio ken hierdie boodskap se lengte nie (hy is opgelaai voor die radio dit gelees het) en skat 5 minute. Môre se boodskap se lengte word by die oplaai gelees.</p>}
+            <div className="rda-dhtye">
+              {gleuwe.map((t, i) => (
+                <input key={i} type="time" value={t} className="rda-dhtyd" aria-label={`Tyd ${i + 1}`}
+                  onChange={e => stel(i, e.target.value)} />
+              ))}
+            </div>
+            <p className="rda-wenk">{aan.length ? `${aan.length} keer per dag (SA-tyd). Maak 'n tyd leeg om hom af te skakel.` : 'Af — die boodskap speel nie op die radio nie.'}</p>
+            <button className="rda-stoor rda-dhstoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor die tye'}</button>
+            {insStoor && <p className="rda-wenk">{insStoor}</p>}
+            {!intro && <p className="rda-wenk">Die aankondiging laai jy heel onder op ("{SOORT_NAAM.dhIntro}"). Sonder een speel net die boodskap.</p>}
+          </div>
+        )
+      })()}
 
       {items && items.length > 0 && (
         <div className="admin-section">

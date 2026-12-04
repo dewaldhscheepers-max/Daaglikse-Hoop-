@@ -8,7 +8,10 @@
  *        { doen: 'voegBy', items: [{ soort, naam, url, duur?, program?, volgorde? }] }
  *          ('n `programdeel` dra die TEMA se naam in `program` en sy plek in `volgorde`)
  *        { doen: 'verwyder', id }
- *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd }
+ *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd, dhTye }
+ *
+ *   Die GET stuur ook die laaste drie Daaglikse Hoop-NOTAS saam (soort
+ *   'daaglikseHoop', met hulle SA-dag) — sien `haalNotas` hieronder.
  *
  * Dieselfde vorm as `reels-lys.mjs`: die bediener lees en skryf met die
  * diensrekening, dus is die `hoopRadio`-versameling TOE vir kliënte en hoef
@@ -20,8 +23,8 @@
  * WITLYS na buite: net id, soort, naam, url en duur gaan oor die draad.
  */
 import geheim from './_geheim.js'
-import { lysDokke, skryfDok, veeDok } from './_sorgFirestore.mjs'
-import { SOORTE, skoonInstellings } from '../src/data/hoopRadio.js'
+import { lysDokke, skryfDok, veeDok, kryToken, uitDok, PROJEK } from './_sorgFirestore.mjs'
+import { SOORTE, skoonInstellings, saDag } from '../src/data/hoopRadio.js'
 
 const { wieMag } = geheim
 const VERSAMELING = 'hoopRadio'
@@ -61,15 +64,58 @@ function openbaar(d) {
   return o
 }
 
+/* ── Vandag se Daaglikse Hoop-boodskap (Dewald, 4 Desember 2026) ──
+   Die laaste drie notas, as items met soort 'daaglikseHoop' en hulle SA-dag.
+   Die FOON kies die een vir vandag (`vandagSeNota`), want "vandag" mag nie in
+   die rand se kas vassit nie — en drie, want 'n nota wat vir MÔRE vooruit
+   opgelaai is, mag vandag s'n nie verdring nie.
+
+   `radioDuur` is die lengte wat die admin by die oplaai lees. Dit is 'n EIE
+   veld en nie `lengthSeconds` nie: die stemboodskap-speler toets 'n vroeë
+   `ended` teen daardie getal, en die radio mag nooit aan die speler raak nie.
+
+   Misluk dit, speel die radio net sonder die boodskap — nooit 'n 503 nie. */
+export function notaItem(nota) {
+  if (!nota || !nota.id || !isOnsSkakel(nota.audioUrl)) return null
+  const ms = Date.parse(String(nota.publishedAt || ''))
+  if (!Number.isFinite(ms)) return null
+  const duur = Number(nota.radioDuur)
+  return {
+    id: 'dh_' + nota.id, soort: 'daaglikseHoop',
+    naam: String(nota.title || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Daaglikse Hoop',
+    url: String(nota.audioUrl),
+    duur: Number.isFinite(duur) && duur > 0 && duur < 3 * 3600 ? Math.round(duur) : 0,
+    dag: saDag(ms),
+  }
+}
+
+async function haalNotas() {
+  try {
+    const token = await kryToken()
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJEK}/databases/(default)/documents/notes?orderBy=publishedAt%20desc&pageSize=3`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!r.ok) throw new Error('status ' + r.status)
+    const d = await r.json()
+    return (d.documents || [])
+      .map(dok => notaItem({ id: String(dok.name || '').split('/').pop(), ...uitDok(dok) }))
+      .filter(Boolean)
+  } catch (e) {
+    console.warn('[hoop-radio] kon die notas nie lees nie:', e.message)
+    return []
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     try {
-      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const [dokke, notas] = await Promise.all([lysDokke(VERSAMELING, { grootte: 300, maks: 3000 }), haalNotas()])
       const ins = dokke.find(d => d.id === INSTELLINGS) || {}
       const items = dokke
         .filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url))
         .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
         .map(openbaar)
+        .concat(notas)
       res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600')
       // Die programme word op die FOON uit die items gebou (programmeVanDag),
       // want "vandag" mag nie twee minute lank in die rand se kas vassit nie.
@@ -116,10 +162,10 @@ export default async function handler(req, res) {
     }
     if (b.doen === 'lees') {
       // Die admin se eie lys: sonder die rand-kas, sodat 'n oplaai dadelik wys.
-      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const [dokke, notas] = await Promise.all([lysDokke(VERSAMELING, { grootte: 300, maks: 3000 }), haalNotas()])
       const ins = dokke.find(d => d.id === INSTELLINGS) || {}
       return res.status(200).json({
-        items: dokke.filter(d => d.id !== INSTELLINGS).map(openbaar),
+        items: dokke.filter(d => d.id !== INSTELLINGS).map(openbaar).concat(notas),
         instellings: skoonInstellings(ins),
       })
     }

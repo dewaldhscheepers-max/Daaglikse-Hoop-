@@ -138,7 +138,8 @@ node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip 
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
 node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 74 toetse
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
-node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde, 632 toetse
+node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag, 657 toetse
+node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3027,6 +3028,27 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   item vir item, suiwer (saad in die staat, klok van buite) met toetse. Liedjies, klanke en boodskappe kom elk uit 'n eie
   geskommelde SAK: alles een keer voor iets weer speel, nooit twee keer agter
   mekaar nie, ook nie oor die naat van die sak nie.
+* **Vandag se Daaglikse Hoop-boodskap speel drie keer 'n dag** (Dewald, 4
+  Desember 2026), op `dhTye` (verstek 07:00, 12:30, 20:00; die admin se ☀️-blok,
+  'n leë gleuf speel nie): klank → die aankondiging (`dhIntro`, een lêer in die
+  admin) → die nota → klank → musiek. Die GET stuur die laaste DRIE notas as
+  items met soort `daaglikseHoop` en hulle SA-dag (`notaItem`, witlys); die foon
+  kies net die een VIR VANDAG (`vandagSeNota`) — is hy om 07:00 nog nie op nie,
+  word daardie keer oorgeslaan, nooit gister s'n onder vandag se naam nie, en 'n
+  nota wat vir môre vooruit opgelaai is, wag vir môre. Dit loop deur die
+  program-pad (`daaglikseHoopVanDag`): `venster` 90 min, dus wag hy vir 'n tema
+  wat op die lug is en speel direk daarna; 'n oplaai om 06:00 verander niks aan
+  die rooster VOOR 07:00 nie. **Die lengte is `radioDuur`, nie `lengthSeconds`
+  nie**: die admin lees dit by die oplaai en by ↻-vervang (`lengteVan` in
+  `src/utils/klankLengte.js`). `lengthSeconds` bly 0 — die stemboodskap-speler
+  toets 'n vroeë `ended` daarteen, en die radio mag nooit aan die speler raak
+  nie. Sonder `radioDuur` skat die radio 5 minute. "Data spaar" raak nie aan 'n
+  nota se lêer nie. Programme (temas en die boodskap) begin nou altyd van die
+  EERSTE sekonde (`vanVoor`) — die rooster het die begin van 'n tema afgesny met
+  soveel as wat die vorige liedjie oor sy tyd geloop het. Blaaiertoetse:
+  `kykRadioDh.mjs` (op die lug, later, gister se nota, die admin) en
+  `kykNotaDuur.mjs` (die admin met 'n vals Firebase deur
+  `node_modules/.toets/nota.config.mjs`: `radioDuur` geskryf, `lengthSeconds` 0).
 * **Die jingle** speel in die plek van die klank ná elke `jingleElke`-de
   boodskap (verstek 1: ná ELKE boodskap; 0 = nooit) en **nooit by inskakel
   nie** — Dewald: *"elke keer as jy uit die app gaan, speel dit die jingle"*. **Die intro**
