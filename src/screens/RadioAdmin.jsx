@@ -44,7 +44,7 @@ const BLOKKE = [
   { soort: 'tiktok', wenk: 'Die TikTok-boodskappe. Die intro hieronder speel direk voor elkeen.', baie: true },
   { soort: 'gebed', wenk: 'Kort gebede. Hulle speel tussen die boodskappe in, sonder die TikTok-intro.', baie: true },
   { soort: 'tiktokIntro', wenk: 'Een lêer wat voor elke TikTok-boodskap speel. \'n Nuwe een vervang die oue.', baie: false },
-  { soort: 'jingle', wenk: 'Speel ná elke boodskap (of ná elke paar, hieronder) — nooit by inskakel nie. \'n Nuwe een vervang die oue.', baie: false },
+  { soort: 'jingle', wenk: 'Speel ná elke TikTok-boodskap en ná vandag se Daaglikse Hoop, in die plek van die radioklank — nooit by inskakel nie. Ná gebede volgens die getal hierbo. \'n Nuwe een vervang die oue.', baie: false },
   { soort: 'dhIntro', wenk: 'Een kort opname wat DIREK voor vandag se Daaglikse Hoop-boodskap speel, bv. "Dit is tyd vir vandag se Daaglikse Hoop." \'n Nuwe een vervang die oue.', baie: false },
 ]
 
@@ -215,7 +215,7 @@ export default function RadioAdmin({ geheim }) {
             onChange={e => setIns(v => ({ ...v, liedjiesTussen: e.target.value }))} />
         </label>
         <label className="rda-getal">
-          <span>Jingle ná elke … boodskappe <small>(1 = ná elke boodskap, 0 = nooit)</small></span>
+          <span>Jingle ná elke … gebede <small>(1 = ná elke gebed, 0 = nooit). Ná elke TikTok-boodskap en vandag se Daaglikse Hoop speel die jingle altyd.</small></span>
           <input type="number" min="0" max="20" value={ins.jingleElke}
             onChange={e => setIns(v => ({ ...v, jingleElke: e.target.value }))} />
         </label>
@@ -240,7 +240,7 @@ export default function RadioAdmin({ geheim }) {
         return (
           <div className="admin-section rda-blok" data-soort="dh">
             <div className="admin-section-title">☀️ Vandag se Daaglikse Hoop op die radio</div>
-            <p className="rda-wenk">Die boodskap wat jy elke oggend op Luister oplaai, speel op hierdie tye: radioklank → die aankondiging → die boodskap → musiek. Net die boodskap VIR VANDAG — is hy nog nie op nie, word daardie keer oorgeslaan. Speel 'n tema op daardie tyd, kom die boodskap direk daarna.</p>
+            <p className="rda-wenk">Die boodskap wat jy elke oggend op Luister oplaai, speel op hierdie tye: radioklank → die aankondiging → die boodskap → jingle → musiek. Net die boodskap VIR VANDAG — is hy nog nie op nie, word daardie keer oorgeslaan. Speel 'n tema op daardie tyd, kom die boodskap direk daarna.</p>
             {nota
               ? <p className="rda-vandag" data-dh="ja">Vandag: <b>{nota.naam}</b>{nota.duur ? ` · ${minute(nota.duur)}` : ''}</p>
               : <p className="rda-wenk" data-dh="nee"><b>Nog geen boodskap vir vandag nie.</b> Sodra jy een op Luister oplaai, speel hy op die tye hieronder.</p>}

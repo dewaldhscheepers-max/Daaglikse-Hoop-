@@ -136,9 +136,9 @@ node api/_reelsVoegBy.toets.mjs               # die klomp-oplosser, vals TikTok 
 node src/data/reelsGebed.toets.mjs            # die gebedskaart in die voer, 34 toetse
 node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip uit te haal, 33
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
-node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + een stemnota-tema per dag, 78 toetse
+node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + jingle ná elke TikTok + een stemnota-tema per dag, 82 toetse
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
-node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag, 657 toetse
+node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag, 658 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
@@ -3033,7 +3033,7 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
 * **Vandag se Daaglikse Hoop-boodskap speel drie keer 'n dag** (Dewald, 4
   Desember 2026), op `dhTye` (verstek 07:00, 12:30, 20:00; die admin se ☀️-blok,
   'n leë gleuf speel nie): klank → die aankondiging (`dhIntro`, een lêer in die
-  admin) → die nota → klank → musiek. Die GET stuur die laaste DRIE notas as
+  admin) → die nota → JINGLE → musiek. Die GET stuur die laaste DRIE notas as
   items met soort `daaglikseHoop` en hulle SA-dag (`notaItem`, witlys); die foon
   kies net die een VIR VANDAG (`vandagSeNota`) — is hy om 07:00 nog nie op nie,
   word daardie keer oorgeslaan, nooit gister s'n onder vandag se naam nie, en 'n
@@ -3051,8 +3051,13 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   `kykRadioDh.mjs` (op die lug, later, gister se nota, die admin) en
   `kykNotaDuur.mjs` (die admin met 'n vals Firebase deur
   `node_modules/.toets/nota.config.mjs`: `radioDuur` geskryf, `lengthSeconds` 0).
-* **Die jingle** speel in die plek van die klank ná elke `jingleElke`-de
-  boodskap (verstek 1: ná ELKE boodskap; 0 = nooit) en **nooit by inskakel
+* **Die jingle** speel in die plek van die klank ná ELKE TikTok-boodskap en ná
+  vandag se Daaglikse Hoop — altyd (Dewald, 4 Desember 2026: *"Na die Daaglikse
+  hoop boodskap of na enige tiktok boodskap moet die jingle speel nie die radio
+  klanke nie"*). Ná 'n GEBED geld `jingleElke`, wat nou net GEBEDE tel (verstek
+  1; 0 = nooit). Ná die jingle kom die volgende item DIREK — nooit jingle én
+  klank (`naJingle`, wat aan die laaste GESPEELDE item hang). Kom 'n program op
+  die lug net ná 'n TikTok, speel die jingle steeds eers. **Nooit by inskakel
   nie** — Dewald: *"elke keer as jy uit die app gaan, speel dit die jingle"*. **Die intro**
   speel net voor 'n TikTok-boodskap, nie voor 'n gebed nie.
 * **Programme: een stemnota-TEMA per dag.** Dewald sny sy stemnotas in stukke

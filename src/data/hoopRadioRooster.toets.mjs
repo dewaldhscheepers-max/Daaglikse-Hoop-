@@ -132,7 +132,8 @@ eis('geen inhoud: niks op die lug, geen fout', opLug([], ins, Date.now()) === nu
     const a = lys[lys.indexOf(e) - 1]
     return a.item.rol === 'dhIntro' && a.begin >= tye[i] && a.begin - tye[i] <= 6 * 60e3
   }), dh.map((e, i) => (lys[lys.indexOf(e) - 1].begin - tye[i]) / 1000))
-  eis('klank → aankondiging → boodskap → klank', dh.every(e => { const i = lys.indexOf(e); return lys[i - 2].item.rol === 'klank' && lys[i - 1].item.rol === 'dhIntro' && lys[i + 1].item.rol === 'klank' }))
+  eis('klank → aankondiging → boodskap → JINGLE → liedjie (4 Des: die jingle, nie die klank)', dh.every(e => { const i = lys.indexOf(e); return lys[i - 2].item.rol === 'klank' && lys[i - 1].item.rol === 'dhIntro' && lys[i + 1].item.rol === 'jingle' && lys[i + 2].item.rol === 'liedjie' }))
+  eis('nooit jingle én klank agter mekaar nie, die hele dag', lys.every((e, i) => e.item.rol !== 'jingle' || !lys[i + 1] || lys[i + 1].item.rol !== 'klank'))
   eis('die boodskap speel van die begin af, en heeltemal', dh.every(e => !e.item.beginBy && e.einde - e.begin === 260e3))
   eis('die aankondiging dra die boodskap se titel', lys.filter(e => e.item.rol === 'dhIntro').every(e => e.item.naam === 'Jy is nie alleen nie'))
   eis('die aankondiging speel NET voor die boodskap', lys.filter(e => e.item.rol === 'dhIntro').length === 3)

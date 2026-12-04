@@ -12,7 +12,8 @@
 //   B  tussen twee inhoud-items (liedjie/boodskap) staan altyd 'n oorgang;
 //   C  die intro staan DIREK voor elke TikTok, nooit voor 'n gebed, nêrens anders;
 //   D  'n boodskap kom ná presies `liedjiesTussen` liedjies;
-//   E  die jingle ná elke `jingleElke`-de boodskap, nooit by inskakel, nêrens anders;
+//   E  die jingle ná ELKE TikTok-boodskap, ná elke `jingleElke`-de GEBED, nooit by
+//      inskakel, nêrens anders (4 Desember 2026);
 //   F  liedjies, klanke en boodskappe uit 'n SAK: elke venster van n is al n,
 //      en nooit dieselfde twee keer agter mekaar nie;
 //   G  die EERSTE liedjie is eweredig versprei, ook oor fone wat binne
@@ -106,16 +107,18 @@ function keur(naam, cfg, ins, seq) {
   // E: jingle
   if (J) {
     eis('E nooit n jingle by inskakel nie', seq[0].rol !== 'jingle', { naam, eerste: seq[0].rol })
-    let boodskappe = 0
+    let gebede = 0
+    const wil = (b, g) => b.soort === 'tiktok' || (ins.jingleElke > 0 && g > 0 && g % ins.jingleElke === 0)
     seq.forEach((x, i) => {
       if (x.rol === 'jingle') {
-        const reg = L > 0 && ins.jingleElke > 0 && boodskappe > 0 && boodskappe % ins.jingleElke === 0 && seq[i - 1].rol === 'boodskap'
-        eis('E jingle net ná elke N-de boodskap', reg, { naam, i, boodskappe, N: ins.jingleElke })
+        const v = seq[i - 1]
+        const reg = L > 0 && v && v.rol === 'boodskap' && wil(v, gebede)
+        eis('E jingle net ná \'n TikTok of die N-de gebed', reg, { naam, i, voor: v && v.soort, gebede, N: ins.jingleElke })
       }
       if (x.rol === 'boodskap') {
-        boodskappe++
+        if (x.soort === 'gebed') gebede++
         const na = seq[i + 1]
-        if (na && L > 0 && ins.jingleElke > 0 && boodskappe % ins.jingleElke === 0) eis('E jingle kom ná die N-de boodskap', na.rol === 'jingle', { naam, i, na: na.rol })
+        if (na && L > 0) eis('E ná \'n TikTok/N-de gebed die jingle, anders die klank', wil(x, gebede) ? na.rol === 'jingle' : na.rol === (K > 0 ? 'klank' : 'liedjie'), { naam, i, soort: x.soort, na: na.rol })
       }
     })
   } else {

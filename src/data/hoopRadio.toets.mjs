@@ -63,14 +63,36 @@ for (const n of [1, 2, 3, 5]) {
 }
 
 // ── Die jingle ──
+// Dewald, 4 Desember 2026: ná ELKE TikTok-boodskap die jingle, nooit die klank;
+// ná 'n gebed die admin se getal (elke soveelste gebed, 0 = nooit).
 {
   const s = speel(ALLES, 300, { liedjiesTussen: 2, jingleElke: 3 })
-  const jingles = s.map((x, i) => [x.rol, i]).filter(([r]) => r === 'jingle').map(([, i]) => i)
-  const boodskappe = s.filter(x => x.rol === 'boodskap').length
-  eis('jingle net ná elke 3de boodskap, nooit by inskakel', jingles.length === Math.floor(boodskappe / 3) && s[0].rol !== 'jingle')
-  eis('die jingle vervang die klank ná die boodskap', jingles.every(i => s[i - 1].rol === 'boodskap' && s[i + 1].rol === 'liedjie'))
+  const tt = s.map((x, i) => [x, i]).filter(([x]) => x.soort === 'tiktok')
+  eis('ná elke TikTok die jingle, ook met jingleElke=3', tt.length > 5 && tt.every(([, i]) => !s[i + 1] || s[i + 1].rol === 'jingle'))
+  eis('nooit by inskakel', s[0].rol !== 'jingle')
+  eis('die jingle vervang die klank: daarna DIREK \'n liedjie', s.every((x, i) => x.rol !== 'jingle' || !s[i + 1] || s[i + 1].rol === 'liedjie'))
   const s0 = speel(ALLES, 300, { jingleElke: 0 })
-  eis('jingleElke=0: geen jingle nie', s0.filter(x => x.rol === 'jingle').length === 0)
+  eis('jingleElke=0 raak TikToks NIE: steeds die jingle', s0.filter(x => x.soort === 'tiktok').length === s0.filter(x => x.rol === 'jingle').length || s0[s0.length - 1].soort === 'tiktok')
+}
+{
+  const gb = [...maak('liedjie', 6), ...maak('klank', 4), ...maak('gebed', 6), ...maak('jingle', 1)]
+  const s = speel(gb, 400, { liedjiesTussen: 1, jingleElke: 3 })
+  const g = s.map((x, i) => [x, i]).filter(([x]) => x.soort === 'gebed')
+  const met = g.filter(([, i]) => s[i + 1] && s[i + 1].rol === 'jingle').length
+  eis('gebede: jingle net ná elke 3de gebed', g.length > 9 && g.every(([, i], k) => !s[i + 1] || (s[i + 1].rol === 'jingle') === ((k + 1) % 3 === 0)), { met, g: g.length })
+  const s0 = speel(gb, 200, { liedjiesTussen: 1, jingleElke: 0 })
+  eis('gebede: jingleElke=0 → nooit', !s0.some(x => x.rol === 'jingle'))
+}
+
+// ── 'n Program wat op die lug kom net ná 'n TikTok: die jingle speel steeds, dan DIREK die program ──
+{
+  const v = verdeel(ALLES)
+  const p0 = { id: 'P@1', titel: 'Seer', begin: 1000, vanVoor: true, dele: [{ url: 'https://firebasestorage.googleapis.com/v0/b/x/o/audio%2Fp.mp3', naam: '1', duur: 60 }] }
+  let st = nuweStaat(5), uit = [], tt = -1
+  for (let k = 0; k < 400 && tt < 0; k++) { const r = volgende(st, v, {}, [], 0); st = r.staat; uit.push(r.item); if (r.item.soort === 'tiktok') tt = k }
+  const na = []
+  for (let k = 0; k < 3; k++) { const r = volgende(st, v, {}, [p0], 5000); st = r.staat; na.push(r.item.rol) }
+  eis('TikTok → jingle → program (die jingle val nie weg nie, geen klank tussenin)', tt >= 0 && na.join() === 'jingle,program,klank', na)
 }
 
 // ── Gebede: geen TikTok-intro nie ──

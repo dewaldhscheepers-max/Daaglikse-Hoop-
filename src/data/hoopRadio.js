@@ -14,10 +14,13 @@
  *   · ná `liedjiesTussen` liedjies (verstek 2, in die admin verstelbaar) kom 'n
  *     BOODSKAP: 'n TikTok-boodskap of 'n gebed. Die TikTok-intro speel DIREK
  *     voor elke TikTok-boodskap — nie voor 'n gebed nie;
- *   · die jingle speel ná elke `jingleElke`-de boodskap (verstek: ná ELKE
- *     boodskap) in die plek van die klank daarna, en nooit by inskakel nie:
- *     Dewald, 3 Desember 2026 — *"elke keer as jy uit die app gaan, speel dit
- *     die jingle... die jingle moet ná elke TikTok-boodskap speel"*;
+ *   · die jingle speel in die plek van die klank ná ELKE TikTok-boodskap en ná
+ *     vandag se Daaglikse Hoop-boodskap — altyd. Dewald, 4 Desember 2026: *"Na
+ *     die Daaglikse hoop boodskap of na enige tiktok boodskap moet die jingle
+ *     speel nie die radio klanke nie."* Ná 'n GEBED geld die admin se getal
+ *     (`jingleElke`: ná elke soveelste gebed, 0 = nooit). Nooit by inskakel
+ *     nie (3 Desember: *"elke keer as jy uit die app gaan, speel dit die
+ *     jingle"*). Ná die jingle kom die liedjie DIREK — nooit jingle én klank;
  *   · liedjies, klanke en boodskappe word elkeen APART geskommel, uit 'n "sak":
  *     elke liedjie speel een keer voordat enige liedjie weer speel, en nooit
  *     twee keer agter mekaar nie — oor die naat van die sak heen ook nie.
@@ -139,6 +142,8 @@ export function nuweStaat(saad = 1) {
     laaste: {},
     sedertBoodskap: 0,
     boodskappe: 0,
+    gebede: 0,
+    naJingle: false,
     programGespeel: {},
   }
 }
@@ -276,7 +281,9 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
   /* 'n Program wat op die lug kom, wag nie vir die res van die tou nie: die
      item wat nou speel, speel klaar, en dan begin die program. */
   const opLug = programNou(programme, nou, staat.programGespeel)
-  if (opLug && staat.tou.some(t => !BESKERM.has(t.rol))) staat.tou = []
+  /* 'n Jingle wat reeds voor in die tou staan (die TikTok het pas klaar
+     gespeel), speel steeds: hy hoort by daardie boodskap. */
+  if (opLug && staat.tou.some(t => !BESKERM.has(t.rol))) staat.tou = staat.tou[0] && staat.tou[0].rol === 'jingle' ? [staat.tou[0]] : []
 
   if (!staat.tou.length) {
     const seg = []
@@ -291,6 +298,8 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       op.program.dele.slice(vanaf).forEach((d, i) => {
         if (d && d.url) seg.push({ id: `${op.program.id}#${vanaf + i}`, soort: 'program', naam: d.naam || op.program.titel || 'Program', url: d.url, duur: d.duur || 0, rol: d.rol || 'program', program: op.program.titel || '', beginBy: (i === 0 && !op.program.vanVoor) ? op.sekonde : 0 })
       })
+      // Vandag se Daaglikse Hoop eindig op die jingle (4 Desember 2026).
+      if (op.program.slotJingle && v.jingle) seg.push(item(v.jingle, 'jingle'))
       staat.begin = true
       staat.sedertBoodskap = 0
     } else if (!staat.begin) {
@@ -301,9 +310,13 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       else seg.push(...boodskapBlok(staat, v, item))
     } else if (v.boodskap.length && (staat.sedertBoodskap >= ins.liedjiesTussen || !v.liedjie.length)) {
       seg.push(klank())
-      seg.push(...boodskapBlok(staat, v, item))
+      const blok = boodskapBlok(staat, v, item)
+      seg.push(...blok)
       staat.boodskappe += 1
-      const jingleNou = ins.jingleElke > 0 && v.jingle && staat.boodskappe % ins.jingleElke === 0
+      const b = blok[blok.length - 1]
+      const isGebed = b && b.soort === 'gebed'
+      if (isGebed) staat.gebede = (staat.gebede || 0) + 1
+      const jingleNou = !!v.jingle && !!b && (!isGebed || (ins.jingleElke > 0 && staat.gebede % ins.jingleElke === 0))
       if (v.liedjie.length) {
         seg.push(jingleNou ? item(v.jingle, 'jingle') : klank())
         seg.push(liedjie())
@@ -314,10 +327,15 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       seg.push(liedjie())
       staat.sedertBoodskap += 1
     }
-    staat.tou = seg.filter(Boolean)
+    let nuut = seg.filter(Boolean)
+    /* Ná die jingle kom die volgende ding DIREK: 'n jingle gevolg deur 'n
+       radioklank is twee oorgange agter mekaar. */
+    if (staat.naJingle && nuut.length > 1 && nuut[0].rol === 'klank') nuut = nuut.slice(1)
+    staat.tou = nuut
   }
 
   const volg = staat.tou.shift() || null
+  if (volg) staat.naJingle = volg.rol === 'jingle'
   return { item: volg, staat }
 }
 
@@ -330,7 +348,7 @@ const BESKERM = new Set(['program', 'daagliks', 'dhIntro'])
  * Dewald, 4 Desember 2026: *"What if we play the Daaglikse Hoop boodskap that i
  * uploaded the morning on the hoop radio."* Drie keer 'n dag op vaste tye
  * (`dhTye`), soos die nuus op 'n regte radio: klank → aankondiging (`dhIntro`)
- * → die boodskap → klank → musiek.
+ * → die boodskap → JINGLE → musiek.
  *
  * · NET as die nota VIR VANDAG is (`dag`, die SA-dag uit `publishedAt`). Is hy
  *   om 07:00 nog nie op nie, word daardie keer oorgeslaan — nooit gister se
@@ -370,7 +388,7 @@ export function daaglikseHoopVanDag(items, dhTye, nou) {
     const m = /^(\d\d):(\d\d)$/.exec(String(t))
     if (!m) continue
     const begin = dag * DAG_MS - SA_MS + (Number(m[1]) * 60 + Number(m[2])) * 60000
-    uit.push({ id: `dh@${dag}@${t}`, titel, begin, venster: DH_VENSTER, vanVoor: true, dele })
+    uit.push({ id: `dh@${dag}@${t}`, titel, begin, venster: DH_VENSTER, vanVoor: true, slotJingle: true, dele })
   }
   return uit
 }
