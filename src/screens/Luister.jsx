@@ -540,6 +540,16 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
     }).catch(() => {})
   }, [])
 
+  /* Gaan Hoop Radio toe (ook omdat 'n stemboodskap hom laat stop het), moet
+     die effek hieronder weer loop: dit het oorgeslaan terwyl die radio die
+     sluitskerm besit het. */
+  const [radioToeTik, setRadioToeTik] = useState(0)
+  useEffect(() => {
+    const op = () => setRadioToeTik(t => t + 1)
+    window.addEventListener('hoop-radio-toe', op)
+    return () => window.removeEventListener('hoop-radio-toe', op)
+  }, [])
+
   // ── MediaSession API ──
   useEffect(() => {
     if (!activeNote || !('mediaSession' in navigator)) return
@@ -573,7 +583,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
     } catch { /* ouer blaaiers ken nie 'seekto' nie en gooi */ }
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'
     stelPosisie()
-  }, [activeNote, playing])
+  }, [activeNote, playing, radioToeTik])
 
   /* Chrome ekstrapoleer die sluitskerm se balkie self uit hierdie drie getalle
      — ons hoef dit dus nie by elke `timeupdate` te stel nie, net wanneer die

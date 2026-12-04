@@ -117,7 +117,7 @@ function isIos() {
   } catch { return false }
 }
 
-export default function HoopRadio({ onClose }) {
+export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSpeel }) {
   const [lys, setLys] = useState(() => leesKas())
   const [laaiFout, setLaaiFout] = useState(false)
   const [speel, setSpeel] = useState(false)
@@ -196,11 +196,43 @@ export default function HoopRadio({ onClose }) {
     try { k ? k.scrollIntoView({ behavior: 'smooth', block: 'end' }) : hrRef.current.scrollBy({ top: 400, behavior: 'smooth' }) } catch {}
   }
 
-  /* Die radio besit die sluitskerm solank hy oop is (Luister se hek kyk hierna). */
+  /* Die radio besit die sluitskerm solank hy oop is (Luister se hek kyk hierna).
+     By toemaak sê hy dit hardop (`hoop-radio-toe`), sodat Luister die
+     sluitskerm dadelik weer vat — anders het 'n stemboodskap wat die radio
+     laat stop het, geen knoppies op die sluitskerm nie. */
   useEffect(() => {
     window.__hoopRadioOop = true
-    return () => { window.__hoopRadioOop = false }
+    return () => {
+      window.__hoopRadioOop = false
+      try { window.dispatchEvent(new CustomEvent('hoop-radio-toe')) } catch {}
+    }
   }, [])
+
+  // App moet weet of die radio speel: "Terug" steek hom dan net weg.
+  useEffect(() => { try { onSpeel && onSpeel(speel) } catch {} }, [speel]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ── Ander klank in die app ──
+     Speel die radio in die agtergrond en iemand druk 'n stemboodskap (of enige
+     ander klank of video in die app), gaan die radio TOE. Twee klanke tegelyk is
+     'n stukkende app. `play` borrel nie, dus luister ons in die vang-fase. */
+  const sigbaarRef = useRef(sigbaar)
+  sigbaarRef.current = sigbaar
+  useEffect(() => {
+    function opAnderSpeel(e) {
+      const t = e.target
+      if (!t || t === el0.current || t === el1.current) return
+      if (typeof HTMLMediaElement !== 'undefined' && !(t instanceof HTMLMediaElement)) return
+      // Op die radio-skerm self wen die radio: die ander klank hou op.
+      if (sigbaarRef.current) { if (speelRef.current) { try { t.pause() } catch {} } return }
+      skryf('ander klank begin: radio toe')
+      speelRef.current = false
+      for (const a of [el0.current, el1.current]) { try { a && a.pause() } catch {} }
+      window.__hoopRadioOop = false
+      try { onToe && onToe() } catch {}
+    }
+    document.addEventListener('play', opAnderSpeel, true)
+    return () => document.removeEventListener('play', opAnderSpeel, true)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Kom die skerm terug terwyl die radio moes speel, en speel niks nie, gaan hy
      vanself voort — nooit 'n speelknoppie vir iemand wat nooit gepouseer het nie. */
@@ -462,7 +494,8 @@ export default function HoopRadio({ onClose }) {
   const dhNou = nou && (nou.rol === 'daagliks' || nou.rol === 'dhIntro')
 
   return (
-    <div className="hr" role="dialog" aria-label="Hoop Radio" ref={hrRef}>
+    <>
+    <div className={`hr${sigbaar ? '' : ' hr-weg'}`} role="dialog" aria-label="Hoop Radio" ref={hrRef} aria-hidden={sigbaar ? undefined : 'true'}>
       {[0, 1].map(i => (
         <audio
           key={i}
@@ -478,7 +511,7 @@ export default function HoopRadio({ onClose }) {
         />
       ))}
       <div className="hr-kop">
-        <button className="hr-terug" onClick={onClose} aria-label="Terug">‹ Terug</button>
+        <button className="hr-terug" onClick={() => onClose && onClose(speelRef.current)} aria-label="Terug">‹ Terug</button>
       </div>
 
       <div className="hr-lyf">
@@ -579,5 +612,25 @@ export default function HoopRadio({ onClose }) {
         <pre className="hr-log">{log.join('\n') || 'Logboek: druk speel…'}</pre>
       )}
     </div>
+    {/* Die radio speel in die agtergrond: 'n klein balkie onder op die skerm.
+        Die knoppie staan LINKS — die sweefende BYBEL-knoppie hang regs oor elke
+        skerm (dieselfde les as Luister se speelbalkie), vandaar die 90px regs. */}
+    {!sigbaar && (
+      <div className="hr-balk" role="region" aria-label="Hoop Radio speel">
+        <button className="hr-balk-speel" onClick={speel ? pouseer : begin} aria-label={speel ? 'Pouseer die radio' : 'Speel die radio'}>
+          {speel ? (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" /></svg>
+          )}
+        </button>
+        <button className="hr-balk-lyf" onClick={() => onToon && onToon()} aria-label="Maak Hoop Radio oop">
+          <span className="hr-balk-naam">📻 Hoop Radio</span>
+          <span className="hr-balk-titel">{nou && ROL_WOORD[nou.rol] ? titelVan(nou) : 'Musiek, gebede en boodskappe van hoop'}</span>
+        </button>
+        <button className="hr-balk-toe" onClick={() => { pouseer(); onToe && onToe() }} aria-label="Maak die radio toe">✕</button>
+      </div>
+    )}
+    </>
   )
 }

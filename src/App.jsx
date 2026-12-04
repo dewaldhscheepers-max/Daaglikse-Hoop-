@@ -168,6 +168,12 @@ export default function App() {
     try { return (window.location.pathname || '').toLowerCase().replace(/\/+$/, '') === '/radio' } catch { return false }
   })
   const radioOopRef = useRef(false)
+  /* Dewald, 4 Desember 2026: "as jy op terug klik hou die radio op met speel"
+     — en hy wil hê dit moet AANHOU. Speel die radio wanneer 'n mens terug
+     druk, bly hy gemonteer maar VERBORGE (`radioWeg`), met 'n klein balkie
+     onder op die skerm. Speel hy nie, gaan hy toe soos altyd. */
+  const [radioWeg, setRadioWeg] = useState(false)
+  const radioSpeelRef = useRef(false)
   const [showLeuensDuiwel,    setShowLeuensDuiwel]    = useState(false)
   const [showBybelMaklik,     setShowBybelMaklik]     = useState(false)
   const [showWanneerAngs,     setShowWanneerAngs]     = useState(false)
@@ -355,7 +361,7 @@ export default function App() {
     if (reelId) return
     /* Op /english staan 'n eie Engelse knoppie na /go bo-aan; die Afrikaanse
        uitklap sou agter die blad sit en die dag verbruik. */
-    if (engelsOop || radioOop) return
+    if (engelsOop || (radioOop && !radioWeg)) return
     const today = new Date().toISOString().slice(0, 10)
     if (localStorage.getItem('installPopupDate') === today) return
     /* Op 'n rekenaar sonder Chrome se venster is daar niks om te doen nie —
@@ -378,7 +384,7 @@ export default function App() {
     }
     t = setTimeout(probeer, 3000)
     return () => clearTimeout(t)
-  }, [isInstalled, gebedId, gebedGebid, sorgGesprek, sorgGedra, hoopId, reelId, engelsOop, radioOop, installPrompt])
+  }, [isInstalled, gebedId, gebedGebid, sorgGesprek, sorgGedra, hoopId, reelId, engelsOop, radioOop, radioWeg, installPrompt])
 
   // ── Popup manager ──
   useEffect(() => {
@@ -1391,8 +1397,15 @@ export default function App() {
     function onOpen() {
       try { if (!isRadio()) window.history.pushState({}, '', '/radio') } catch {}
       setRadioOop(true)
+      setRadioWeg(false)
     }
-    function onPop() { setRadioOop(isRadio()) }
+    /* Die foon se terug-knoppie doen dieselfde as "Terug": speel die radio,
+       word hy net weggesteek. */
+    function onPop() {
+      if (isRadio()) { setRadioOop(true); setRadioWeg(false); return }
+      if (radioSpeelRef.current) setRadioWeg(true)
+      else setRadioOop(false)
+    }
     window.addEventListener('open-hoop-radio', onOpen)
     window.addEventListener('popstate', onPop)
     return () => {
@@ -1401,12 +1414,34 @@ export default function App() {
     }
   }, [])
 
-  function radioSluit() {
-    setRadioOop(false)
+  function radioPad() {
     try {
       const pad = (window.location.pathname || '').toLowerCase().replace(/\/+$/, '')
       if (pad === '/radio') window.history.replaceState({}, '', '/')
     } catch {}
+  }
+  /* Reels speel sy eie klank in TikTok se raam — iets wat die radio nie kan
+     hoor begin nie. Twee klanke tegelyk is 'n stukkende app, dus gaan 'n
+     radio wat in die agtergrond speel, toe wanneer Reels oopmaak. */
+  useEffect(() => {
+    if (tab === 'reels' && radioOop && radioWeg) radioToe()
+  }, [tab, radioOop, radioWeg]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* "Terug": speel hy, steek hom weg (die klank speel deur); anders toe. */
+  function radioSluit(speel) {
+    radioPad()
+    if (speel) setRadioWeg(true)
+    else { setRadioOop(false); setRadioWeg(false) }
+  }
+  /* Die balkie se ✕, of ander klank wat begin: heeltemal toe. */
+  function radioToe() {
+    radioPad()
+    setRadioOop(false); setRadioWeg(false)
+  }
+  /* Die balkie se tik: terug na die radio-skerm. */
+  function radioToon() {
+    try { window.history.pushState({}, '', '/radio') } catch {}
+    setRadioWeg(false)
   }
 
   function engelsSluit() {
@@ -1833,7 +1868,9 @@ export default function App() {
   reelsOopRef.current = tab === 'reels'
   reelDeepRef.current = !!reelId
   engelsOopRef.current = engelsOop
-  radioOopRef.current = radioOop
+  /* Net die SIGBARE radio hou die opspringers terug; 'n mens wat met die radio
+     in die agtergrond deur die app blaai, is weer gewoon in die app. */
+  radioOopRef.current = radioOop && !radioWeg
 
   /* Hoeveel lae die terug-knoppie kan afpel: die oortjie (as ons nie op
      Luister is nie) plus 'n oop oorlegblad. */
@@ -2152,7 +2189,15 @@ export default function App() {
         />
       )}
 
-      {radioOop && <HoopRadio onClose={radioSluit} />}
+      {radioOop && (
+        <HoopRadio
+          sigbaar={!radioWeg}
+          onClose={radioSluit}
+          onToe={radioToe}
+          onToon={radioToon}
+          onSpeel={s => { radioSpeelRef.current = s }}
+        />
+      )}
 
       {tmgOop && tmgNota && (
         <TydMetGod

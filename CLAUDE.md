@@ -3111,6 +3111,22 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   lewende uitsending; die vooruit-element word net gebruik as sy URL klop
   (anders speel 'n ou lêer onder 'n nuwe titel). Blaaiertoets: `kykRadioVars.mjs`
   (`page.clock`).
+* **"Terug" terwyl die radio SPEEL, steek hom net weg** (Dewald, 4 Desember
+  2026: *"as jy op terug klik hou die radio op met speel"* — hy wil hê dit moet
+  aanhou). App hou `HoopRadio` gemonteer met `sigbaar={false}` (`radioWeg`); die
+  `.hr` is `display:none` (dit stop nie 'n `<audio>` nie) en 'n balkie
+  (`.hr-balk`) staan op Luister se speelbalkie se plek: pouse/speel LINKS, 'n
+  tik op die middel maak die radio weer oop, ✕ maak toe; 90px regs vry vir die
+  BYBEL-knoppie. Die foon se terug-knoppie doen dieselfde (`onPop` kyk na
+  `radioSpeelRef`). Speel hy NIE, gaan "Terug" toe soos altyd. **Ander klank
+  maak die agtergrond-radio TOE**: 'n `play` op enige ander `<audio>`/`<video>`
+  in die bladsy (vang-fase op `document` — `play` borrel nie), en die Reels-
+  oortjie (TikTok se klank is in 'n raam wat ons nie kan hoor nie). Op die
+  radio-skerm self wen die radio en die ander klank word gepouseer. By toemaak
+  waai die radio `hoop-radio-toe` en Luister se mediasessie-effek loop weer
+  (`radioToeTik`) — anders het die stemboodskap wat die radio laat stop het,
+  geen sluitskerm-knoppies nie. Die opspringers word net deur die SIGBARE radio
+  teruggehou. Blaaiertoets: `kykRadioAgtergrond.mjs`.
 * **Die radio besit die sluitskerm** (`window.__hoopRadioOop`). Luister bly
   agter die radio gemonteer en sy mediasessie-effek het die radio se hanteerders
   oorskryf en `playbackState = 'paused'` gestel terwyl die radio speel — op die

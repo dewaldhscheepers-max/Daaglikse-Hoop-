@@ -138,5 +138,41 @@
 }
 @media (prefers-reduced-motion: reduce) { .hr-meer { animation: none; } }
 
+/* Verborge terwyl die radio in die agtergrond speel: die klank-elemente bly
+   gemonteer (display:none stop nie 'n <audio> nie). */
+.hr.hr-weg { display: none; }
+
+/* Die balkie onder op die skerm terwyl die radio in die agtergrond speel.
+   Dieselfde plek en vorm as Luister se speelbalkie (.mini-player); die knoppie
+   LINKS en 90px regs vry vir die BYBEL-knoppie. Net kleur op :active. */
+.hr-balk {
+  position: fixed; left: 0; right: 0; margin: 0 auto; z-index: 91;
+  bottom: calc(var(--nav-height, 68px) + var(--safe-bottom, 0px));
+  width: calc(100% - 24px); max-width: 456px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 90px 7px 12px;
+  border-radius: 16px 16px 0 0;
+  background: #3A2350; border: 1px solid rgba(226, 184, 102, 0.35); border-bottom: 0;
+  box-shadow: 0 -4px 20px rgba(58, 35, 80, 0.3);
+  color: #FBF3E6;
+}
+.hr-balk-speel {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: #E2C27E; color: #3A2350;
+}
+.hr-balk-speel:active { background: #CDAA62; }
+.hr-balk-lyf {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start;
+  background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.hr-balk-naam { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #E7C77A; }
+.hr-balk-titel { font-size: 14px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-balk-toe {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.12); color: #FBF3E6; font-size: 14px;
+}
+.hr-balk-toe:active { background: rgba(255, 255, 255, 0.24); }
+
 /* Net met /radio?debug=1. */
 .hr-log { position: fixed; left: 8px; right: 8px; bottom: 8px; max-height: 38svh; overflow-y: auto; margin: 0; padding: 8px; background: #000; color: #9f9; font: 11px/1.35 monospace; border-radius: 8px; z-index: 5; white-space: pre-wrap; }
