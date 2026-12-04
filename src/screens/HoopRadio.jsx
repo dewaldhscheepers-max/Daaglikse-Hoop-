@@ -125,6 +125,16 @@ export default function HoopRadio({ onClose }) {
   const [nou, setNou] = useState(null)        // die item wat nou speel
   const [stukkend, setStukkend] = useState(false)
   const [steunOop, setSteunOop] = useState(false)
+  /* "Daar is meer hieronder" (Dewald, 4 Desember 2026: *"Add pyltjie om te wys
+     jy kan af scroll... want die donasie kaart is ver onder."*). Dieselfde
+     reël as Tyd met God se `.tmg-meer`: net as daar meer as 48px onder die
+     rand lê, en weg sodra sy self gerol het — nie weer op hierdie oopmaak nie.
+     Gemeet by elke rol en elke grootteverandering, dus sien niemand op 'n
+     groot skerm hom nie. */
+  const hrRef = useRef(null)
+  const steunRef = useRef(null)
+  const gerol = useRef(false)
+  const [meer, setMeer] = useState(false)
   const el0 = useRef(null)
   const el1 = useRef(null)
   const aktief = useRef(0)                    // watter element nou speel
@@ -164,6 +174,26 @@ export default function HoopRadio({ onClose }) {
     const voor = m.gelui
     m.gelui += d
     drempelsOor(voor, m.gelui).forEach(wat => { skryf(`telling: ${wat}`); tel(wat) })
+  }
+
+  useEffect(() => {
+    const e = hrRef.current
+    if (!e) return
+    function meet() {
+      if (e.scrollTop > 24) gerol.current = true
+      const onder = e.scrollHeight - e.clientHeight - e.scrollTop
+      setMeer(!gerol.current && onder > 48)
+    }
+    meet()
+    e.addEventListener('scroll', meet, { passive: true })
+    window.addEventListener('resize', meet)
+    let ro = null
+    try { ro = new ResizeObserver(meet); ro.observe(e); if (e.lastElementChild) ro.observe(e.lastElementChild) } catch {}
+    return () => { e.removeEventListener('scroll', meet); window.removeEventListener('resize', meet); try { ro && ro.disconnect() } catch {} }
+  }, [lys])
+  function rolAf() {
+    const k = steunRef.current
+    try { k ? k.scrollIntoView({ behavior: 'smooth', block: 'end' }) : hrRef.current.scrollBy({ top: 400, behavior: 'smooth' }) } catch {}
   }
 
   /* Die radio besit die sluitskerm solank hy oop is (Luister se hek kyk hierna). */
@@ -411,7 +441,7 @@ export default function HoopRadio({ onClose }) {
   const dhNou = nou && (nou.rol === 'daagliks' || nou.rol === 'dhIntro')
 
   return (
-    <div className="hr" role="dialog" aria-label="Hoop Radio">
+    <div className="hr" role="dialog" aria-label="Hoop Radio" ref={hrRef}>
       {[0, 1].map(i => (
         <audio
           key={i}
@@ -484,6 +514,13 @@ export default function HoopRadio({ onClose }) {
             )}
           </>
         )}
+        {/* In die gaping tussen die speler en die skenk-kaart, nie bo-oor die
+            kaart nie — daar het hy die hartjie bedek. */}
+        {meer && inhoud && !leeg && (
+          <button className="hr-meer" onClick={rolAf} aria-label="Daar is meer hieronder — rol af">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        )}
         </div>
 
         {inhoud && !leeg && (
@@ -497,7 +534,7 @@ export default function HoopRadio({ onClose }) {
                 (open-donation / open-hoop-vennoot, z-index 10000 — bo die radio).
                 Geen eie betaalpad nie, en die musiek speel deur terwyl die
                 venster oop is. ── */}
-            <div className="hr-steun">
+            <div className="hr-steun" ref={steunRef}>
               <svg className="hr-steun-hart" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.9 1.3 5.1 3 1.2-1.7 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
                 <path d="M7.5 12.5l2.5-2.3 2.2 1.8 2.4-2.2 1.9 1.6" />

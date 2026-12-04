@@ -3137,7 +3137,12 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   speler vul die skerm** (`.hr-speler`, `min-height: calc(100svh - 104px)`) en
   die kaart se bokant loer onder uit — langs mekaar op een skerm het die kaart
   die titel tot oor die mikrofoon gedruk. Blaaiertoets: `kykRadioSkenk.mjs`
-  (meet die titel teen die mikrofoon en dat die kaart uitloer).
+  (meet die titel teen die mikrofoon en dat die kaart uitloer). **'n Goue
+  pyltjie** (`.hr-meer`, Dewald: *"die donasie kaart is ver onder"*) sit in die
+  gaping tussen die speler en die kaart — nie bo-oor die kaart nie, daar het hy
+  die hartjie bedek. Net as daar meer as 48px onder lê; weg sodra sy rol, en nie
+  weer op daardie oopmaak nie; 'n tik rol tot by die skenk-knoppie. Die wip loop
+  op `bottom`. Blaaiertoets: `kykRadioMeer.mjs`.
 * **"NUUT · PROEFLOPIE"** staan bo die titel en op die kaart, en onderaan *"Ons
   bou nog aan Hoop Radio. Meer musiek kom binnekort."* Dewald, 4 Desember 2026:
   die radio gaan lewendig terwyl hy nog musiek maak. Haal dit af wanneer hy sê
