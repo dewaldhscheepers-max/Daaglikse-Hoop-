@@ -2,7 +2,7 @@
 //
 // "Een radio vir almal" (Dewald, 3 Desember 2026): elke foon bou dieselfde
 // dagrooster en hoor op dieselfde oomblik dieselfde item, op dieselfde sekonde.
-import { dagRooster, opLug, naOp, saDag, dagBegin, speelDuur, VALTERUG, keuseByEinde, DRYF_MS, daaglikseHoopVanDag, vandagSeNota } from './hoopRadio.js'
+import { dagRooster, opLug, naOp, saDag, dagBegin, speelDuur, VALTERUG, keuseByEinde, landing, DRYF_MS, daaglikseHoopVanDag, vandagSeNota } from './hoopRadio.js'
 
 let goed = 0, sleg = 0
 const eis = (n, j, d) => { if (j) goed++; else { sleg++; console.log('✗', n, d ? JSON.stringify(d).slice(0, 300) : '') } }
@@ -210,6 +210,59 @@ eis('effens agter: volgende (geen afgesnyde klanke)', keuseByEinde(1000 + DRYF_M
 eis('ver agter: lewend', keuseByEinde(1000 + DRYF_MS + 1, 1000) === 'lewend')
 eis('VOOR die rooster (lêer korter as sy lengte): volgende, nooit dieselfde item weer', keuseByEinde(1000, 1000 + 10 * 60e3) === 'volgende')
 eis('geen volgende item: lewend', keuseByEinde(1000, undefined) === 'lewend')
+
+// ── Die intro speel ALTYD voor sy boodskap (Dewald, 4 Desember 2026) ──
+eis('ná die intro: altyd die boodskap, ook ver agter', keuseByEinde(1000 + 10 * 60e3, 1000, 'intro', 'boodskap') === 'volgende')
+eis('ná die DH-aankondiging: altyd die nota', keuseByEinde(1000 + 10 * 60e3, 1000, 'dhIntro', 'daagliks') === 'volgende')
+eis('ná die boodskap: altyd die jingle', keuseByEinde(1000 + 10 * 60e3, 1000, 'boodskap', 'jingle') === 'volgende')
+eis('ná die jingle, ver agter: lewend (soos voorheen)', keuseByEinde(1000 + 10 * 60e3, 1000, 'jingle', 'liedjie') === 'lewend')
+{
+  // Inskakel op 2 000 oomblikke: 'n landing is nooit die middel van 'n boodskap nie.
+  let slegLand = 0, opIntro = 0
+  for (let k = 0; k < 2000; k++) {
+    const o = opLug(items, ins, dagBegin(dag) + Math.floor(rng(k + 7)() * 86400e3))
+    const l = landing(items, ins, o)
+    if (l.e.item.rol === 'boodskap' && l.e.item.soort === 'tiktok') slegLand++
+    if (o.item.rol === 'boodskap') { if (l.e.item.rol === 'intro' && !l.lewend && l.e.index === o.index - 1) opIntro++; else slegLand++ }
+  }
+  eis('2 000 keer inskakel: nooit in die middel van \'n TikTok sonder sy intro nie', slegLand === 0 && opIntro > 0, { slegLand, opIntro })
+}
+{
+  /* 'n Foon wat AGTER raak: elke lêer speel 'n bietjie langer as sy gestoorde
+     lengte (buffer, 'n swak lyn). Speel die hele dag soos HoopRadio.jsx dit doen
+     en tel elke TikTok wat sonder sy intro gespeel het. */
+  function speelDag(nuweReël, rek) {
+    let t = dagBegin(dag) + 3600e3
+    let o = opLug(items, ins, t), e, lewend
+    if (nuweReël) ({ e, lewend } = landing(items, ins, o)); else { e = o; lewend = true }
+    let vorige = null, sonder = 0, sonderJingle = 0, tiktoks = 0, nVorige = null
+    const einde = dagBegin(dag) + 23 * 3600e3
+    while (t < einde) {
+      const it = e.item
+      if (it.rol === 'boodskap' && it.soort === 'tiktok') { tiktoks++; if (!vorige || vorige.rol !== 'intro') sonder++ }
+      if (nVorige && nVorige.rol === 'boodskap' && it.rol !== 'jingle') sonderJingle++
+      const reeds = lewend ? Math.max(0, (t - e.begin) / 1000) : 0
+      t += Math.max(1, (speelDuur(it) - reeds)) * 1000 * rek
+      vorige = it; nVorige = it
+      const n = naOp(items, ins, e.dag, e.index)
+      const keuse = nuweReël ? keuseByEinde(t, n && n.begin, it.rol, n && n.item.rol) : keuseByEinde(t, n && n.begin)
+      if (keuse === 'volgende') { e = n; lewend = false }
+      else {
+        o = opLug(items, ins, t)
+        if (nuweReël) ({ e, lewend } = landing(items, ins, o)); else { e = o; lewend = true }
+        vorige = null; nVorige = null   // 'n sprong: wat voor was, is nie gehoor nie
+      }
+    }
+    return { sonder, sonderJingle, tiktoks }
+  }
+  for (const rek of [1, 1.02, 1.1, 1.3]) {
+    const n = speelDag(true, rek)
+    eis(`foon ${Math.round((rek - 1) * 100)}% stadiger: elke TikTok kry sy intro`, n.sonder === 0 && n.tiktoks > 20, n)
+    eis(`foon ${Math.round((rek - 1) * 100)}% stadiger: elke boodskap kry sy jingle`, n.sonderJingle === 0, n)
+  }
+  const oud = speelDag(false, 1.1)
+  eis('die OU reël het wel intros oorgeslaan (die toets kan die fout sien)', oud.sonder > 0, oud)
+}
 
 console.log(`${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)

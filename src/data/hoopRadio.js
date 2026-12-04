@@ -501,7 +501,27 @@ export function naOp(items, instellings, dag, index) {
    die rooster — die lêer was korter as sy gestoorde lengte — speel hy net die
    volgende item. Anders sou hy na "die lewende uitsending" spring, wat nog
    steeds die item is wat pas klaar gespeel het, en dit oor en oor speel. */
-export function keuseByEinde(nou, volgendeBegin) {
+export function keuseByEinde(nou, volgendeBegin, rolKlaar, rolVolgende) {
   if (!Number.isFinite(volgendeBegin)) return 'lewend'
+  /* Dewald, 4 Desember 2026: *"die intro voor die boodskappe speel nie altyd
+     nie."* 'n Intro en sy boodskap is EEN ding, en die jingle hoort by die
+     boodskap wat pas klaar is: daar word nooit tussen hulle weggespring nie. */
+  if (rolKlaar === 'intro' || rolKlaar === 'dhIntro') return 'volgende'
+  if (rolVolgende === 'jingle' && (rolKlaar === 'boodskap' || rolKlaar === 'daagliks')) return 'volgende'
   return nou - volgendeBegin > DRYF_MS ? 'lewend' : 'volgende'
+}
+
+/* Waar 'n sprong na die lewende uitsending LAND. Is wat nou op die lug is 'n
+   boodskap met 'n intro direk voor hom, begin die foon by die INTRO, van voor
+   af — anders hoor wie inskakel of agter geraak het die boodskap sonder sy
+   intro (en dit was die gewone geval: die intro is vyf sekondes, die boodskap
+   minute). Gee { e, lewend }. */
+export function landing(items, instellings, o) {
+  if (!o || !o.item) return { e: o, lewend: true }
+  const voor = { boodskap: 'intro', daagliks: 'dhIntro' }[o.item.rol]
+  if (!voor || o.index < 1) return { e: o, lewend: true }
+  const lys = dagRooster(items, instellings, o.dag, o.begin)
+  const p = lys[o.index - 1]
+  if (!p || p.item.rol !== voor) return { e: o, lewend: true }
+  return { e: { dag: o.dag, index: o.index - 1, item: p.item, begin: p.begin, einde: p.einde }, lewend: false }
 }

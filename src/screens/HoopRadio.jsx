@@ -24,7 +24,7 @@
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
 import { drempelsOor, tikTyd } from '../data/radioMeet'
-import { verdeel, opLug, naOp, dagRooster, keuseByEinde, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
+import { verdeel, opLug, naOp, dagRooster, keuseByEinde, landing, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -390,7 +390,8 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
     const { items, ins } = bron()
     const o = opLug(items, ins, Date.now())
     if (!o) { setSpeel(false); speelRef.current = false; return }
-    speelInskrywing(o, true, 'lewend')
+    const l = landing(items, ins, o)
+    speelInskrywing(l.e, l.lewend, l.lewend ? 'lewend' : 'lewend (intro eers)')
   }
 
   /* By 'n einde (of 'n stukkende lêer): die volgende in die rooster. */
@@ -404,7 +405,7 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
     const hier = dagRooster(items, ins, plek.dag, Date.now())[plek.index]
     if (!hier || hier.item.url !== plek.url) { skryf('lys het verander: na die lewende uitsending'); voorRef.current = null; speelLewend(); return }
     const n = naOp(items, ins, plek.dag, plek.index)
-    if (n && keuseByEinde(Date.now(), n.begin) === 'volgende') speelInskrywing(n, false, 'volgende')
+    if (n && keuseByEinde(Date.now(), n.begin, hier.item.rol, n.item.rol) === 'volgende') speelInskrywing(n, false, 'volgende')
     else { skryf('agter: terug na die lewende uitsending'); speelLewend() }
   }
 

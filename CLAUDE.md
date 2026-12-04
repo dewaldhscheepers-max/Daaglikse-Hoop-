@@ -138,7 +138,7 @@ node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip 
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
 node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + jingle ná elke TikTok + een stemnota-tema per dag, 82 toetse
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
-node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag, 658 toetse
+node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag + die intro nooit oorgeslaan, 672 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
@@ -3023,6 +3023,14 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   spring net na die lewende uitsending as hy meer as `DRYF_MS` (30s) AGTER is —
   is hy VÓÓR (die lêer was korter as sy lengte), speel hy net die volgende, want
   "die lewende uitsending" sou dieselfde item weer wees. 'n Sprong in 'n lêer
+  **Die intro word nooit oorgeslaan nie** (Dewald, 4 Desember 2026: *"die intro
+  voor die boodskappe speel nie altyd nie"*). 'n Sprong na die lewende
+  uitsending het die middel van 'n TikTok gegee — die intro is sekondes, die
+  boodskap minute — dus het wie inskakel of agter geraak het, die boodskap
+  sonder sy intro gehoor. Nou land 'n sprong op 'n boodskap by sy INTRO, van
+  voor af (`landing`), en `keuseByEinde` spring nooit ná 'n intro of tussen 'n
+  boodskap en sy jingle nie. Blaaiertoets: `kykRadioIntro.mjs` (val op die ou
+  kode).
   gebeur net as `seekable` dit toelaat, hoogstens drie pogings — 'n lus het
   eers 'n lêer eindeloos van voor af laat begin. Blaaiertoets: `kykRadioSaam.mjs`
   (twee fone, die tweede met die lys in 'n ander volgorde: dieselfde item binne
