@@ -917,4 +917,59 @@ export const WEKE = {
       'Moenie leer dat die man se verlamming deur sy sonde veroorsaak is nie.\n\nMarkus sê dit nie.\n\nJesus vergewe sy sondes voordat Hy hom genees, maar die teks sê nie dat sy fisiese toestand deur ’n spesifieke sonde veroorsaak is nie.\n\nMoet ook nie die week net oor “goeie vriende” maak nie.\n\nDie vier vriende is belangrik, maar Jesus bly die middelpunt van die verhaal.\n\nDie beweging van die verhaal is eenvoudig:\n\nDie man kan nie self by Jesus uitkom nie.\nVier mense dra hom.\nJesus sien hulle geloof.\nJesus spreek iets diepers aan as die probleem wat almal kon sien.\nJesus vergewe.\nJesus genees.\nJesus wys Sy gesag.',
     pastoraleRisiko: 'laag',
   },
+  17: {
+    weeknommer: 17,
+    titel: 'Gee U nie om dat ons vergaan nie?',
+    doel:
+      'Om te leer dat geloof nie die werklikheid van die storm ontken nie, dat vrees ons maklik aan Jesus se sorg laat twyfel, en dat Jesus groter is as dit wat ons bang maak.',
+    weekKern:
+      'GOD SE STILTE KAN SOOS AFWESIGHEID VOEL — MAAR GEVOEL IS NIE ALTYD BEWYS VAN WAARHEID NIE.',
+    openingskerm:
+      'Die dissipels beland in ’n werklike storm.\n\n'
+      + 'Die boot loop vol water.\n\n'
+      + 'Jesus slaap.\n\n'
+      + 'Hulle raak bang en begin selfs wonder of Hy nog omgee.\n\n'
+      + 'Maar wanneer Jesus praat, ontdek hulle iets groter as net ’n stil see:\n\n'
+      + 'Die Een wat saam met hulle in die boot is, het gesag oor die storm.',
+    primereSkrif: 'Markus 4:35–41',
+    ondersteunendeSkrif: '',
+    videoId: '',
+    stemboodskapUrl: '',
+    /* Sien Week 5 tot 16 se noot. Dewald: "Daar is GEEN stemnota, oudio of
+       klankspeler in Week 17 nie." */
+    geskreweBoodskap: true,
+    kernwaarheid:
+      'GOD SE STILTE KAN SOOS AFWESIGHEID VOEL — MAAR GEVOEL IS NIE ALTYD BEWYS VAN WAARHEID NIE.',
+    eenSin:
+      'Jesus was stil — maar Hy was steeds in die boot.',
+    privaatRefleksie:
+      'Waar in my lewe verwar ek God se stilte met Sy afwesigheid?',
+    gehoorsaamheidStap:
+      'Noem vandag jou grootste vrees eerlik voor God.\n\nMoenie net vra:\n\n“Here, wanneer gaan dit verander?”\n\nnie.\n\nVra ook:\n\n“Jesus, wat moet ek in hierdie storm van U onthou?”',
+    gebed:
+      'Vader, wanneer storms in ons lewe kom, help ons om eerlik te wees oor ons vrees sonder om U karakter volgens ons omstandighede te beoordeel. Herinner ons dat Jesus groter is as dit wat ons bang maak en dat Sy teenwoordigheid nie verdwyn wanneer Hy vir ons stil voel nie. Amen.',
+    wallpaper: '',
+    wallpaperDag1: '',
+    moreTeaser:
+      'Môre: Die storm is werklik',
+    dag1Titel: 'Gee U nie om dat ons vergaan nie?',
+    dag2Titel: 'Die storm is werklik',
+    dag3Titel: 'Gee U nie om nie?',
+    dag4Titel: 'Toe Jesus praat',
+    dag5Titel: 'Wie is Hy tog?',
+    groepVraag1:
+      'Waarom is dit belangrik dat die storm werklik gevaarlik was?',
+    groepVraag2:
+      'Wat wys die woorde “Gee U nie om nie?” oor wat vrees aan ons denke kan doen?',
+    groepVraag3:
+      'Wat leer Jesus se optrede ons oor Sy gesag?',
+    groepVraag4:
+      'Waarom dink jy eindig die verhaal met die vraag: “Wie is Hy tog?”',
+    /* Dewald se "VIR DIE GROEPLEIER": HOOFPUNT, en BELANGRIK. */
+    fasiliteerderHoofpunt:
+      'Week 17 gaan nie net oor Jesus wat ’n storm stilmaak nie.\n\nDie verhaal beweeg na die vraag:\n\n“Wie is Hy tog?”\n\nDie dissipels ontdek iets nuuts oor Jesus en Sy gesag.\n\nHou die groep by drie eenvoudige waarhede:\n\nDie storm was werklik.\nVrees het hulle aan Jesus se sorg laat twyfel.\nJesus het gewys dat Hy groter is as die storm.',
+    fasiliteerderGrens:
+      'Moenie leer dat ware geloof beteken ’n Christen sal nooit bang wees nie.\n\nDie dissipels was werklik in gevaar.\n\nMoet ook nie belowe dat Jesus elke storm onmiddellik sal stilmaak nie.\n\nDie punt van die verhaal is nie dat elke gelowige se omstandighede altyd vinnig sal verander nie.\n\nDie fokus is wie Jesus is en die gesag wat Hy in hierdie verhaal openbaar.',
+    pastoraleRisiko: 'laag',
+  },
 }

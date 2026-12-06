@@ -246,6 +246,8 @@ console.log('\n── En nou teen die EGTE Bybel ──\n')
                     'Markus 1:41–42', 'Markus 1:44–45',
       /* Week 16 — elke dag se LEES-blok; Dag 1 se gedeelte is ook die sessie s'n. */
       /* Week 16 */ 'Markus 2:1–12', 'Markus 2:3', 'Markus 2:4–5', 'Markus 2:5', 'Markus 2:10–12',
+      /* Week 17 — elke dag se LEES-blok; Dag 1 se gedeelte is ook die sessie s'n. */
+      /* Week 17 */ 'Markus 4:35–41', 'Markus 4:37', 'Markus 4:38', 'Markus 4:39', 'Markus 4:41',
       /* Die program se fondamentteks */ 'Matteus 28:18–20',
     ]
 

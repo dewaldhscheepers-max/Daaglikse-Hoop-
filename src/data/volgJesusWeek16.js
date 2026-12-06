@@ -447,9 +447,14 @@ export const WEEK16_DEELSIN =
 
 /* ── Die brug na Week 17 ──
  *
- * `null` totdat Dewald Week 17 stuur. 'n Brug wat 'n titel VOORSPEL, is 'n
- * belofte wat ons nie kan hou nie. Sien CLAUDE.md se "Om 'n WEEK by te voeg". */
-export const WEEK16_VOLGENDE = null
+ * Week 17 het op 6 Desember 2026 gekom. Die titel is Week 17 se egte titel
+ * (die toets eis dit), en die sin kom uit Dewald se "BEGIN VAN DIE WEEK". */
+export const WEEK16_VOLGENDE = {
+  week: 17,
+  titel: 'Gee U nie om dat ons vergaan nie?',
+  lyf: 'Die dissipels beland in ’n werklike storm. Die boot loop vol water, en Jesus '
+     + 'slaap. Hulle raak bang en begin selfs wonder of Hy nog omgee.',
+}
 
 export function blokkeVirDag16(n) {
   const dag = WEEK16_DAE.find(d => d.n === n)
