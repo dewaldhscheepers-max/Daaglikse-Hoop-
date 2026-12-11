@@ -211,7 +211,7 @@ console.log('\n── Die register ken Week 15 ──\n')
   is('die klaar-skerm', weekKlaar(15), WEEK15_KLAAR)
   is('blokkeVir stem ooreen', blokkeVir(15, 3), blokkeVirDag15(3))
   is('n dag wat nie bestaan nie gee niks', blokkeVirDag15(9), [])
-  is('maar nie week 18 nie', hetDae(18), false)
+  is('maar nie week 19 nie', hetDae(19), false)
 }
 
 console.log('\n── Week 14 wys nou NA Week 15, en die titel stem ──\n')

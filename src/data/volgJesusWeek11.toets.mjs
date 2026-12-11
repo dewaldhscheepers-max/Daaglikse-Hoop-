@@ -231,7 +231,7 @@ console.log('\n── Die register ken Week 11 ──\n')
   is('blokkeVir stem ooreen', blokkeVir(11, 3), blokkeVirDag11(3))
   is('n dag wat nie bestaan nie gee niks', blokkeVirDag11(9), [])
   /* Sonder hierdie inskrywing val die week terug op die ou huiswerk-skerm. */
-  is('maar nie week 18 nie', hetDae(18), false)
+  is('maar nie week 19 nie', hetDae(19), false)
 }
 
 console.log('\n── Week 10 wys nou NA Week 11, en die titel stem ──\n')

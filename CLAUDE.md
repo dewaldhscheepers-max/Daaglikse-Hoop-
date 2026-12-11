@@ -62,7 +62,8 @@ node src/data/volgJesusWeek13.toets.mjs       # Week 13 "Twee huise. Een storm."
 node src/data/volgJesusWeek14.toets.mjs       # Week 14 "Ek is die Goeie Herder" — KYK TERUG is die skryfkassie, 196
 node src/data/volgJesusWeek15.toets.mjs       # Week 15 "Die melaatse wat niemand wou aanraak nie" — "Ek wil. Word rein." is Dewald s'n, 197
 node src/data/volgJesusWeek16.toets.mjs       # Week 16 "Hulle breek die dak oop" — GAB-bewoording in LEES EERS, Dag 1 bly Dewald s'n, 211
-node src/data/volgJesusWeek17.toets.mjs       # Week 17 "Gee U nie om dat ons vergaan nie?" — Dag 5 se "Wie is Hy tog" is Dewald s'n, nie die GAB s'n, 211
+node src/data/volgJesusWeek17.toets.mjs       # Week 17 "Gee U nie om dat ons vergaan nie?" — Dag 5 se "Wie is Hy tog" is Dewald s'n, nie die GAB s'n, 214
+node src/data/volgJesusWeek18.toets.mjs       # Week 18 "Petrus klim uit die boot" — "Here, red my!" en "U is waarlik die Seun van God" is Dewald s'n, 206
 node src/data/volgJesusHerskryf.toets.mjs     # 'n herskrewe week se OU dag-merkies, 26 toetse
 node src/data/volgJesusOpenbaar.toets.mjs     # wat die publiek mag sien, 76 toetse
 node api/_volgJesusOpenbaar.toets.mjs         # die openbare eindpunt se hek, 50 toetse

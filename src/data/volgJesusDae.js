@@ -90,6 +90,10 @@ import {
   WEEK17_DAE, WEEK17_REIS, WEEK17_OPENING, WEEK17_DEELSIN, WEEK17_VOLGENDE,
   WEEK17_TRANSKRIPSIE, WEEK17_SESSIE, WEEK17_KLAAR,
 } from './volgJesusWeek17.js'
+import {
+  WEEK18_DAE, WEEK18_REIS, WEEK18_OPENING, WEEK18_DEELSIN, WEEK18_VOLGENDE,
+  WEEK18_TRANSKRIPSIE, WEEK18_SESSIE, WEEK18_KLAAR,
+} from './volgJesusWeek18.js'
 
 const WEKE = {
   1: {
@@ -273,12 +277,23 @@ const WEKE = {
     reis: WEEK17_REIS,
     opening: WEEK17_OPENING,
     deelsin: WEEK17_DEELSIN,
-    /* `null` totdat Week 18 bestaan — sien die kop van volgJesusWeek17.js. */
     volgende: WEEK17_VOLGENDE,
     /* Leeg: Dewald: "Daar is GEEN stemnota, oudio of klankspeler in Week 17 nie." */
     transkripsie: WEEK17_TRANSKRIPSIE,
     sessie: WEEK17_SESSIE,
     klaar: WEEK17_KLAAR,
+  },
+  18: {
+    dae: WEEK18_DAE,
+    reis: WEEK18_REIS,
+    opening: WEEK18_OPENING,
+    deelsin: WEEK18_DEELSIN,
+    /* `null` totdat Week 19 bestaan — sien die kop van volgJesusWeek18.js. */
+    volgende: WEEK18_VOLGENDE,
+    /* Leeg: Dewald: "Daar is GEEN stemnota, oudio of klankspeler in Week 18 nie." */
+    transkripsie: WEEK18_TRANSKRIPSIE,
+    sessie: WEEK18_SESSIE,
+    klaar: WEEK18_KLAAR,
   },
 }
 

@@ -224,7 +224,7 @@ console.log('\n── Die register ken Week 17 ──\n')
   is('die klaar-skerm', weekKlaar(17), WEEK17_KLAAR)
   is('blokkeVir stem ooreen', blokkeVir(17, 3), blokkeVirDag17(3))
   is('n dag wat nie bestaan nie gee niks', blokkeVirDag17(9), [])
-  is('maar nie week 18 nie', hetDae(18), false)
+  is('maar nie week 19 nie', hetDae(19), false)
 }
 
 console.log('\n── Week 16 wys nou NA Week 17, en die titel stem ──\n')
@@ -236,10 +236,13 @@ console.log('\n── Week 16 wys nou NA Week 17, en die titel stem ──\n')
   waar('en dit se iets oor die week', WEEK16_VOLGENDE.lyf.length > 40)
 }
 
-console.log('\n── En Week 17 loop nog nie verder nie ──\n')
+console.log('\n── Week 17 wys nou NA Week 18, en die titel stem ──\n')
 {
-  is('WEEK17_VOLGENDE is null', WEEK17_VOLGENDE, null)
-  is('en die register gee ook null', weekVolgende(17), null)
+  waar('WEEK17_VOLGENDE bestaan', !!WEEK17_VOLGENDE)
+  is('en dit wys na week 18', WEEK17_VOLGENDE.week, 18)
+  is('die register gee dieselfde', weekVolgende(17), WEEK17_VOLGENDE)
+  is('die titel is Week 18 se egte titel', WEEK17_VOLGENDE.titel, WEKE[18].titel)
+  waar('en dit se iets oor die week', WEEK17_VOLGENDE.lyf.length > 40)
 }
 
 console.log('\n── Die klaar-skerm praat oor HIERDIE week ──\n')

@@ -972,4 +972,63 @@ export const WEKE = {
       'Moenie leer dat ware geloof beteken ’n Christen sal nooit bang wees nie.\n\nDie dissipels was werklik in gevaar.\n\nMoet ook nie belowe dat Jesus elke storm onmiddellik sal stilmaak nie.\n\nDie punt van die verhaal is nie dat elke gelowige se omstandighede altyd vinnig sal verander nie.\n\nDie fokus is wie Jesus is en die gesag wat Hy in hierdie verhaal openbaar.',
     pastoraleRisiko: 'laag',
   },
+  18: {
+    weeknommer: 18,
+    titel: 'Petrus klim uit die boot',
+    doel:
+      'Om te leer om Jesus te vertrou wanneer omstandighede onseker voel, ons aandag terug na Hom te bring wanneer vrees oorneem, en eerlik na Hom te roep wanneer ons begin sink.',
+    weekKern:
+      'WANNEER JY SINK, HOEF JOU GEBED NIE MOOI TE KLINK NIE. ROEP NA JESUS.',
+    openingskerm:
+      'Petrus sien Jesus op die water.\n\n'
+      + 'Jesus sê:\n\n'
+      + '“Kom.”\n\n'
+      + 'Petrus klim uit.\n\n'
+      + 'Hy loop.\n\n'
+      + 'Toe raak sy aandag vas by die wind.\n\n'
+      + 'Hy begin sink.\n\n'
+      + 'En sy gebed word net:\n\n'
+      + '“Here, red my!”\n\n'
+      + 'Jesus steek dadelik Sy hand uit en gryp hom.',
+    primereSkrif: 'Matteus 14:22–33',
+    ondersteunendeSkrif: '',
+    videoId: '',
+    stemboodskapUrl: '',
+    /* Sien Week 5 tot 17 se noot. Dewald: "Daar is GEEN stemnota, oudio of
+       klankspeler in Week 18 nie." */
+    geskreweBoodskap: true,
+    kernwaarheid:
+      'WANNEER JY SINK, HOEF JOU GEBED NIE MOOI TE KLINK NIE. ROEP NA JESUS.',
+    eenSin:
+      'Die storm het nie skielik verander nie. Petrus se fokus het verander.',
+    privaatRefleksie:
+      'Wat trek tans soveel van my aandag dat ek begin vergeet wie Jesus is?',
+    gehoorsaamheidStap:
+      'Wanneer vrees vandag begin oorneem, stop vir ’n oomblik.\n\nNoem dit eerlik.\n\nEn bid:\n\n“Here, help my om weer na U te kyk.”',
+    gebed:
+      'Vader, help ons om ons oë op Jesus te hou wanneer die wind hard waai. Wanneer vrees ons aandag oorneem en ons begin sink, leer ons om eerlik na Hom te roep. Dankie dat Jesus groter is as die storm en dat Hy ons hoor wanneer ons Hom nodig het. Amen.',
+    wallpaper: '',
+    wallpaperDag1: '',
+    moreTeaser:
+      'Môre: Jesus sê: “Kom”',
+    dag1Titel: 'Petrus klim uit die boot',
+    dag2Titel: 'Jesus sê: “Kom”',
+    dag3Titel: 'Toe hy die wind sien',
+    dag4Titel: '“Here, red my!”',
+    dag5Titel: '“U is waarlik die Seun van God”',
+    groepVraag1:
+      'Waarom dink jy het Petrus uit die boot geklim?',
+    groepVraag2:
+      'Wat het verander toe Petrus na die wind begin kyk?',
+    groepVraag3:
+      'Wat leer “Here, red my!” ons oor gebed?',
+    groepVraag4:
+      'Waarom is dit belangrik dat die verhaal eindig met die dissipels wat Jesus aanbid?',
+    /* Dewald se "VIR DIE GROEPLEIER": HOOFPUNT, en BELANGRIK. */
+    fasiliteerderHoofpunt:
+      'Week 18 gaan nie net oor Petrus wat uit die boot klim nie.\n\nDie verhaal wys uiteindelik wie Jesus is.\n\nHou die groep by vier eenvoudige bewegings:\n\nJesus roep.\nPetrus gehoorsaam.\nVrees neem sy aandag oor.\nPetrus roep en Jesus gryp hom.\n\nDie verhaal eindig met:\n\n“U is waarlik die Seun van God.”',
+    fasiliteerderGrens:
+      'Moenie die boot verander in ’n algemene simbool vir “jou gemaksone” asof dit die hoofpunt van die teks is nie.\n\nDie teks sê dit nie.\n\nMoenie leer dat elke probleem verdwyn as iemand net genoeg geloof het nie.\n\nPetrus se verhaal wys dat geloof en vrees in dieselfde mens kan voorkom, en dat Jesus hom gryp wanneer hy na Hom roep.\n\nDie middelpunt bly Jesus.',
+    pastoraleRisiko: 'laag',
+  },
 }

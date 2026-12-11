@@ -400,9 +400,14 @@ export const WEEK17_DEELSIN =
 
 /* ── Die brug na Week 18 ──
  *
- * `null` totdat Dewald Week 18 stuur. 'n Brug wat 'n titel VOORSPEL, is 'n
- * belofte wat ons nie kan hou nie. Sien CLAUDE.md se "Om 'n WEEK by te voeg". */
-export const WEEK17_VOLGENDE = null
+ * Week 18 het op 12 Desember 2026 gekom. Die titel is Week 18 se egte titel
+ * (die toets eis dit), en die sin kom uit Dewald se "BEGIN VAN DIE WEEK". */
+export const WEEK17_VOLGENDE = {
+  week: 18,
+  titel: 'Petrus klim uit die boot',
+  lyf: 'Petrus sien Jesus op die water. Jesus sê: “Kom.” Petrus klim uit en loop — '
+     + 'totdat sy aandag by die wind vassteek en hy begin sink.',
+}
 
 export function blokkeVirDag17(n) {
   const dag = WEEK17_DAE.find(d => d.n === n)
