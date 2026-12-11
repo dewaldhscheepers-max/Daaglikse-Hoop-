@@ -40,6 +40,7 @@ const ROL_WOORD = {
   program: 'Program',
   daagliks: 'Vandag se Daaglikse Hoop',
   dhIntro: 'Vandag se Daaglikse Hoop',
+  weekgebed: 'Gebed',
 }
 
 // 'n TikTok-boodskap se lêernaam ("TikTok 38") is vir die admin, nie vir die

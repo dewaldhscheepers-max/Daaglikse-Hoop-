@@ -139,7 +139,7 @@ node src/data/reelsVerwyder.toets.mjs         # wat n mens mag inplak om n clip 
 node api/_reelsVerwyder.toets.mjs             # en die verwydering self, vals Firestore, 35
 node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by elke oorgang, intro voor TikTok + jingle ná elke TikTok + een stemnota-tema per dag, 82 toetse
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
-node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag + die intro nooit oorgeslaan, 672 toetse
+node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag + die intro nooit oorgeslaan + die gebed vir die week/naweek/maand, 702 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
@@ -3060,6 +3060,20 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   `kykRadioDh.mjs` (op die lug, later, gister se nota, die admin) en
   `kykNotaDuur.mjs` (die admin met 'n vals Firebase deur
   `node_modules/.toets/nota.config.mjs`: `radioDuur` geskryf, `lengthSeconds` 0).
+* **Die gebed vir die week, die naweek en die maand** (Dewald, 11 Desember
+  2026): vier soorte, elkeen EEN lêer wat 'n nuwe oplaai vervang —
+  `gebedSondag` (elke Sondag), `gebedMaandag` (elke Maandag), `gebedNaweek`
+  (elke Vrydag) en `gebedMaand` (die 1ste). Elkeen speel drie keer op sy dag op
+  `gebedTye` (verstek 09:00, 15:00, 18:00 — weg van die Daaglikse Hoop se tye;
+  die admin se 🙏-blok), deur dieselfde program-pad as die Daaglikse Hoop
+  (`weekGebedeVanDag`): klank → die gebed → jingle, met 'n venster van 90 min.
+  Hulle is NOOIT in die gewone gebed-rondte nie. Val die 1ste op 'n Sondag,
+  Maandag of Vrydag, speel die maand s'n eerste en die week s'n direk daarna.
+  Daarvoor moes `volgende()` se tou-skoonmaak reggemaak word: 'n program wat
+  reeds in die tou staan (saam met sy slot-jingle) speel nou klaar; voorheen het
+  die jingle die tou soos musiek laat lyk en die tweede program het die eerste
+  uitgevee — ook die Daaglikse Hoop as 'n tema op dieselfde tyd val.
+  Blaaiertoets: `kykRadioGebed.mjs` (`page.clock` op elke dag, en die admin).
 * **Die jingle** speel in die plek van die klank ná ELKE TikTok-boodskap en ná
   vandag se Daaglikse Hoop — altyd (Dewald, 4 Desember 2026: *"Na die Daaglikse
   hoop boodskap of na enige tiktok boodskap moet die jingle speel nie die radio

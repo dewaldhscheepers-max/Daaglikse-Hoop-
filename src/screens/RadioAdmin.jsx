@@ -46,6 +46,16 @@ const BLOKKE = [
   { soort: 'tiktokIntro', wenk: 'Een lêer wat voor elke TikTok-boodskap speel. \'n Nuwe een vervang die oue.', baie: false },
   { soort: 'jingle', wenk: 'Speel ná elke TikTok-boodskap en ná vandag se Daaglikse Hoop, in die plek van die radioklank — nooit by inskakel nie. Ná gebede volgens die getal hierbo. \'n Nuwe een vervang die oue.', baie: false },
   { soort: 'dhIntro', wenk: 'Een kort opname wat DIREK voor vandag se Daaglikse Hoop-boodskap speel, bv. "Dit is tyd vir vandag se Daaglikse Hoop." \'n Nuwe een vervang die oue.', baie: false },
+  /* Dewald, 11 Desember 2026: die gebede vir die week, die naweek en die maand.
+     Elkeen speel op sy eie dag op die gebed-tye; sien weekGebedeVanDag. */
+  { soort: 'gebedSondag', wenk: 'Speel elke SONDAG op die gebed-tye. Hy speel elke Sondag totdat jy \'n nuwe een oplaai — \'n nuwe een vervang die oue.', baie: false },
+  { soort: 'gebedMaandag', wenk: 'Speel elke MAANDAG op die gebed-tye. \'n Nuwe een vervang die oue.', baie: false },
+  { soort: 'gebedNaweek', wenk: 'Speel elke VRYDAG op die gebed-tye. \'n Nuwe een vervang die oue.', baie: false },
+  { soort: 'gebedMaand', wenk: 'Speel op die 1STE van elke maand op die gebed-tye. Val die 1ste op \'n Sondag, Maandag of Vrydag, speel hierdie een eerste en die week se gebed direk daarna. \'n Nuwe een vervang die oue.', baie: false },
+]
+
+const GEBED_SOORTE = [
+  ['gebedSondag', 'Sondag'], ['gebedMaandag', 'Maandag'], ['gebedNaweek', 'Vrydag'], ['gebedMaand', 'Die 1ste van die maand'],
 ]
 
 function naamVan(lêer) {
@@ -255,6 +265,36 @@ export default function RadioAdmin({ geheim }) {
             <button className="rda-stoor rda-dhstoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor die tye'}</button>
             {insStoor && <p className="rda-wenk">{insStoor}</p>}
             {!intro && <p className="rda-wenk">Die aankondiging laai jy heel onder op ("{SOORT_NAAM.dhIntro}"). Sonder een speel net die boodskap.</p>}
+          </div>
+        )
+      })()}
+
+      {items && (() => {
+        /* Die gebede vir die week, die naweek en die maand (Dewald, 11 Desember
+           2026). Hier net die TYE en wat reeds opgelaai is; die lêers self laai
+           hy in die vier blokke heel onder op. */
+        const gleuwe = [0, 1, 2].map(i => (ins.gebedTye || [])[i] || '')
+        const stel = (i, t) => setIns(v => { const g = [0, 1, 2].map(k => (v.gebedTye || [])[k] || ''); g[i] = t; return { ...v, gebedTye: g } })
+        const aan = gleuwe.filter(Boolean)
+        return (
+          <div className="admin-section rda-blok" data-soort="gebede">
+            <div className="admin-section-title">🙏 Gebed vir die week, die naweek en die maand</div>
+            <p className="rda-wenk">Elke gebed speel op sy eie dag op hierdie tye: radioklank → die gebed → jingle → musiek. Speel iets anders op daardie oomblik (die Daaglikse Hoop of 'n tema), kom die gebed direk daarna.</p>
+            <ul className="rda-gebede">
+              {GEBED_SOORTE.map(([soort, dag]) => {
+                const het = items.find(i => i.soort === soort)
+                return <li key={soort} data-gebed={soort}><b>{dag}:</b> {het ? `${het.naam}${het.duur ? ` · ${minute(het.duur)}` : ''}` : 'nog niks opgelaai nie'}</li>
+              })}
+            </ul>
+            <div className="rda-dhtye">
+              {gleuwe.map((t, i) => (
+                <input key={i} type="time" value={t} className="rda-gebedtyd" aria-label={`Gebed-tyd ${i + 1}`}
+                  onChange={e => stel(i, e.target.value)} />
+              ))}
+            </div>
+            <p className="rda-wenk">{aan.length ? `${aan.length} keer op die dag (SA-tyd). Maak 'n tyd leeg om hom af te skakel.` : 'Af — die gebede speel nie op die radio nie.'}</p>
+            <button className="rda-stoor rda-gebedstoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor die tye'}</button>
+            <p className="rda-wenk">Laai die gebede heel onder op, in die vier blokke wat met "Gebed vir die" begin.</p>
           </div>
         )
       })()}

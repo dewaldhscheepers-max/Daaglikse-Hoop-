@@ -128,10 +128,10 @@ for (const n of [1, 2, 3, 5]) {
 }
 
 // ── Instellings ──
-eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'] }))
-eis('afgekap', JSON.stringify(skoonInstellings({ liedjiesTussen: 99, jingleElke: -4 })) === JSON.stringify({ liedjiesTussen: 10, jingleElke: 0, programTyd: '', dhTye: ['07:00', '12:30', '20:00'] }))
+eis('verstek', JSON.stringify(skoonInstellings()) === JSON.stringify({ liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'] }))
+eis('afgekap', JSON.stringify(skoonInstellings({ liedjiesTussen: 99, jingleElke: -4 })) === JSON.stringify({ liedjiesTussen: 10, jingleElke: 0, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'] }))
 eis('gemors = verstek', skoonInstellings({ liedjiesTussen: 'baie' }).liedjiesTussen === 2)
-eis('agt soorte', SOORTE.length === 8 && SOORTE.includes('programdeel') && SOORTE.includes('dhIntro'))
+eis('twaalf soorte (met die vier gebede vir die week, naweek en maand)', SOORTE.length === 12 && SOORTE.includes('programdeel') && SOORTE.includes('dhIntro') && ['gebedSondag', 'gebedMaandag', 'gebedNaweek', 'gebedMaand'].every(s => SOORTE.includes(s)))
 eis('dhTye: gesorteer, uniek, gemors uit', JSON.stringify(skoonInstellings({ dhTye: ['20:00', '07:00', '07:00', '25:00', 'nee', ''] }).dhTye) === '["07:00","20:00"]')
 eis('dhTye: leë lys is \'n keuse (af)', skoonInstellings({ dhTye: [] }).dhTye.length === 0)
 eis('dhTye: hoogstens ses', skoonInstellings({ dhTye: ['01:00','02:00','03:00','04:00','05:00','06:00','07:00','08:00'] }).dhTye.length === 6)

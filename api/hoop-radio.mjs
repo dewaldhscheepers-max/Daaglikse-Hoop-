@@ -8,7 +8,7 @@
  *        { doen: 'voegBy', items: [{ soort, naam, url, duur?, program?, volgorde? }] }
  *          ('n `programdeel` dra die TEMA se naam in `program` en sy plek in `volgorde`)
  *        { doen: 'verwyder', id }
- *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd, dhTye }
+ *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd, dhTye, gebedTye }
  *        { doen: 'tellers' }  → die radio se gebruik-getalle (admin)
  *
  *   POST /api/hoop-radio  { doen: 'tel', wat }   — OOP, geen geheim

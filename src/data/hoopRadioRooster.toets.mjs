@@ -2,7 +2,7 @@
 //
 // "Een radio vir almal" (Dewald, 3 Desember 2026): elke foon bou dieselfde
 // dagrooster en hoor op dieselfde oomblik dieselfde item, op dieselfde sekonde.
-import { dagRooster, opLug, naOp, saDag, dagBegin, speelDuur, VALTERUG, keuseByEinde, landing, DRYF_MS, daaglikseHoopVanDag, vandagSeNota } from './hoopRadio.js'
+import { dagRooster, opLug, naOp, saDag, dagBegin, speelDuur, VALTERUG, keuseByEinde, landing, DRYF_MS, daaglikseHoopVanDag, vandagSeNota, weekGebedeVanDag, skoonInstellings, verdeel } from './hoopRadio.js'
 
 let goed = 0, sleg = 0
 const eis = (n, j, d) => { if (j) goed++; else { sleg++; console.log('✗', n, d ? JSON.stringify(d).slice(0, 300) : '') } }
@@ -262,6 +262,57 @@ eis('ná die jingle, ver agter: lewend (soos voorheen)', keuseByEinde(1000 + 10 
   }
   const oud = speelDag(false, 1.1)
   eis('die OU reël het wel intros oorgeslaan (die toets kan die fout sien)', oud.sonder > 0, oud)
+}
+
+// ── Die gebede vir die week, die naweek en die maand (Dewald, 11 Desember 2026) ──
+{
+  const G = items.concat([
+    { id: 'gebedSondag_a', soort: 'gebedSondag', naam: 'sondag.mp3', url: u('gs'), duur: 150 },
+    { id: 'gebedMaandag_a', soort: 'gebedMaandag', naam: 'maandag.mp3', url: u('gm'), duur: 160 },
+    { id: 'gebedNaweek_a', soort: 'gebedNaweek', naam: 'naweek.mp3', url: u('gn'), duur: 170 },
+    { id: 'gebedMaand_a', soort: 'gebedMaand', naam: 'maand.mp3', url: u('gma'), duur: 140 },
+  ])
+  const insG = { liedjiesTussen: 2, dhTye: [] }
+  eis('verstek-tye: 09:00, 15:00, 18:00', JSON.stringify(skoonInstellings({}).gebedTye) === '["09:00","15:00","18:00"]')
+  eis('n leë lys is af', skoonInstellings({ gebedTye: [] }).gebedTye.length === 0)
+  eis('rommel-tye val uit', JSON.stringify(skoonInstellings({ gebedTye: ['25:00', '9:00', '18:00', '18:00'] }).gebedTye) === '["18:00"]')
+  const v = verdeel(G)
+  eis('die gebede is NIE in die gewone boodskap-rondte nie', !v.boodskap.some(id => /^gebed[A-Z]/.test(id)), v.boodskap)
+  const saDagVan = (j, m, d) => saDag(Date.UTC(j, m - 1, d, 10))
+  const gespeel = (dag) => dagRooster(G, insG, dag, dagBegin(dag + 1)).filter(e => e.item.rol === 'weekgebed')
+  const url = e => e.item.url
+  const geval = (naam, j, m, d, wag) => {
+    const dag = saDagVan(j, m, d)
+    const g = gespeel(dag)
+    eis(`${naam}: ${wag.length} gebede`, g.length === wag.length, g.map(e => [e.item.naam, new Date(e.begin + 2 * 3600e3).toISOString().slice(11, 16)]))
+    eis(`${naam}: die regte gebede in die regte orde`, JSON.stringify(g.map(url)) === JSON.stringify(wag.map(x => u(x))), g.map(url))
+    return { dag, g }
+  }
+  const so = geval('Sondag 13 Des', 2026, 12, 13, ['gs', 'gs', 'gs'])
+  geval('Maandag 14 Des', 2026, 12, 14, ['gm', 'gm', 'gm'])
+  geval('Dinsdag 15 Des', 2026, 12, 15, [])
+  geval('Vrydag 11 Des', 2026, 12, 11, ['gn', 'gn', 'gn'])
+  geval('Dinsdag 1 Des (net die maand)', 2026, 12, 1, ['gma', 'gma', 'gma'])
+  geval('Vrydag 1 Jan 2027 (maand, dan naweek)', 2027, 1, 1, ['gma', 'gn', 'gma', 'gn', 'gma', 'gn'])
+  geval('Maandag 1 Feb 2027 (maand, dan week)', 2027, 2, 1, ['gma', 'gm', 'gma', 'gm', 'gma', 'gm'])
+  // Elke gebed speel naby sy tyd (binne die venster), met 'n klank voor en die jingle ná.
+  const lys = dagRooster(G, insG, so.dag, dagBegin(so.dag + 1))
+  so.g = lys.filter(e => e.item.rol === 'weekgebed')
+  const tye = [9, 15, 18].map(h => dagBegin(so.dag) + h * 3600e3)
+  so.g.forEach((e, i) => {
+    eis(`Sondag gebed ${i + 1}: begin binne 'n halfuur ná ${[9, 15, 18][i]}:00`, e.begin >= tye[i] && e.begin - tye[i] < 30 * 60e3, (e.begin - tye[i]) / 60e3)
+    const k = lys.indexOf(e)
+    eis(`Sondag gebed ${i + 1}: ná hom die jingle`, lys[k + 1] && lys[k + 1].item.rol === 'jingle', lys[k + 1] && lys[k + 1].item.rol)
+    eis(`Sondag gebed ${i + 1}: voor hom 'n oorgang`, lys[k - 1] && ['klank', 'jingle'].includes(lys[k - 1].item.rol), lys[k - 1] && lys[k - 1].item.rol)
+  })
+  eis('die titel', so.g[0].item.naam === 'Gebed vir die week')
+  // 'n Nuwe oplaai VERVANG: die nuutste id wen.
+  const nuwer = G.concat([{ id: 'gebedSondag_b', soort: 'gebedSondag', naam: 'nuut.mp3', url: u('gs2'), duur: 150 }])
+  eis('die nuutste Sondag-gebed wen', weekGebedeVanDag(nuwer, ['09:00'], dagBegin(so.dag) + 3600e3)[0].dele[0].url === u('gs2'))
+  // Met die Daaglikse Hoop op dieselfde tyd: albei speel.
+  const metDh = dagRooster(G.concat([{ id: 'dh_x', soort: 'daaglikseHoop', naam: 'DH', url: u('dh'), duur: 200, dag: so.dag }]), { liedjiesTussen: 2, dhTye: ['09:00'] }, so.dag, dagBegin(so.dag + 1))
+  const om9 = metDh.filter(e => e.begin >= tye[0] && e.begin < tye[0] + 3600e3 && ['daagliks', 'weekgebed'].includes(e.item.rol)).map(e => e.item.rol)
+  eis('DH en die gebed op dieselfde tyd: albei speel, die een ná die ander', om9.includes('daagliks') && om9.includes('weekgebed'), om9)
 }
 
 console.log(`${goed} goed, ${sleg} sleg`)

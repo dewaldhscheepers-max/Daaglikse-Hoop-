@@ -45,17 +45,24 @@
  * nie. Toetse in hoopRadio.toets.mjs.
  */
 
-export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel', 'dhIntro']
+export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel', 'dhIntro',
+  'gebedSondag', 'gebedMaandag', 'gebedNaweek', 'gebedMaand']
 export const SOORT_NAAM = {
   liedjie: 'Musiek', klank: 'Radioklanke', tiktok: 'TikTok-boodskappe',
   gebed: 'Gebede', jingle: 'Jingle', tiktokIntro: 'Intro voor TikTok-boodskappe',
   programdeel: 'Programme (stemnota-temas)',
   dhIntro: 'Aankondiging voor die Daaglikse Hoop-boodskap',
+  gebedSondag: 'Gebed vir die week (Sondag)',
+  gebedMaandag: 'Gebed vir die week (Maandag)',
+  gebedNaweek: 'Gebed vir die naweek (Vrydag)',
+  gebedMaand: 'Gebed vir die maand (die 1ste)',
 }
 /* `programTyd` is "HH:MM" in SA-tyd, of '' = geen program nie. */
 /* `dhTye`: wanneer vandag se Daaglikse Hoop-boodskap op die radio speel
    (Dewald, 4 Desember 2026). Oggend op pad werk toe, etenstyd, die aand. */
-export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'] }
+/* `gebedTye`: wanneer die gebed vir die week / naweek / maand speel op die dag
+   wat hy hoort (Dewald, 11 Desember 2026). Weg van die Daaglikse Hoop se tye. */
+export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'] }
 const MAKS_DH_TYE = 6
 
 /* Die admin se twee getalle, altyd binne perke. */
@@ -68,14 +75,17 @@ export function skoonInstellings(i) {
   const tyd = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(o.programTyd || '').trim())
   /* Geen lys gestoor nie (elke radio van voor 4 Desember) → die verstek. 'n
      LEË lys is 'n keuse: dan speel die boodskap nie op die radio nie. */
-  const dhTye = Array.isArray(o.dhTye)
-    ? [...new Set(o.dhTye.map(t => String(t || '').trim()).filter(t => /^([01]\d|2[0-3]):([0-5]\d)$/.test(t)))].sort().slice(0, MAKS_DH_TYE)
-    : VERSTEK.dhTye.slice()
+  const tye = (lys, vs) => Array.isArray(lys)
+    ? [...new Set(lys.map(t => String(t || '').trim()).filter(t => /^([01]\d|2[0-3]):([0-5]\d)$/.test(t)))].sort().slice(0, MAKS_DH_TYE)
+    : vs.slice()
+  const dhTye = tye(o.dhTye, VERSTEK.dhTye)
+  const gebedTye = tye(o.gebedTye, VERSTEK.gebedTye)
   return {
     liedjiesTussen: heel(o.liedjiesTussen, 1, 10, VERSTEK.liedjiesTussen),
     jingleElke: heel(o.jingleElke, 0, 20, VERSTEK.jingleElke),
     programTyd: tyd ? `${tyd[1]}:${tyd[2]}` : '',
     dhTye,
+    gebedTye,
   }
 }
 
@@ -283,7 +293,11 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
   const opLug = programNou(programme, nou, staat.programGespeel)
   /* 'n Jingle wat reeds voor in die tou staan (die TikTok het pas klaar
      gespeel), speel steeds: hy hoort by daardie boodskap. */
-  if (opLug && staat.tou.some(t => !BESKERM.has(t.rol))) staat.tou = staat.tou[0] && staat.tou[0].rol === 'jingle' ? [staat.tou[0]] : []
+  /* Maar 'n PROGRAM wat reeds in die tou staat (die Daaglikse Hoop, 'n gebed, 'n
+     tema — saam met sy slot-jingle) speel klaar: dan wag die tweede program.
+     Sonder dit het twee programme op dieselfde tyd die eerste uitgevee, want
+     sy jingle het die tou laat lyk asof daar net musiek in was. */
+  if (opLug && staat.tou.length && !staat.tou.some(t => BESKERM.has(t.rol))) staat.tou = staat.tou[0].rol === 'jingle' ? [staat.tou[0]] : []
 
   if (!staat.tou.length) {
     const seg = []
@@ -341,7 +355,7 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
 
 /* Items wat in die tou mag bly wanneer 'n program op die lug kom: hulle IS 'n
    program, en 'n tweede program wag dus netjies tot die eerste klaar is. */
-const BESKERM = new Set(['program', 'daagliks', 'dhIntro'])
+const BESKERM = new Set(['program', 'daagliks', 'dhIntro', 'weekgebed'])
 
 /* ── Vandag se Daaglikse Hoop-boodskap op die radio ──
  *
@@ -393,6 +407,54 @@ export function daaglikseHoopVanDag(items, dhTye, nou) {
   return uit
 }
 
+/* ── Die gebede vir die week, die naweek en die maand ──
+ *
+ * Dewald, 11 Desember 2026: 'n gebed vir die week wat op SONDAG speel, nog een
+ * op MAANDAG, 'n gebed vir die naweek op VRYDAG, en 'n gebed vir die maand op
+ * die 1STE. Elkeen speel drie keer op sy dag, op `gebedTye`, deur dieselfde
+ * program-pad as die Daaglikse Hoop: klank → die gebed → jingle, met 'n
+ * `venster` sodat hy wag vir 'n tema of boodskap wat op daardie oomblik op die
+ * lug is.
+ *
+ * Elke soort is EEN lêer wat 'n nuwe oplaai vervang. Hy speel elke week (of
+ * elke maand) op sy dag totdat Dewald 'n nuwe een oplaai.
+ *
+ * Val die 1ste op 'n Sondag, Maandag of Vrydag, speel albei: die maand se
+ * gebed eerste, dan die week s'n (twee programme op dieselfde tyd; die tweede
+ * wag in sy venster). */
+export const WEEKGEBEDE = [
+  { soort: 'gebedMaand', titel: 'Gebed vir die maand', is: (wd, md) => md === 1 },
+  { soort: 'gebedSondag', titel: 'Gebed vir die week', is: wd => wd === 0 },
+  { soort: 'gebedMaandag', titel: 'Gebed vir die week', is: wd => wd === 1 },
+  { soort: 'gebedNaweek', titel: 'Gebed vir die naweek', is: wd => wd === 5 },
+]
+
+export function weekGebedeVanDag(items, gebedTye, nou) {
+  if (!Number.isFinite(nou)) return []
+  const dag = Math.floor((nou + SA_MS) / DAG_MS)
+  const weekdag = ((dag + 4) % 7 + 7) % 7          // 1 Januarie 1970 was 'n Donderdag; 0 = Sondag
+  const maanddag = new Date(dag * DAG_MS).getUTCDate()
+  const uit = []
+  for (const g of WEEKGEBEDE) {
+    if (!g.is(weekdag, maanddag)) continue
+    let lêer = null
+    for (const it of Array.isArray(items) ? items : []) {
+      if (it && it.soort === g.soort && it.url && (!lêer || String(it.id) > String(lêer.id))) lêer = it
+    }
+    if (!lêer) continue
+    for (const t of Array.isArray(gebedTye) ? gebedTye : []) {
+      const m = /^(\d\d):(\d\d)$/.exec(String(t))
+      if (!m) continue
+      const begin = dag * DAG_MS - SA_MS + (Number(m[1]) * 60 + Number(m[2])) * 60000
+      uit.push({
+        id: `gw@${g.soort}@${dag}@${t}`, titel: g.titel, begin, venster: DH_VENSTER, vanVoor: true, slotJingle: true,
+        dele: [{ url: lêer.url, naam: g.titel, duur: Number(lêer.duur) || 0, rol: 'weekgebed' }],
+      })
+    }
+  }
+  return uit
+}
+
 function boodskapBlok(staat, v, item) {
   const id = uitSak(staat, 'boodskap', v.boodskap)
   const b = item(id, 'boodskap')
@@ -416,7 +478,7 @@ function boodskapBlok(staat, v, item) {
  * anders sou elke oorgang die begin van 'n klank of intro afsny. */
 const SA_MS2 = 2 * 3600 * 1000
 const DAG_MS2 = 24 * 3600 * 1000
-export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300, daagliks: 300, dhIntro: 10 }
+export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300, daagliks: 300, dhIntro: 10, weekgebed: 180 }
 export const DRYF_MS = 30000
 
 export function saDag(nou) { return Math.floor((nou + SA_MS2) / DAG_MS2) }
@@ -455,6 +517,7 @@ export function dagRooster(items, instellingsIn, dag, tot) {
   const begin0 = dagBegin(dag), einde0 = begin0 + DAG_MS2
   const programme = programmeVanDag(items, ins.programTyd, begin0 + DAG_MS2 / 2)
     .concat(daaglikseHoopVanDag(items, ins.dhTye, begin0 + DAG_MS2 / 2))
+    .concat(weekGebedeVanDag(items, ins.gebedTye, begin0 + DAG_MS2 / 2))
   const sleutel = dag + '§' + handtekening(v, ins, programme)
   let g = GEHEUE.get(sleutel)
   if (!g) {

@@ -32,7 +32,7 @@
 .rda-temakop { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 
 .rda-dhtye { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
-.rda-dhtyd { width: 132px; padding: 8px; border: 1px solid #d8d2ea; border-radius: 8px; font-size: 15px; }
+.rda-dhtyd, .rda-gebedtyd { width: 132px; padding: 8px; border: 1px solid #d8d2ea; border-radius: 8px; font-size: 15px; }
 
 .rda-syfers { display: flex; gap: 10px; margin: 12px 0 4px; }
 .rda-syfers > div { flex: 1; background: #f5f3ff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
@@ -40,3 +40,4 @@
 .rda-syfers span { font-size: 12px; color: #6b6480; }
 .rda-meetlys { max-height: none; }
 .rda-meetlys b { color: #2d2d2d; }
+.rda-gebede { list-style: none; margin: 8px 0; padding: 0; font-size: 14px; line-height: 1.7; color: #3a3550; }
