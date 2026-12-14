@@ -43,6 +43,36 @@ export function deelSkakel(notaId, basis = 'https://www.dewaldscheepers.com') {
   return `${basis}/go`
 }
 
+/* Wanneer is 'n nota opgelaai? `publishedAt` (Firestore-tydstempel, string of
+   getal), anders die id se `_<13 syfers>`. 0 as ons nie weet nie. */
+export function notaMs(nota) {
+  const n = nota || {}
+  const p = n.publishedAt
+  let ms = 0
+  if (p && typeof p === 'object' && Number.isFinite(Number(p.seconds))) ms = Number(p.seconds) * 1000
+  else if (typeof p === 'string' || typeof p === 'number') ms = new Date(p).getTime()
+  if (!Number.isFinite(ms) || ms <= 0) {
+    const m = String(n.id || '').match(/_(\d{13})$/)
+    ms = m ? Number(m[1]) : 0
+  }
+  return Number.isFinite(ms) && ms > 0 ? ms : 0
+}
+
+/* Die nota om te deel: die NUUTSTE, maar net as hy uit die laaste 48 uur kom.
+   'n Foon wat die app dae laas oopgemaak het, onthou 'n ou boodskap; dié mag
+   nooit as "vandag se boodskap" uitgaan nie — dan eerder /go. */
+const VARS_MS = 48 * 3600 * 1000
+export function kiesNota(notas, nou) {
+  if (!Array.isArray(notas) || !Number.isFinite(nou)) return ''
+  let beste = null, besteMs = 0
+  for (const n of notas) {
+    const ms = notaMs(n)
+    if (n && n.id && ms > besteMs) { beste = n; besteMs = ms }
+  }
+  if (!beste || nou - besteMs > VARS_MS || besteMs - nou > VARS_MS) return ''
+  return String(beste.id)
+}
+
 export function deelTeks(skakel) {
   return 'WhatsApp ondervind probleme.\n'
     + 'Jy kan steeds gratis na vandag se Daaglikse Hoop-boodskap hier luister:\n'

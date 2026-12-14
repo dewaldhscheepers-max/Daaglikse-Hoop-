@@ -1,5 +1,5 @@
 // node src/data/noodDeel.toets.mjs — die nood-deel van 14 Desember 2026.
-import { magWys, saDatum, deelSkakel, deelTeks, smsAdres, gesienSleutel } from './noodDeel.js'
+import { magWys, saDatum, deelSkakel, deelTeks, smsAdres, gesienSleutel, kiesNota, notaMs } from './noodDeel.js'
 let goed = 0, sleg = 0
 const eis = (n, j, d) => { if (j) goed++; else { sleg++; console.log('✗', n, d ?? '') } }
 const SA = (j, m, d, h, mi = 0) => Date.UTC(j, m - 1, d, h - 2, mi)
@@ -21,6 +21,21 @@ const t = deelTeks('https://www.dewaldscheepers.com/go')
 eis('die teks', t.startsWith('WhatsApp ondervind probleme.') && t.endsWith('https://www.dewaldscheepers.com/go'))
 eis('Android: sms:?body=', smsAdres('a b', 'Mozilla/5.0 (Linux; Android 14)') === 'sms:?body=a%20b')
 eis('iPhone: sms:&body=', smsAdres('a b', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)') === 'sms:&body=a%20b')
+
+// Watter nota gedeel word
+const nou = SA(2026, 12, 14, 8)
+const vandag = { id: 'CHRONIESE_STRES_1797220642059', publishedAt: { seconds: Math.floor(SA(2026, 12, 14, 5) / 1000) } }
+const gister = { id: 'Gister_1797130000000', publishedAt: { seconds: Math.floor(SA(2026, 12, 13, 5) / 1000) } }
+const oud = { id: 'Oud_1796000000000', publishedAt: { seconds: Math.floor(SA(2026, 12, 1, 5) / 1000) } }
+eis('vandag se nota', kiesNota([vandag, gister, oud], nou) === vandag.id)
+eis('die volgorde maak nie saak nie', kiesNota([oud, gister, vandag], nou) === vandag.id)
+eis('net gister s\'n (vandag s\'n nog nie gelaai): gister s\'n', kiesNota([gister, oud], nou) === gister.id)
+eis('net ou notas (foon dae laas oop): niks, dus /go', kiesNota([oud], nou) === '')
+eis('leë kas: niks', kiesNota([], nou) === '' && kiesNota(null, nou) === '')
+eis('publishedAt as string', notaMs({ publishedAt: '2026-12-14T03:00:00Z' }) === Date.UTC(2026, 11, 14, 3))
+eis('geen publishedAt: uit die id', notaMs({ id: 'x_1797220642059' }) === 1797220642059)
+eis('niks: 0', notaMs({ id: 'x' }) === 0)
+eis('n nota sonder tyd word nooit gekies nie', kiesNota([{ id: 'x' }], nou) === '')
 
 console.log(`${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)

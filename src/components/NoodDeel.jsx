@@ -6,20 +6,21 @@
    `isBesig` is 'n funksie (App se refs), want refs laat niks herteken nie: hy
    word elke paar sekondes gevra totdat die opspringer kan wys. */
 import { useEffect, useState } from 'react'
-import { magWys, saDatum, gesienSleutel, deelSkakel, deelTeks, smsAdres } from '../data/noodDeel'
+import { magWys, saDatum, gesienSleutel, deelSkakel, deelTeks, smsAdres, kiesNota } from '../data/noodDeel'
 import './NoodDeel.css'
 
-function notaVanVandag() {
-  try {
-    const n = JSON.parse(localStorage.getItem('cachedNotes') || '[]')
-    return Array.isArray(n) && n[0] ? n[0].id : ''
-  } catch { return '' }
+/* Elke keer VARS gelees — by die druk self. Wanneer die opspringer opkom, het
+   Luister dalk nog nie vandag se boodskap gehaal nie; teen die tyd dat iemand
+   druk, het hy. */
+function huidigeTeks() {
+  let notas = []
+  try { notas = JSON.parse(localStorage.getItem('cachedNotes') || '[]') } catch {}
+  return deelTeks(deelSkakel(kiesNota(notas, Date.now())))
 }
 
 export default function NoodDeel({ isBesig }) {
   const [oop, setOop] = useState(false)
   const [gekopieer, setGekopieer] = useState(false)
-  const [skakel, setSkakel] = useState('')
 
   useEffect(() => {
     let klaar = false
@@ -38,7 +39,6 @@ export default function NoodDeel({ isBesig }) {
         localStorage.setItem(gesienSleutel(saDatum(nou)), '1')
         localStorage.setItem('lastPopupDate', new Date().toISOString().slice(0, 10))
       } catch {}
-      setSkakel(deelSkakel(notaVanVandag()))
       window.__noodOop = true
       setOop(true)
     }
@@ -48,10 +48,10 @@ export default function NoodDeel({ isBesig }) {
   }, [isBesig])
 
   if (!oop) return null
-  const teks = deelTeks(skakel)
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
 
   async function kopieer() {
+    const teks = huidigeTeks()
     let ok = false
     try { await navigator.clipboard.writeText(teks); ok = true } catch {}
     if (!ok) {
@@ -65,7 +65,7 @@ export default function NoodDeel({ isBesig }) {
   }
 
   async function ander() {
-    try { await navigator.share({ text: teks }) } catch {}
+    try { await navigator.share({ text: huidigeTeks() }) } catch {}
   }
 
   return (
@@ -74,7 +74,8 @@ export default function NoodDeel({ isBesig }) {
         <h2 id="nd-kop" className="nd-kop">HELP ONS OM HOOP TE VERSPREI!</h2>
         <p className="nd-lyf">Omdat WhatsApp en Facebook tans probleme ondervind, ontvang duisende mense moontlik nie vandag hulle boodskap nie.</p>
         <p className="nd-lyf">Help ons deur vandag se boodskap per SMS met drie mense te deel.</p>
-        <a className="nd-sms" href={smsAdres(teks, ua)}>DEEL PER SMS</a>
+        <a className="nd-sms" href={smsAdres(huidigeTeks(), ua)}
+          onClick={e => { e.currentTarget.href = smsAdres(huidigeTeks(), ua) }}>DEEL PER SMS</a>
         <button type="button" className="nd-kopieer" onClick={kopieer}>
           {gekopieer ? '✓ Gekopieer — plak dit waar jy wil' : 'Kopieer die skakel'}
         </button>

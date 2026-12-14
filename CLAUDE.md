@@ -144,7 +144,7 @@ node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon d
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
-node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, 15 toetse
+node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 24 toetse
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3244,8 +3244,9 @@ per sms deel."* `NoodDeel.jsx` + `src/data/noodDeel.js` (suiwer, met toetse):
   (`noodDeel_<datum>`), ná 2,5s, en wag terwyl klank speel, Tyd met God, die
   radio, /english of 'n gedeelde skakel oop is;
 * "DEEL PER SMS" is 'n `sms:`-skakel (`sms:&body=` op iPhone, `sms:?body=` op
-  Android) met vandag se boodskap se `/hoop/<id>` (uit `cachedNotes`, anders
-  `/go`); plus "Kopieer die skakel" en, waar die foon dit kan, "Deel op 'n
+  Android) met vandag se boodskap se `/hoop/<id>` (`kiesNota`: die nuutste in
+  `cachedNotes`, maar net uit die laaste 48 uur — 'n foon wat dae laas oop was,
+  onthou 'n OU boodskap — anders `/go`), VARS gelees by die druk self; plus "Kopieer die skakel" en, waar die foon dit kan, "Deel op 'n
   ander manier";
 * dit merk die dag as GEVRA (`lastPopupDate`) en die installasie-uitklap wag
   totdat dit toe is — nooit twee vrae tegelyk nie.
