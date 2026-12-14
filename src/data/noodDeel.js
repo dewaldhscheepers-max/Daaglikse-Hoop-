@@ -8,9 +8,13 @@
    Suiwer: die klok en die berging kom van buite af. Die opspringer wys NET op
    die dae in `NOOD_DAE` (SA-tyd), EEN keer per foon. Is die dag verby, doen
    hierdie lêer niks meer nie — daar is niks om te onthou om af te skakel nie.
+
+   Dieselfde middag het WhatsApp weer gewerk en Dewald het gevra: *"Haal die
+   popup af whatsapp werk weer."* `NOOD_DAE` is dus LEEG; die kode bly vir die
+   volgende keer — sit net die datum terug.
    ──────────────────────────────────────────────────────────── */
 
-export const NOOD_DAE = ['2026-12-14']
+export const NOOD_DAE = []
 
 const SA_MS = 2 * 3600 * 1000
 
@@ -24,9 +28,9 @@ export function gesienSleutel(datum) { return 'noodDeel_' + datum }
 /* Mag die opspringer NOU wys? `gesien`: of hierdie foon hom vandag al gesien
    het. `besig`: iets anders is oop (klank, 'n gedeelde skakel, /english, die
    radio, Tyd met God) — dan wag hy. */
-export function magWys({ nou, gesien, besig }) {
+export function magWys({ nou, gesien, besig, dae = NOOD_DAE }) {
   if (!Number.isFinite(nou)) return false
-  if (!NOOD_DAE.includes(saDatum(nou))) return false
+  if (!dae.includes(saDatum(nou))) return false
   if (gesien) return false
   if (besig) return false
   return true

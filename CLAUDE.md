@@ -144,7 +144,7 @@ node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon d
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
-node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 24 toetse
+node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 25 toetse — AF sedert die middag
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3251,7 +3251,8 @@ per sms deel."* `NoodDeel.jsx` + `src/data/noodDeel.js` (suiwer, met toetse):
 * dit merk die dag as GEVRA (`lastPopupDate`) en die installasie-uitklap wag
   totdat dit toe is — nooit twee vrae tegelyk nie.
 
-Is die dag verby, doen dit niks meer nie. Kom daar weer so 'n dag, sit die
+Dieselfde middag het WhatsApp weer gewerk (*"Haal die popup af"*): `NOOD_DAE`
+is nou LEEG en die opspringer wys nêrens. Kom daar weer so 'n dag, sit die
 datum by `NOOD_DAE`. Blaaiertoets: `kykNoodDeel.mjs` (`page.clock`).
 
 ## Die afmeld-knoppie onder die weeklikse e-pos
