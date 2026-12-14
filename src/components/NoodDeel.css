@@ -1,0 +1,33 @@
+/* Geen transform of opacity op :active nie (die Android-reël), geen
+   backdrop-filter nie. Onder die skenk-vorms se 10000. */
+.nd {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(12, 10, 16, 0.72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.nd-kaart {
+  width: 100%; max-width: 400px; max-height: calc(100svh - 32px); overflow-y: auto;
+  background: #1d1b20; border: 1px solid #3a3640; border-radius: 22px;
+  padding: 26px 20px 16px; text-align: center; color: #f3eff6;
+}
+.nd-kop { font-size: 24px; line-height: 1.2; font-weight: 800; margin: 0 0 14px; letter-spacing: .3px; }
+.nd-lyf { font-size: 16px; line-height: 1.5; margin: 0 0 12px; color: #e6e1ea; }
+.nd-sms {
+  display: block; margin: 18px 0 10px; padding: 15px 12px; border-radius: 12px;
+  background: #2f6a46; color: #fff; font-weight: 800; font-size: 17px;
+  text-decoration: none; letter-spacing: .4px;
+}
+.nd-sms:active { background: #26573a; }
+.nd-kopieer, .nd-ander {
+  display: block; width: 100%; margin: 0 0 8px; padding: 12px; border-radius: 12px;
+  background: transparent; border: 1px solid #5a5562; color: #f3eff6;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.nd-kopieer:active, .nd-ander:active { background: #2a2730; }
+.nd-klein { font-size: 12px; color: #a39dab; margin: 6px 0 4px; }
+.nd-toe {
+  background: none; border: 0; color: #b9b3c1; font-size: 15px;
+  padding: 10px 16px; cursor: pointer;
+}
+.nd-toe:active { color: #fff; }

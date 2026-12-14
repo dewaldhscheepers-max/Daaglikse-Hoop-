@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import Luister from './screens/Luister'
 import BidSaam from './screens/BidSaam'
 import BidNou from './screens/BidNou'
@@ -69,6 +69,8 @@ import Reels from './screens/Reels'
 import { idUitPad as reelIdUitPad } from './data/reels'
 import { idUitPad as boekIdUitPad } from './data/boekSkakel'
 import { kinderBoekUitPad } from './data/kinderBoekSkakel'
+import NoodDeel from './components/NoodDeel'
+import { magWys as magNoodWys, gesienSleutel as noodSleutel, saDatum as noodDatum } from './data/noodDeel'
 import './App.css'
 
 function shouldShowSharePopup() {
@@ -231,6 +233,10 @@ export default function App() {
      `setTimeout` loop en nie 'n toestand sien wat intussen verander het nie. */
   const [hoopId, setHoopId] = useState(null)
   const hoopOopRef = useRef(false)
+  /* Die nood-deel wag terwyl iets anders oop is — dieselfde hekke as die
+     ander opspringers. 'n Vaste funksie, sodat NoodDeel se effek nie herbegin nie. */
+  const noodBesig = useCallback(() => !!(hoopOopRef.current || reelDeepRef.current || engelsOopRef.current
+    || radioOopRef.current || tmgOopRef.current || isPlayingRef.current), [])
 
   /* ── Twee opspringers mag NOOIT saam op die skerm wees nie ──
    *
@@ -375,7 +381,10 @@ export default function App() {
          weer elke 3s vir sowat 'n minuut. Dit het eers EEN keer gekyk en dan
          vir die dag opgegee — wie die app oopmaak en dadelik druk speel, is
          nooit gevra nie. Die dag word eers gemerk wanneer hy werklik wys. */
-      if (!isPlayingRef.current && !engelsOopRef.current) {
+      /* 14 Desember 2026: die nood-deel gaan voor — nooit twee vrae tegelyk. */
+      let nood = !!window.__noodOop
+      try { nood = nood || magNoodWys({ nou: Date.now(), gesien: !!localStorage.getItem(noodSleutel(noodDatum(Date.now()))), besig: false }) } catch {}
+      if (!isPlayingRef.current && !engelsOopRef.current && !nood) {
         setShowInstallPopup(true)
         localStorage.setItem('installPopupDate', today)
         return
@@ -2188,6 +2197,10 @@ export default function App() {
           installPrompt={installPrompt}
         />
       )}
+
+      {/* 14 Desember 2026: WhatsApp en Facebook af — deel per SMS. Net
+          vandag, een keer per foon; sien src/data/noodDeel.js. */}
+      <NoodDeel isBesig={noodBesig} />
 
       {radioOop && (
         <HoopRadio
