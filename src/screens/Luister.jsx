@@ -10,7 +10,7 @@ import HoopRadioKaart from '../components/HoopRadioKaart'
 import { merkGeluisterNou as tmgGeluister } from '../data/tydMetGodBerging'
 import { like as likeNota, leesGelike, GEBEURTENIS as LIKE_GEBEURTENIS } from '../data/notaLike'
 import VorigePrente from '../components/VorigePrente'
-import { groepeerPerReeks, notasVanReeks, reeksSleutel, telReekse, aantalInLys } from '../data/reekse'
+import { groepeerPerReeks, notasVanReeks, reeksSleutel, telReekse, aantalInLys, deelOrde, deelVan, sonderDeelVoorvoegsel } from '../data/reekse'
 import { hetKlank, GEEN_KLANK } from '../data/notaKlank'
 
 // ── Cache helpers (5-min TTL for first page of notes) ────────────────────────
@@ -128,7 +128,20 @@ function SearchIcon({ size = 18 }) {
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
-function MiniPlayer({ note, playing, progress, onToggle }) {
+
+/* "REEKS: JESUS EN DIE OORLOG… · DEEL 6" (Dewald, 19 Desember 2026). Die deel
+   is die boodskap se plek in sy reeks, oudste eerste, uit `deelOrde` — niks
+   gestoor nie, dus skuif dit vanself as een uitgevee word. Weet ons dit nie,
+   staan net die reeks: eerder geen nommer as 'n verkeerde een. */
+function reeksEtiket(series, deel) {
+  const naam = String(series || '').trim()
+  if (!naam) return ''
+  /* "· DEEL 10" breek nooit op twee reëls nie: op 'n smal foon het "DEEL" en
+     "10" elk alleen op 'n reël beland. */
+  return <>REEKS: {naam}{deel ? <span style={{ whiteSpace: 'nowrap' }}> · DEEL {deel}</span> : null}</>
+}
+
+function MiniPlayer({ note, deel, playing, progress, onToggle }) {
   if (!note) return null
   return (
     <div className="mini-player">
@@ -147,8 +160,8 @@ function MiniPlayer({ note, playing, progress, onToggle }) {
         {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
       </button>
       <div className="mini-info">
-        <span className="mini-title">{note.title}</span>
-        <span className="mini-series">{note.series}</span>
+        <span className="mini-title">{sonderDeelVoorvoegsel(note.title)}</span>
+        <span className="mini-series">{reeksEtiket(note.series, deel)}</span>
       </div>
       <div className="mini-bar">
         <div className="mini-fill" style={{ width: `${progress * 100}%` }} />
@@ -157,7 +170,7 @@ function MiniPlayer({ note, playing, progress, onToggle }) {
   )
 }
 
-function NoteRow({ note, playing, onToggle, liked, likeCount, onLike, bookmarked, onBookmark, onShare }) {
+function NoteRow({ note, deel, playing, onToggle, liked, likeCount, onLike, bookmarked, onBookmark, onShare }) {
   return (
     <div className="note-row">
       <div className="note-top">
@@ -167,9 +180,9 @@ function NoteRow({ note, playing, onToggle, liked, likeCount, onLike, bookmarked
           </svg>
         </div>
         <div className="note-info">
-          <span className="note-title">{note.title}</span>
+          <span className="note-title">{sonderDeelVoorvoegsel(note.title)}</span>
           {note.scripture && <span className="note-scripture">{note.scripture}</span>}
-          {note.series    && <span className="note-series">{note.series}</span>}
+          {note.series    && <span className="note-series">{reeksEtiket(note.series, deel)}</span>}
         </div>
         <div className="note-right">
           {note.lengthSeconds > 0 && <span className="note-length">{fmtTime(note.lengthSeconds)}</span>}
@@ -275,6 +288,11 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
   const [reeksTellings, setReeksTellings] = useState(() => {
     try { return JSON.parse(localStorage.getItem('reeksTellingsKas') || 'null') } catch { return null }
   })
+  /* Elke reeks se volgorde (oudste eerste), vir "DEEL 6". Dieselfde versoek
+     as die tellings; die foon onthou dit sodat die nommers dadelik staan. */
+  const [reeksOrde, setReeksOrde] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('reeksOrdeKas') || 'null') } catch { return null }
+  })
   useEffect(() => {
     let dood = false
     fetch('/api/reeks-tellings')
@@ -283,6 +301,10 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
         if (dood || !d || !d.tellings || typeof d.tellings !== 'object') return
         setReeksTellings(d.tellings)
         try { localStorage.setItem('reeksTellingsKas', JSON.stringify(d.tellings)) } catch {}
+        if (d.orde && typeof d.orde === 'object') {
+          setReeksOrde(d.orde)
+          try { localStorage.setItem('reeksOrdeKas', JSON.stringify(d.orde)) } catch {}
+        }
       })
       .catch(() => {})
     return () => { dood = true }
@@ -559,7 +581,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
        speelknoppie (Dewald, 3 Desember 2026). */
     if (window.__hoopRadioOop) return
     navigator.mediaSession.metadata = new MediaMetadata({
-      title:  activeNote.title  || 'Daaglikse Hoop',
+      title:  sonderDeelVoorvoegsel(activeNote.title) || 'Daaglikse Hoop',
       artist: 'Dewald Scheepers',
       album:  activeNote.series || 'Daaglikse Hoop',
       artwork: [
@@ -1281,6 +1303,10 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
   /* Die hele versameling, sodra dit gelaai is (soek of "Sien al"), is die
      eerlikste telling; anders die bediener s'n. */
   const tellings = allNotes.length > 0 ? telReekse(allNotes) : reeksTellings
+  /* Die deelnommers: uit die hele versameling as dit gelaai is (die eerlikste),
+     anders die bediener s'n. */
+  const orde = allNotes.length > 0 ? deelOrde(allNotes) : reeksOrde
+  const deelVir = n => deelVan(orde, n)
   const vandagSleutel = reeksSleutel(today && today.series)
   function wisselHeleReeks(sleutel) {
     const oop = !heleReeks[sleutel]
@@ -1314,7 +1340,10 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
           {/* Dewald, 21 November 2026: daar moet uitdruklik "Vandag se boodskap"
               staan — anders weet 'n nuwe mens nie dat dit elke dag nuut is nie. */}
           <div className="hero-vandag">Vandag se boodskap</div>
-          <div className="hero-song-title">{today.title}</div>
+          {today.series && (
+            <div className="hero-reeks">{reeksEtiket(today.series, deelVir(today))}</div>
+          )}
+          <div className="hero-song-title">{sonderDeelVoorvoegsel(today.title)}</div>
           {today.scripture && <div className="hero-song-ref">{today.scripture}</div>}
           {playCount >= 10 && <div className="hero-play-count">🎧 {playCount} keer geluister</div>}
           <div className="hero-progress">
@@ -1460,6 +1489,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
                 <div className="search-count">{results.length} resultate</div>
                 {results.map(note => (
                   <NoteRow
+                    deel={deelVir(note)}
                     key={note.id}
                     note={note}
                     playing={playing && activeId === note.id}
@@ -1493,7 +1523,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
                   return (
                   <div key={groep.sleutel || 'geen'} className="series-group">
                     <div className="series-label-row">
-                      <span className="series-label">{groep.naam}</span>
+                      <span className="series-label">{groep.sleutel ? `REEKS: ${groep.naam}` : groep.naam}</span>
                       {isRustelose && (
                         <span className="series-gewild-badge">GEWILDE REEKS</span>
                       )}
@@ -1503,6 +1533,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
                     )}
                     {wys.map(note => (
                       <NoteRow
+                        deel={deelVir(note)}
                         key={note.id}
                         note={note}
                         playing={playing && activeId === note.id}
@@ -1548,6 +1579,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
             </div>
             {savedList.map(note => (
               <NoteRow
+                deel={deelVir(note)}
                 key={note.id}
                 note={note}
                 playing={playing && activeId === note.id}
@@ -1615,7 +1647,7 @@ export default function Luister({ onPlayingChange, installBanner, onAdminAccess,
           balkie — `elapsed` is dan bo nul, en dit is juis die mens wat hom
           nodig het om weer te begin. */}
       {activeNote && activeId !== today.id && (playing || elapsed > 0) && (
-        <MiniPlayer note={activeNote} playing={playing} progress={progress} onToggle={() => toggle(activeNote)} />
+        <MiniPlayer note={activeNote} deel={activeNote ? deelVir(activeNote) : null} playing={playing} progress={progress} onToggle={() => toggle(activeNote)} />
       )}
 
 

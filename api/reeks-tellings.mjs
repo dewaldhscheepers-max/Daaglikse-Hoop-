@@ -1,6 +1,7 @@
 /* ── Hoeveel boodskappe elke reeks op Luister het ──
  *
- *   GET /api/reeks-tellings  →  { tellings: { "<reeks-sleutel>": 12, ... } }
+ *   GET /api/reeks-tellings  →  { tellings: { "<reeks-sleutel>": 12, ... },
+ *                                 orde: { "<reeks-sleutel>": [id, …] } }
  *
  * Geen geheim; net heelgetalle per reeksnaam, wat in elk geval op Luister
  * staan. Luister wys die nuutste 20 boodskappe en "📚 Sien al n boodskappe in
@@ -17,7 +18,7 @@
  * Die tel self is `telReekse` (src/data/reekse.js) — dieselfde sleutel as die
  * groepering, dus tel "RUSTELOSE GEDAGTES" en "Rustelose gedagtes" saam. */
 import { lysDokke } from './_sorgFirestore.mjs'
-import { telReekse } from '../src/data/reekse.js'
+import { telReekse, deelOrde } from '../src/data/reekse.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -27,7 +28,10 @@ export default async function handler(req, res) {
   try {
     const notas = await lysDokke('notes', { grootte: 300, maks: 5000 })
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800')
-    return res.status(200).json({ tellings: telReekse(notas) })
+    /* `orde`: elke reeks se nota-id's, oudste eerste — die "DEEL 6" op Luister
+       (19 Des 2026). Net id's; die titels en alles anders staan reeds op die
+       skerm. */
+    return res.status(200).json({ tellings: telReekse(notas), orde: deelOrde(notas) })
   } catch (e) {
     console.warn('[reeks-tellings] kon nie lees nie:', e.message)
     res.setHeader('Cache-Control', 'no-store')

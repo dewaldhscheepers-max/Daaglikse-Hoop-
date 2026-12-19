@@ -120,3 +120,77 @@ export function aantalInLys(tellings, sleutel, vandagSleutel) {
   if (!Number.isInteger(n) || n < 0) return null
   return Math.max(0, n - (vandagSleutel === sleutel ? 1 : 0))
 }
+
+/* ── "REEKS: … · DEEL 6" en die titel sonder sy ou nommer ──
+ *
+ * Dewald, 19 Desember 2026: *"Reeks naam plus die deel... en die dag en deel
+ * voor titels verwyder."* En: *"Elke keer as ek i boodskap oplaai tel dit by.
+ * Deel 1 deel 2 deel 3"* — *"as ek een delete dan skyf die ander een net af."*
+ *
+ * Die nommer word dus NÊRENS gestoor nie. Dit is die boodskap se plek in sy
+ * reeks, oudste eerste, op die datum waarop dit gepubliseer is. Vee hy een uit,
+ * skuif die res vanself; laai hy een op, word dit die volgende deel.
+ *
+ * Die titel in Firestore bly presies soos hy dit getik het. Net die SKERM los
+ * 'n ou "DAG 8 -" of "Deel 3." aan die BEGIN weg — die radio, gedeelde skakels
+ * en gestoorde boodskappe raak niks, en dit is omkeerbaar met een commit. */
+
+/* Die oomblik waarop 'n nota gepubliseer is, in ms. `publishedAt` kom in vier
+   vorms: 'n Firestore-Timestamp (die SDK), `{seconds}` (uit localStorage), 'n
+   ISO-string (die bediener) of 'n getal. Ontbreek dit, die id se `_<13 syfers>`
+   (die oplaai-tyd). */
+export function notaMs(n) {
+  if (!n) return NaN
+  const p = n.publishedAt
+  if (p != null) {
+    if (typeof p.toMillis === 'function') { const v = p.toMillis(); if (Number.isFinite(v)) return v }
+    if (typeof p === 'object' && Number.isFinite(p.seconds)) return p.seconds * 1000 + Math.floor((p.nanoseconds || 0) / 1e6)
+    if (typeof p === 'number' && Number.isFinite(p)) return p
+    if (typeof p === 'string') { const v = Date.parse(p); if (Number.isFinite(v)) return v }
+    if (p instanceof Date && Number.isFinite(p.getTime())) return p.getTime()
+  }
+  const m = String(n.id || '').match(/_(\d{13})$/)
+  return m ? Number(m[1]) : NaN
+}
+
+/* Elke reeks se nota-id's, OUDSTE eerste: { "<reeks-sleutel>": [id, …] }.
+   Gelyke datums val terug op die id se oplaai-tyd, dan op die id self, sodat
+   elke foon en die bediener presies dieselfde volgorde kry. 'n Nota sonder 'n
+   bruikbare tyd kry geen plek nie (eerder geen nommer as 'n verkeerde een). */
+export function deelOrde(notas) {
+  const per = {}
+  for (const n of Array.isArray(notas) ? notas : []) {
+    if (!n || !n.id) continue
+    const s = reeksSleutel(n.series)
+    const ms = notaMs(n)
+    if (!s || !Number.isFinite(ms)) continue
+    ;(per[s] = per[s] || []).push({ id: String(n.id), ms, op: notaMs({ id: n.id }) })
+  }
+  const uit = {}
+  for (const s of Object.keys(per)) {
+    uit[s] = per[s]
+      .sort((a, b) => (a.ms - b.ms) || ((a.op || 0) - (b.op || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map(x => x.id)
+  }
+  return uit
+}
+
+/* Die nota se deelnommer (1, 2, 3…), of null as ons dit nie weet nie. */
+export function deelVan(orde, nota) {
+  if (!orde || typeof orde !== 'object' || !nota || !nota.id) return null
+  const lys = orde[reeksSleutel(nota.series)]
+  if (!Array.isArray(lys)) return null
+  const i = lys.indexOf(String(nota.id))
+  return i >= 0 ? i + 1 : null
+}
+
+/* "DAG 8 - SLEUTEL 3: STORT JOU HART UIT" → "SLEUTEL 3: STORT JOU HART UIT".
+   Net 'n NOMMER AAN DIE BEGIN, met 'n skeiding daarna: "Daai deel van jou…" en
+   "Wanneer Jou Reus Elke Dag Skree" bly onaangeraak. Bly daar niks oor nie,
+   bly die titel soos hy is. */
+const DEEL_VOOR = /^\s*(?:dag|deel)\s+\d+(?:\s*(?:en|&|tot|-|–|—)\s*\d+)?\s*[-–—.:,]\s*/i
+export function sonderDeelVoorvoegsel(titel) {
+  const t = String(titel == null ? '' : titel)
+  const rest = t.replace(DEEL_VOOR, '')
+  return rest === t || !rest.trim() ? t : rest
+}

@@ -106,5 +106,49 @@ console.log('\n── Hoeveel boodskappe elke reeks het ──')
   is('nooit negatief', aantalInLys({ x: 0 }, 'x', 'x'), 0)
 }
 
+{
+  // ── Deel-nommers en die titel sonder sy ou nommer (19 Des 2026) ──
+  const { notaMs, deelOrde, deelVan, sonderDeelVoorvoegsel } = await import('./reekse.js')
+  is('ms uit Timestamp', notaMs({ publishedAt: { toMillis: () => 5 } }), 5)
+  is('ms uit {seconds}', notaMs({ publishedAt: { seconds: 2, nanoseconds: 5e8 } }), 2500)
+  is('ms uit ISO', notaMs({ publishedAt: '2026-02-06T04:00:00Z' }), Date.UTC(2026, 1, 6, 4))
+  is('ms uit id', notaMs({ id: 'X_1780058354383' }), 1780058354383)
+  is('geen tyd', Number.isNaN(notaMs({ id: 'x' })), true)
+  const n = (id, d, series = 'Angs Detox') => ({ id, series, publishedAt: d })
+  const lys = [n('c', '2026-02-07'), n('a', '2026-02-05'), n('b', '2026-02-06'), n('x', '2026-01-01', 'Ander'), n('z', '2026-01-02', ''), { id: 'geen', series: 'Angs Detox' }]
+  const o = deelOrde(lys)
+  is('oudste eerste', o['angs detox'], ['a', 'b', 'c'])
+  is('net reekse', Object.keys(o).sort(), ['ander', 'angs detox'])
+  is('deel 1', deelVan(o, lys[1]), 1)
+  is('deel 3', deelVan(o, lys[0]), 3)
+  is('kas tel nie', deelVan(o, { id: 'b', series: 'ANGS  DETOX' }), 2)
+  is('onbekend = null', deelVan(o, { id: 'q', series: 'Angs Detox' }), null)
+  is('geen orde = null', deelVan(null, lys[0]), null)
+  is('sonder reeks = null', deelVan(o, lys[4]), null)
+  // Uitvee: die res skuif af
+  is('uitvee skuif af', deelVan(deelOrde(lys.filter(x => x.id !== 'a')), lys[0]), 2)
+  // Bylaai: word die volgende deel
+  is('nuwe word laaste', deelVan(deelOrde([...lys, n('d', '2026-02-08')]), { id: 'd', series: 'Angs Detox' }), 4)
+  // Volgorde van die invoer maak nie saak nie
+  is('dieselfde orde ongeag invoer', deelOrde([...lys].reverse())['angs detox'], ['a', 'b', 'c'])
+  // Gelyke datums: id se oplaai-tyd, dan die id
+  is('gelyk: oplaai-tyd', deelOrde([n('B_1780000000002', '2026-01-01'), n('A_1780000000001', '2026-01-01')])['angs detox'], ['A_1780000000001', 'B_1780000000002'])
+
+  const T = sonderDeelVoorvoegsel
+  is('DAG 8 -', T('DAG 8 - SLEUTEL 3: STORT JOU HART UIT VOOR GOD'), 'SLEUTEL 3: STORT JOU HART UIT VOOR GOD')
+  is('Dag 14 -', T('Dag 14 - Sleutel 6: Bid en Dank'), 'Sleutel 6: Bid en Dank')
+  is('DAG 4 —', T('DAG 4 — SLEUTEL 1: PRAAT MET IEMAND'), 'SLEUTEL 1: PRAAT MET IEMAND')
+  is('DAG 16 en 17 -', T('DAG 16 en 17 - Sleutel 7: WERP JOU LAS OP GOD'), 'Sleutel 7: WERP JOU LAS OP GOD')
+  is('Deel 3.', T('Deel 3. ANGS DETOX'), 'ANGS DETOX')
+  is('Deel 1. ander naam', T('Deel 1. JOU HART EN GEDAGTES'), 'JOU HART EN GEDAGTES')
+  is('gewone woord: deel', T('Daai deel van jou wat jy wegsteek'), 'Daai deel van jou wat jy wegsteek')
+  is('gewone woord: dag', T('Wanneer Jou Reus Elke Dag Skree'), 'Wanneer Jou Reus Elke Dag Skree')
+  is('gewone woord: Deel van', T("SOMMIGE MENSE WAS DEEL VAN 'N SEISOEN"), "SOMMIGE MENSE WAS DEEL VAN 'N SEISOEN")
+  is('Dag sonder nommer', T('Dag van genade'), 'Dag van genade')
+  is('nommer sonder skeiding bly', T('Deel 3 ANGS'), 'Deel 3 ANGS')
+  is('niks oor nie: bly', T('Deel 3.'), 'Deel 3.')
+  is('leeg', T(undefined), '')
+}
+
 console.log(`\n${reg} reg, ${val} vals\n`)
 process.exit(val ? 1 : 0)

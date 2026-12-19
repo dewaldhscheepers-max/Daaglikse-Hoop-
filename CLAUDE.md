@@ -85,7 +85,7 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
-node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings, 48 toetse
+node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
 node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (ook die ou /go/-vorm), 17 toetse
 node src/data/vjChatPrent.toets.mjs           # watter adres agter die groepchat mag staan, 23 toetse
@@ -1488,6 +1488,18 @@ die knoppie sê **"📚 Sien al 6 boodskappe in hierdie reeks"** net as
 (bediener af, geen kas), is daar GEEN knoppie. Blaaiertoets:
 `kykReeks.mjs` (vals `firebase/firestore` + `../firebase` deur
 `node_modules/.toets/reeks.config.mjs`).
+
+**"REEKS: … · DEEL 6" en die titel sonder sy ou nommer.** Dewald, 19 Desember
+2026: *"Reeks naam plus die deel... en die dag en deel voor titels verwyder"*,
+en *"as ek een delete dan skyf die ander een net af."* Die deelnommer word
+NÊRENS gestoor nie: dit is die nota se plek in sy reeks, oudste eerste op
+`publishedAt` (`deelOrde`/`deelVan` in reekse.js). `/api/reeks-tellings` stuur
+`orde` (net id's) saam; is die hele versameling gelaai, tel Luister self. Weet
+ons die plek nie (die rand se kas is ouer as 'n nuwe nota), staan net "REEKS:"
+— nooit 'n verkeerde nommer. `sonderDeelVoorvoegsel` haal net 'n NOMMER AAN DIE
+BEGIN weg ("DAG 8 -", "Deel 3.", "DAG 16 en 17 -"); "Elke Dag" en "deel van"
+bly. Die titels in Firestore is NIE aangeraak nie — net die skerm (hero, kaarte,
+speelbalkie, sluitskerm). Blaaiertoets: `kykReeksDeel.mjs`.
 
 `Bybel.jsx` se eie `ontleedVerwysing` kan NIE 'n reeks lees nie. Gee 'n mens
 hom "Matteus 6:25-34", kry hy `null` en die knoppie doen niks. Daarom staan
