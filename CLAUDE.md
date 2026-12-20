@@ -144,6 +144,7 @@ node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon d
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
+node src/data/steunInhoud.toets.mjs            # /support + die maandelikse opspringer: die 12 getuienisse, geen bedrae, die deelvoorskou, 16 toetse
 node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 25 toetse — AF sedert die middag
 ```
 
@@ -3245,6 +3246,42 @@ Blaaiertoetse: `kykRadio.mjs` (vals eindpunt, stil WAV's; lees die volgorde wat
 werklik gespeel het, pouse, terug, leeg, stukkend, en die `/radio`-pad) en
 `kykRadioProgram.mjs` (tema op die lug, later vandag, geen tyd, en die admin se
 tema-blok en tydveld).
+
+## /support en die maandelikse opspringer: Dewald se verhaal met 12 getuienisse
+
+Dewald, 20 Desember 2026: al twaalf getuienisse in die opspringer EN op
+/support, *"ons wil mense regtig motiveer om meer te skenk"*, en *"Alles moet
+maklik werk sodat oumense nie vashaak nie."*
+
+* **Een bron, een komponent:** `src/data/steunInhoud.js` (Dewald se teks woord
+  vir woord — moenie dit verander nie) en `SteunVerhaal.jsx` (`modus`
+  'opspringer' of 'blad'). `Steun.jsx` is nou net die blad-omhulsel.
+* **Die twee knoppies staan BO**, voor die getuienisse; "Maak toe ✕" sit in 'n
+  sticky kop; sodra die knoppies van die skerm af is, verskyn 'n swewende
+  "Skenk nou ↑" wat net terug rol (kies niks). "SKENK NOU ↑" onderaan doen
+  dieselfde. Groot (18px+), donker, linksbelyn, ligte grond.
+* **Die opspringer sit op z-index 9000**, ONDER die bydraevorms (10000): 'n
+  knoppie merk die siklus se kans as gebruik (`merkSkenkVraGesien`) maar laat
+  die opspringer oop, sodat wie die vorm toemaak, terug is waar sy was. Die
+  SKEDULE is onveranderd (`vensterVir`: die 25ste tot maandeinde, en die
+  2de/3de) — Dewald se spesifikasie het "22ste tot 7de" gesê, maar dit was
+  nooit die skedule nie; vra hom voordat dit verander.
+* **Geen opspringer oor /support nie** (`wysSteunRef`).
+* **/support#getuienisse** spring reguit na die getuienisse; die
+  sessionStorage-vlag `steun_versoek` dra `'getuienisse'` oor 'n herlaai heen.
+  Die kaartjies se "Lees 'n paar getuienisse →" (`DonationCard`, net Afrikaans)
+  waai `open-steun` en maak dieselfde blad BO-OOR die skerm oop; die foon se
+  terug-knoppie maak toe en die skerm agter is op dieselfde plek.
+* **Die deelvoorskou:** `/support` gaan deur `api/steun-voorskou.js`, wat die
+  egte index.html haal en og-etikette insit ("Help my om Daaglikse Hoop gratis
+  te hou", `notification-image.jpg`). Misluk dit: 302 na `/?support=1`.
+* **Toestemming:** net getuienisse waarvan die skrywer ja gesê het vir openbare
+  fondsinsameling. Haal 'n inskrywing uit `GETUIENISSE` en dit verdwyn op albei
+  plekke.
+
+Blaaiertoets: `kykSteun.mjs` (40 metings: /support, #getuienisse, herlaai, die
+kaart-skakel en terug, die opspringer op 26 Des / 2 Jan / 15 Des, die vorm
+bo-oor en terug, 320px en vergrote teks).
 
 ## Die nood-deel van 14 Desember 2026
 

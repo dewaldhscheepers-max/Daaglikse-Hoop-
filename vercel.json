@@ -66,6 +66,10 @@
       "dest": "/api/$1"
     },
     {
+      "src": "/support/?",
+      "dest": "/api/steun-voorskou"
+    },
+    {
       "src": "/go",
       "dest": "/go.html"
     },

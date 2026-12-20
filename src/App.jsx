@@ -16,7 +16,7 @@ import HoopOntvang from './screens/HoopOntvang'
 import { idUitPad as hoopIdUitPad } from './data/hoopSkakel'
 import { SLEUTEL as TMG_SLEUTEL, dagSleutel as tmgDag, leegStaat as tmgLeeg, rolDag as tmgRol, magVraGeld } from './data/tydMetGod'
 import { naTydMetGod } from './data/tmgPopup'
-import { DonationPopup, EbookPopup, InstallPopup, SharePopup, KennisgewingPopup, KennisgewingStappe } from './components/Popups'
+import { EbookPopup, InstallPopup, SharePopup, KennisgewingPopup, KennisgewingStappe } from './components/Popups'
 import InstallHelp from './components/InstallHelp'
 import { BOOKS } from './data/books'
 import { kiesBoek } from './data/eboekPopup'
@@ -42,6 +42,7 @@ import SeerNaVryheid from './screens/SeerNaVryheid'
 import Vredepad from './screens/Vredepad'
 import HoopVennoot from './screens/HoopVennoot'
 import Steun from './screens/Steun'
+import SteunVerhaal from './components/SteunVerhaal'
 import LeuensDuiwel from './screens/LeuensDuiwel'
 import BybelMaklikGemaak from './screens/BybelMaklikGemaak'
 import WanneerAngsToeslaan from './screens/WanneerAngsToeslaan'
@@ -157,6 +158,10 @@ export default function App() {
   const [showVredepad, setShowVredepad]           = useState(false)
   const [showHoopVennoot, setShowHoopVennoot]     = useState(false)
   const [wysSteun, setWysSteun]                   = useState(false)
+  /* 'getuienisse' = /support#getuienisse of die kaartjies se "Lees 'n paar
+     getuienisse →": die blad spring reguit na daardie afdeling. */
+  const [steunBegin, setSteunBegin]               = useState(null)
+  const wysSteunRef = useRef(false)
   /* Die Engelse e-boekblad (/english) — 'n volskerm-oorname, soos HoopOntvang. */
   const [engelsOop, setEngelsOop]                 = useState(false)
   /* Vir die opspringers wat uit 'n tydhouer loop. Op /english mag GEEN
@@ -458,6 +463,9 @@ export default function App() {
       /* Op /english: die Afrikaanse e-boek- of donasie-opspringer sou agter die
          Engelse blad sit, ongesiens, en die dag se vraag verbruik. */
       if (engelsOopRef.current || radioOopRef.current) return
+      /* Wie /support self oopgemaak het, sien reeds die hele verhaal; die
+         maandelikse venster sou dit net herhaal (Dewald, 20 Des 2026). */
+      if (wysSteunRef.current) return
       /* Die voer is oop (haar eie app, haar eie oortjie). 'n Donasievraag oor 'n
          video word weggedruk sonder dat iemand hom lees — en dan is daardie
          vraag vir vandag verbruik. Hy WAG, net soos terwyl klank speel. */
@@ -486,12 +494,7 @@ export default function App() {
       seen.push(activePopup.book.id)
       localStorage.setItem('seenEbooks', JSON.stringify(seen))
     } else if (activePopup?.type === 'donation') {
-      localStorage.setItem('lastPopupDate', today)
-      const sw = getSkenkWindow()
-      if (sw) {
-        const key = sw.chance === 1 ? 'skenkChance1' : 'skenkChance2'
-        localStorage.setItem(key, sw.cycleId)
-      }
+      merkSkenkVraGesien()
     } else if (activePopup?.type === 'share') {
       localStorage.setItem('sharePopupLastShownDate', today)
     }
@@ -509,13 +512,28 @@ export default function App() {
      Maandelikse Hoop-Vennoot of Eenmalige bydrae." Aan die einde van 'n
      maand — wanneer mense besluit om te gee — moes hierdie opspringer die
      maandelikse opsie glad nie gewys het nie. */
+  /* Die maandelikse venster is GESIEN: vandag geen ander opspringer nie, en
+     hierdie kans van die siklus is gebruik. Apart van toemaak, want 'n
+     bydraeknoppie maak die vorm BO-OOR die venster oop (Dewald se spesifikasie:
+     wie die vorm toemaak, kom sonder oorvleuelende vensters terug). */
+  function merkSkenkVraGesien() {
+    try {
+      localStorage.setItem('lastPopupDate', new Date().toISOString().slice(0, 10))
+      const sw = getSkenkWindow()
+      if (sw) {
+        const key = sw.chance === 1 ? 'skenkChance1' : 'skenkChance2'
+        localStorage.setItem(key, sw.cycleId)
+      }
+    } catch {}
+  }
+
   function handleDonationOnce() {
-    dismissPopup()
+    merkSkenkVraGesien()
     setDonation(true)
   }
 
   function handleDonationMonthly() {
-    dismissPopup()
+    merkSkenkVraGesien()
     setShowHoopVennoot(true)
   }
 
@@ -1115,12 +1133,32 @@ export default function App() {
 
          Die vlag oorleef die herlaai; ons vee dit uit wanneer die mens die
          blad toemaak. */
+      /* /support#getuienisse spring reguit na die getuienisse; die vlag onthou
+         dit oor 'n herlaai heen ('getuienisse' in plaas van '1'). */
+      const hash = (window.location.hash || '').toLowerCase()
       if (perPad || perVraag) {
-        sessionStorage.setItem('steun_versoek', '1')
+        sessionStorage.setItem('steun_versoek', hash === '#getuienisse' ? 'getuienisse' : '1')
         window.history.replaceState({}, '', '/')
       }
-      if (sessionStorage.getItem('steun_versoek') === '1') setWysSteun(true)
+      const versoek = sessionStorage.getItem('steun_versoek')
+      if (versoek === '1' || versoek === 'getuienisse') {
+        setSteunBegin(versoek === 'getuienisse' ? 'getuienisse' : null)
+        setWysSteun(true)
+      }
     } catch {}
+  }, [])
+
+  /* "Lees 'n paar getuienisse →" op die donasie-kaartjies: dieselfde blad as
+     /support#getuienisse, BO-OOR die huidige skerm — die skerm agter bly
+     staan, dus is "Maak toe" of die foon se terug-knoppie reg terug op
+     dieselfde plek. */
+  useEffect(() => {
+    function onOpen(e) {
+      setSteunBegin(e?.detail?.begin === 'getuienisse' ? 'getuienisse' : null)
+      setWysSteun(true)
+    }
+    window.addEventListener('open-steun', onOpen)
+    return () => window.removeEventListener('open-steun', onOpen)
   }, [])
 
   /* ── 'n Gedeelde Sorg-skakel ──
@@ -1877,6 +1915,7 @@ export default function App() {
   reelsOopRef.current = tab === 'reels'
   reelDeepRef.current = !!reelId
   engelsOopRef.current = engelsOop
+  wysSteunRef.current = wysSteun
   /* Net die SIGBARE radio hou die opspringers terug; 'n mens wat met die radio
      in die agtergrond deur die app blaai, is weer gewoon in die app. */
   radioOopRef.current = radioOop && !radioWeg
@@ -2119,7 +2158,7 @@ export default function App() {
       {showAdmin    && <Admin onClose={() => setShowAdmin(false)} />}
       {/* Die steunblad sit onder die twee betaalvensters, sodat 'n mens
           daarheen kan gaan en weer terugkom sonder om dit te verloor. */}
-      {wysSteun     && <Steun onSluit={() => {
+      {wysSteun     && <Steun begin={steunBegin} onSluit={() => {
         setWysSteun(false)
         try { sessionStorage.removeItem('steun_versoek') } catch {}
       }} />}
@@ -2134,11 +2173,14 @@ export default function App() {
         />
       )}
 
+      {/* Die maandelikse venster is Dewald se volle verhaal met die twaalf
+          getuienisse (20 Des 2026) — dieselfde komponent as /support. */}
       {activePopup?.type === 'donation' && (
-        <DonationPopup
-          onMonthly={handleDonationMonthly}
-          onOnce={handleDonationOnce}
-          onClose={dismissPopup}
+        <SteunVerhaal
+          modus="opspringer"
+          onMaandeliks={handleDonationMonthly}
+          onEenmalig={handleDonationOnce}
+          onSluit={dismissPopup}
         />
       )}
 

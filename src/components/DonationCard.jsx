@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { kaartGesig, siklusVir, SIKLUS_SLEUTEL, VENNOOT_SLEUTEL } from '../data/skenkStatus'
+import { KAART_SKAKEL } from '../data/steunInhoud'
 import './DonationCard.css'
 
 /* Die donasie-kaart. Dit staan op Luister, Speel, Bid Nou, Bid Saam, Sorg,
@@ -181,6 +182,16 @@ export default function DonationCard({
       {fyn
         ? <p className="donation-card-fyn">{fyn}</p>
         : !knop && <p className="donation-card-fyn">{w.geenFyn}</p>}
+      {/* "Lees 'n paar getuienisse →" (Dewald, 20 Desember 2026): ONDER die
+          twee knoppies, wat eerste bly. Dit maak /support#getuienisse BO-OOR
+          hierdie skerm oop, dus is "Maak toe" reg terug op dieselfde plek. Net
+          Afrikaans — die getuienisse is Afrikaans. */}
+      {taal === 'af' && (
+        <button type="button" className="donation-card-skakel"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-steun', { detail: { begin: 'getuienisse' } }))}>
+          {KAART_SKAKEL}
+        </button>
+      )}
     </div>
   )
 }
