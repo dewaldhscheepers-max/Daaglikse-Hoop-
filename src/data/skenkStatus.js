@@ -62,7 +62,11 @@ export const VENNOOT_SLEUTEL = 'skenkVennoot'
 
 /* Die eerste dag van 'n siklus, en die laaste. */
 export const SIKLUS_BEGIN = 25
-export const SIKLUS_EINDE = 3
+/* Die 4de, nie meer die 3de nie (Dewald, 20 Desember 2026: *"sodat ek die
+   meeste moontlike skenkings kan kry"*). Baie van die gehoor kry 'n
+   staatspensioen in die eerste dae van die maand; die tweede kans dek dus die
+   1ste tot die 4de. Die 22ste-24ste bly stil: dit is voor die salaris. */
+export const SIKLUS_EINDE = 4
 
 function maandNaam(jaar, maand0) {
   return `${jaar}-${String(maand0 + 1).padStart(2, '0')}`
@@ -100,7 +104,7 @@ export function vensterVir(nou) {
   if (isNaN(d.getTime())) return null
   const dag = d.getDate()
   if (dag >= SIKLUS_BEGIN) return { cycleId: siklusVir(d), chance: 1 }
-  if (dag === 2 || dag === 3) return { cycleId: siklusVir(d), chance: 2 }
+  if (dag >= 1 && dag <= SIKLUS_EINDE) return { cycleId: siklusVir(d), chance: 2 }
   return null
 }
 

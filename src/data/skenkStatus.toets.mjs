@@ -55,20 +55,24 @@ console.log('\n── FOUT 2: n skenking BUITE die venster tel ook ──')
      siklusVir(D(2026, 9, 10)) !== '', true)
 }
 
-console.log('\n── Die siklus loop van die 25ste tot die 3de ──')
+console.log('\n── Die siklus loop van die 25ste tot die 4de ──')
 {
   /* Een siklus, met die naam van die EERSTE maand, en twee vrae daaroor. */
   is('die 25ste September', siklusVir(D(2026, 9, 25)), '2026-09')
   is('die 30ste September', siklusVir(D(2026, 9, 30)), '2026-09')
   is('die 1ste Oktober is nog September s n', siklusVir(D(2026, 10, 1)), '2026-09')
   is('die 3de Oktober ook', siklusVir(D(2026, 10, 3)), '2026-09')
-  is('maar die 4de Oktober is n nuwe een', siklusVir(D(2026, 10, 4)), '2026-10')
+  is('die 4de Oktober ook (pensioendae)', siklusVir(D(2026, 10, 4)), '2026-09')
+  is('maar die 5de Oktober is n nuwe een', siklusVir(D(2026, 10, 5)), '2026-10')
 
   /* Die twee kanse is twee vrae oor DIESELFDE siklus. Een betaling maak albei
      stil — dit is hoekom die naam van die eerste maand kom. */
   is('kans 1 is die 25ste+', vensterVir(D(2026, 9, 26)), { cycleId: '2026-09', chance: 1 })
   is('kans 2 is die 2de', vensterVir(D(2026, 10, 2)), { cycleId: '2026-09', chance: 2 })
   is('en die 3de', vensterVir(D(2026, 10, 3)), { cycleId: '2026-09', chance: 2 })
+  is('kans 2 ook die 1ste', vensterVir(D(2026, 10, 1)), { cycleId: '2026-09', chance: 2 })
+  is('en die 4de', vensterVir(D(2026, 10, 4)), { cycleId: '2026-09', chance: 2 })
+  is('maar nie die 5de nie', vensterVir(D(2026, 10, 5)), null)
   is('dieselfde siklus, twee kanse',
      vensterVir(D(2026, 9, 26)).cycleId === vensterVir(D(2026, 10, 2)).cycleId, true)
 }
@@ -78,27 +82,29 @@ console.log('\n── Die jaarwending breek dit nie ──')
   is('die 2de Januarie hoort by Desember', siklusVir(D(2027, 1, 2)), '2026-12')
   is('en die venster ook', vensterVir(D(2027, 1, 2)), { cycleId: '2026-12', chance: 2 })
   is('die 25ste Desember', siklusVir(D(2026, 12, 25)), '2026-12')
-  is('die 4de Januarie is n nuwe siklus', siklusVir(D(2027, 1, 4)), '2027-01')
+  is('die 4de Januarie hoort nog by Desember', siklusVir(D(2027, 1, 4)), '2026-12')
+  is('die 5de Januarie is n nuwe siklus', siklusVir(D(2027, 1, 5)), '2027-01')
 }
 
 console.log('\n── Op watter dae word daar GEVRA ──')
 {
   const vra = []
   for (let d = 1; d <= 30; d++) if (vensterVir(D(2026, 9, d))) vra.push(d)
-  is('agt dae in September (30 dae)', vra, [2, 3, 25, 26, 27, 28, 29, 30])
+  is('tien dae in September (30 dae)', vra, [1, 2, 3, 4, 25, 26, 27, 28, 29, 30])
 
   /* Nege in n maand van 31. Die punt is watter dae STIL is — dit is presies
      die dae waarop n skenking voorheen vergeet is. */
   const okt = []
   for (let d = 1; d <= 31; d++) if (vensterVir(D(2026, 10, d))) okt.push(d)
-  is('nege dae in Oktober (31 dae)', okt, [2, 3, 25, 26, 27, 28, 29, 30, 31])
-  is('en 22 stil dae in Oktober', 31 - okt.length, 22)
+  is('elf dae in Oktober (31 dae)', okt, [1, 2, 3, 4, 25, 26, 27, 28, 29, 30, 31])
+  is('en 20 stil dae in Oktober', 31 - okt.length, 20)
   is('die 12de is stil', vensterVir(D(2026, 9, 12)), null)
   is('die 24ste ook', vensterVir(D(2026, 9, 24)), null)
-  is('die 1ste ook', vensterVir(D(2026, 9, 1)), null)
+  is('die 22ste ook (voor die salaris)', vensterVir(D(2026, 9, 22)), null)
+  is('die 5de ook', vensterVir(D(2026, 9, 5)), null)
 }
 
-console.log('\n── Die 1ste is stil, maar dit tel by die VORIGE siklus ──')
+console.log('\n── Die 1ste tel by die VORIGE siklus ──')
 {
   /* Iemand wat op die 1ste gee, het gister-ish gegee. Die 2de se vraag moet
      stil bly. */
@@ -137,7 +143,7 @@ console.log('\n── Die sleutels staan vas ──')
   is('die siklus-sleutel', SIKLUS_SLEUTEL, 'skenkPaid')
   is('die vennoot-sleutel', VENNOOT_SLEUTEL, 'skenkVennoot')
   is('die siklus begin op die 25ste', SIKLUS_BEGIN, 25)
-  is('en eindig op die 3de', SIKLUS_EINDE, 3)
+  is('en eindig op die 4de', SIKLUS_EINDE, 4)
 }
 
 console.log('\n── Die steun-kaart se DRIE gesigte ──')

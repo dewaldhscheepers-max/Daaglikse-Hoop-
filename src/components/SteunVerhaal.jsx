@@ -4,6 +4,7 @@ import {
   STEUN_ONDER_KNOPPIES, GETUIENIS_OPSKRIF, GETUIENIS_INLEIDING, GETUIENISSE,
   SLOT_OPSKRIF, SLOT_TEKS, SLOT_GROET, STEUN_KNOP_ONDERAAN, STEUN_DEEL_TITEL,
 } from '../data/steunInhoud'
+import { telSteun, onthouBron } from '../data/steunTel'
 import './SteunVerhaal.css'
 
 /* ── Die steun-verhaal: /support én die maandelikse opspringer ──
@@ -36,6 +37,24 @@ export default function SteunVerhaal({ modus = 'blad', begin = null, onMaandelik
   const getuienisRef = useRef(null)
   const [knoppiesWeg, setKnoppiesWeg] = useState(false)
   const [onderSigbaar, setOnderSigbaar] = useState(false)
+  const getelRef = useRef(false)
+
+  /* Die telling (net totale, sien steunMeet.js): een keer per oopmaak. Die
+     ref hou dit by een, ook as React se StrictMode die effek twee keer loop. */
+  useEffect(() => {
+    if (getelRef.current) return
+    getelRef.current = true
+    telSteun(modus === 'opspringer' ? 'opspringerGewys' : 'bladOop')
+  }, [modus])
+
+  function maandeliks() {
+    telSteun(`maandeliks_${modus}`); onthouBron(modus)
+    onMaandeliks && onMaandeliks()
+  }
+  function eenmalig() {
+    telSteun(`eenmalig_${modus}`); onthouBron(modus)
+    onEenmalig && onEenmalig()
+  }
 
   /* "Skenk nou ↑" swewend: net as die twee knoppies NIE op die skerm is nie,
      en ook nie wanneer die groot knoppie onderaan reeds sigbaar is nie (twee
@@ -81,10 +100,10 @@ export default function SteunVerhaal({ modus = 'blad', begin = null, onMaandelik
         {STEUN_INLEIDING.map((p, i) => <p key={i} className="sv-steun-p">{p}</p>)}
 
         <div className="sv-steun-knoppies" ref={knoppieRef}>
-          <button type="button" className="sv-steun-knop sv-steun-knop-maand" onClick={onMaandeliks}>
+          <button type="button" className="sv-steun-knop sv-steun-knop-maand" onClick={maandeliks}>
             {STEUN_KNOP_MAANDELIKS}
           </button>
-          <button type="button" className="sv-steun-knop sv-steun-knop-een" onClick={onEenmalig}>
+          <button type="button" className="sv-steun-knop sv-steun-knop-een" onClick={eenmalig}>
             {STEUN_KNOP_EENMALIG}
           </button>
           <p className="sv-steun-gratis">{STEUN_ONDER_KNOPPIES}</p>

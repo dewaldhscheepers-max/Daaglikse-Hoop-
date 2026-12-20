@@ -43,6 +43,7 @@ import Vredepad from './screens/Vredepad'
 import HoopVennoot from './screens/HoopVennoot'
 import Steun from './screens/Steun'
 import SteunVerhaal from './components/SteunVerhaal'
+import { telBetaling } from './data/steunTel'
 import LeuensDuiwel from './screens/LeuensDuiwel'
 import BybelMaklikGemaak from './screens/BybelMaklikGemaak'
 import WanneerAngsToeslaan from './screens/WanneerAngsToeslaan'
@@ -932,6 +933,9 @@ export default function App() {
         keepalive: true,
       }).catch(() => {})
     }
+    /* Kom die betaling van die skenk-blad of die maandelikse venster, tel dit
+       by daardie bron (net 'n totaal; sien steunMeet.js). */
+    if (status === 'success' && (type === 'donation' || type === 'subscription')) telBetaling()
     if (status === 'success') {
       if (en) {
         window.history.replaceState({}, '', '/english')

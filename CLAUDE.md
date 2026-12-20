@@ -145,6 +145,8 @@ node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na d
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
 node src/data/steunInhoud.toets.mjs            # /support + die maandelikse opspringer: die 12 getuienisse, geen bedrae, die deelvoorskou, 16 toetse
+node src/data/steunMeet.toets.mjs              # die skenk-blad se telling: witlys, per bron, nooit negatief, 10 toetse
+node src/data/skenkStatus.toets.mjs            # wie reeds gee + die skedule (25ste-maandeinde, 1ste-4de), 66 toetse
 node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 25 toetse — AF sedert die middag
 ```
 
@@ -3262,10 +3264,14 @@ maklik werk sodat oumense nie vashaak nie."*
   dieselfde. Groot (18px+), donker, linksbelyn, ligte grond.
 * **Die opspringer sit op z-index 9000**, ONDER die bydraevorms (10000): 'n
   knoppie merk die siklus se kans as gebruik (`merkSkenkVraGesien`) maar laat
-  die opspringer oop, sodat wie die vorm toemaak, terug is waar sy was. Die
-  SKEDULE is onveranderd (`vensterVir`: die 25ste tot maandeinde, en die
-  2de/3de) — Dewald se spesifikasie het "22ste tot 7de" gesê, maar dit was
-  nooit die skedule nie; vra hom voordat dit verander.
+  die opspringer oop, sodat wie die vorm toemaak, terug is waar sy was.
+* **Die SKEDULE: die 25ste tot maandeinde, en weer die 1ste tot die 4de**
+  (`vensterVir`, `SIKLUS_EINDE = 4`). Dewald: *"sodat ek die meeste moontlike
+  skenkings kan kry."* Die 25ste is salarisdag; die 1ste-4de is wanneer baie
+  van hierdie ouer gehoor hulle staatspensioen kry (was net die 2de/3de). Die
+  22ste-24ste bly stil (voor die salaris) en die 5de-7de ook (die geld is op).
+  Twee kanse per siklus bly — wie op die 25ste toemaak, kry die 1ste-4de nog
+  een.
 * **Geen opspringer oor /support nie** (`wysSteunRef`).
 * **/support#getuienisse** spring reguit na die getuienisse; die
   sessionStorage-vlag `steun_versoek` dra `'getuienisse'` oor 'n herlaai heen.
@@ -3279,8 +3285,16 @@ maklik werk sodat oumense nie vashaak nie."*
   fondsinsameling. Haal 'n inskrywing uit `GETUIENISSE` en dit verdwyn op albei
   plekke.
 
-Blaaiertoets: `kykSteun.mjs` (40 metings: /support, #getuienisse, herlaai, die
-kaart-skakel en terug, die opspringer op 26 Des / 2 Jan / 15 Des, die vorm
+* **Die telling** (`src/data/steunMeet.js`, `api/steun-tel.mjs`,
+  `tellers/steun` oor tien skerwe): `opspringerGewys`, `bladOop`,
+  `kaartGetuienisse`, en per bron (`opspringer`/`blad`) `maandeliks_`,
+  `eenmalig_` en `betaal_`. Net totale. 'n Betaling kry sy bron uit
+  `sessionStorage.steun_bron` (geskryf by die knoppie, gelees en uitgevee by
+  PayFast se suksesvolle terugkeer). Admin → 🕊️ Getuienisse → "📊 Werk die
+  skenk-blad?" (`SteunSyfers.jsx`), op 'n knoppie.
+
+Blaaiertoets: `kykSteun.mjs` (45 metings: /support, #getuienisse, herlaai, die
+kaart-skakel en terug, die opspringer op 26 Des / 1 Jan / 4 Jan wel, 5 Jan / 23 Des / 15 Des nie, die telling, die vorm
 bo-oor en terug, 320px en vergrote teks).
 
 ## Die nood-deel van 14 Desember 2026

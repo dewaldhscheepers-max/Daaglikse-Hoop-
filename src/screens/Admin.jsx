@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, Fragment } from 'react'
 import KinderAdmin from './KinderAdmin'
 import RadioAdmin from './RadioAdmin'
+import SteunSyfers from './SteunSyfers'
 import ReelsAdmin from './ReelsAdmin'
 import SorgAdmin from './SorgAdmin'
 import AdminGetuienisse from './AdminGetuienisse'
@@ -2142,7 +2143,7 @@ export default function Admin({ onClose }) {
             </div>
           )}
 
-          {activeTab === 'getuienis' && <AdminGetuienisse />}
+          {activeTab === 'getuienis' && <><SteunSyfers geheim={geheim} /><AdminGetuienisse /></>}
 
           {activeTab === 'video' && (
             <div className="admin-section">

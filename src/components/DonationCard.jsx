@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { kaartGesig, siklusVir, SIKLUS_SLEUTEL, VENNOOT_SLEUTEL } from '../data/skenkStatus'
 import { KAART_SKAKEL } from '../data/steunInhoud'
+import { telSteun } from '../data/steunTel'
 import './DonationCard.css'
 
 /* Die donasie-kaart. Dit staan op Luister, Speel, Bid Nou, Bid Saam, Sorg,
@@ -188,7 +189,7 @@ export default function DonationCard({
           Afrikaans — die getuienisse is Afrikaans. */}
       {taal === 'af' && (
         <button type="button" className="donation-card-skakel"
-          onClick={() => window.dispatchEvent(new CustomEvent('open-steun', { detail: { begin: 'getuienisse' } }))}>
+          onClick={() => { telSteun('kaartGetuienisse'); window.dispatchEvent(new CustomEvent('open-steun', { detail: { begin: 'getuienisse' } })) }}>
           {KAART_SKAKEL}
         </button>
       )}
