@@ -64,10 +64,40 @@ function reel(teks) {
 
 const P = 'color:#555;line-height:1.8;margin:0 0 16px;'
 
+/* ── 'n FOTO in die e-pos (Dewald, 20 Desember 2026) ──
+ *
+ * Die admin se "📷 Voeg 'n foto by" laai die prent na ons eie Storage en sit 'n
+ * reël in die boodskap:
+ *
+ *     FOTO: https://firebasestorage.googleapis.com/v0/b/daaglikse-hoop…
+ *     Ek en Hennie                      ← (opsioneel) die onderskrif
+ *
+ * Net ONS eie Storage-emmer word aanvaar. 'n Willekeurige adres in 'n e-pos aan
+ * duisende mense is 'n deur vir iemand anders se prent (of 'n spoorpixel). */
+const ONS_PRENT = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/daaglikse-hoop\.firebasestorage\.app\/o\/[^\s"'<>]+$/
+
+export function fotoParagraaf(paragraaf) {
+  const reels = String(paragraaf || '').trim().split('\n').map(r => r.trim())
+  const m = /^(?:📷\s*)?FOTO:\s*(\S+)$/i.exec(reels[0] || '')
+  if (!m || !ONS_PRENT.test(m[1])) return null
+  return { url: m[1], onderskrif: reels.slice(1).filter(Boolean).join(' ') }
+}
+
+/* Die reël wat die admin invoeg. */
+export function fotoReel(url) {
+  return `FOTO: ${url}`
+}
+
 export function paragraweHtml(body) {
   const stukke = String(body || '').trim().split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean)
   let eersteOpskrif = true
   return stukke.map((p, i) => {
+    const foto = fotoParagraaf(p)
+    if (foto) {
+      const alt = ontsnap(foto.onderskrif || 'Foto')
+      return `<img src="${ontsnap(foto.url)}" alt="${alt}" width="552" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:10px;margin:0 auto ${foto.onderskrif ? '8px' : '20px'};">`
+        + (foto.onderskrif ? `<p style="color:#777;font-size:14px;font-style:italic;text-align:center;line-height:1.5;margin:0 0 20px;">${reel(foto.onderskrif)}</p>` : '')
+    }
     if (isOpskrif(p)) {
       const titel = eersteOpskrif && i === 0
       eersteOpskrif = false

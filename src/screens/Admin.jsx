@@ -14,7 +14,7 @@ import { subscribeToNotifications, isSamsungBrowser } from '../firebase'
 import { BOOKS as STATIC_BOOKS } from '../data/books'
 import { isEngels } from '../data/engelsBoeke'
 import { isInkleur } from '../data/inkleurBoeke'
-import { bouEposHtml } from '../data/eposOpmaak'
+import { bouEposHtml, fotoReel } from '../data/eposOpmaak'
 import './Admin.css'
 import { reekseUit, stelReeksGelyk } from '../data/reekse'
 /* Die opspringer se boeklys hou ses uur. Laai Dewald 'n boek op, moet hy nie
@@ -233,6 +233,68 @@ export default function Admin({ onClose }) {
   const [bulkSubject,    setBulkSubject]    = useState('')
   const [bulkBody,       setBulkBody]       = useState('')
   const [eposVoorskou,   setEposVoorskou]   = useState(false)
+  /* 📷 'n Foto in die e-pos (Dewald, 20 Desember 2026). */
+  const [eposFotoBesig,  setEposFotoBesig]  = useState('')
+  const eposTeksRef  = useRef(null)
+  const eposFotoRef  = useRef(null)
+  /* Waar die wyser laas in die kassie was. Op 'n foon verloor die kassie sy
+     fokus sodra die knoppie gedruk word, dus word dit hier onthou. */
+  const eposWyserRef = useRef(null)
+
+  /* Verklein die foto op die foon VOORDAT dit oplaai: 'n foon se foto is 3-6 MB,
+     en duisende ontvangers sou dit elkeen moes aflaai. 1200px breed, JPEG 85%,
+     is skerp genoeg vir 'n e-pos en gewoonlik onder 250 KB. Die doek word nooit
+     gewys nie (net gebruik om te verklein). */
+  async function verkleinFoto(lêer) {
+    const url = URL.createObjectURL(lêer)
+    try {
+      const prent = await new Promise((klaar, fout) => { const i = new Image(); i.onload = () => klaar(i); i.onerror = fout; i.src = url })
+      const skaal = Math.min(1, 1200 / (prent.naturalWidth || 1200))
+      const w = Math.round((prent.naturalWidth || 1200) * skaal), h = Math.round((prent.naturalHeight || 800) * skaal)
+      const doek = document.createElement('canvas'); doek.width = w; doek.height = h
+      const k = doek.getContext('2d', { willReadFrequently: true })
+      k.fillStyle = '#ffffff'; k.fillRect(0, 0, w, h)
+      k.drawImage(prent, 0, 0, w, h)
+      const blob = await new Promise(klaar => doek.toBlob(klaar, 'image/jpeg', 0.85))
+      return blob || lêer
+    } finally { URL.revokeObjectURL(url) }
+  }
+
+  async function voegEposFotoBy(lêer) {
+    if (!lêer) return
+    if (!/^image\//.test(lêer.type || '')) { alert('Kies asseblief \'n foto.'); return }
+    setEposFotoBesig('Besig om die foto op te laai…')
+    try {
+      const blob = await verkleinFoto(lêer)
+      /* 'n EIE naam by elke oplaai: dieselfde naam is dieselfde skakel, en elke
+         kas hou die oue (dieselfde les as die nota-wallpaper). */
+      const sRef = ref(storage, `covers/epos_${Date.now()}.jpg`)
+      await new Promise((klaar, fout) => {
+        const taak = uploadBytesResumable(sRef, blob, { contentType: 'image/jpeg', cacheControl: 'public, max-age=31536000, immutable' })
+        taak.on('state_changed',
+          st => setEposFotoBesig(`Besig om die foto op te laai… ${Math.round(st.bytesTransferred / st.totalBytes * 100)}%`),
+          fout, klaar)
+      })
+      const url = await getDownloadURL(sRef)
+      /* Sit die FOTO-reël waar die wyser in die kassie staan (op sy eie
+         paragraaf), anders heel bo. */
+      setBulkBody(ou => {
+        /* Waar die wyser was; nooit gesit nie: ná die eerste paragraaf (die
+           titel), sodat die foto nie bo die titel beland nie. */
+        let plek = eposWyserRef.current
+        if (!Number.isFinite(plek) || plek > ou.length) {
+          const eerste = ou.search(/\n\s*\n/)
+          plek = eerste >= 0 ? eerste : ou.length
+        }
+        const voor = ou.slice(0, plek).replace(/\s+$/, '')
+        const na = ou.slice(plek).replace(/^\s+/, '')
+        return [voor, fotoReel(url), na].filter(Boolean).join('\n\n')
+      })
+      setEposFotoBesig('✓ Die foto is bygevoeg. Skryf die onderskrif (bv. "Ek en Hennie") op die reël direk onder die FOTO-reël, en druk "👁 Wys hoe die e-pos gaan lyk".')
+    } catch (e) {
+      setEposFotoBesig('Die foto kon nie oplaai nie: ' + (e && e.message ? e.message : 'probeer weer'))
+    }
+  }
   const [bulkSending,    setBulkSending]    = useState(false)
   const [bulkResult,     setBulkResult]     = useState(null)
   const [bulkImporting,  setBulkImporting]  = useState(false)
@@ -1978,8 +2040,10 @@ export default function Admin({ onClose }) {
                   <div className="admin-field">
                     <label>Boodskap</label>
                     <textarea
+                      ref={eposTeksRef}
                       value={bulkBody}
-                      onChange={e => setBulkBody(e.target.value)}
+                      onChange={e => { setBulkBody(e.target.value); eposWyserRef.current = e.target.selectionStart }}
+                      onSelect={e => { eposWyserRef.current = e.target.selectionStart }}
                       placeholder="Skryf jou boodskap hier...&#10;&#10;Gebruik 'n leë reël tussen paragrawe."
                       rows={9}
                       style={{
@@ -1993,8 +2057,21 @@ export default function Admin({ onClose }) {
                         'n skakel = 'n knoppie. Die voorskou bou die e-pos met
                         presies dieselfde funksie as die bediener. */}
                     <p className="epos-wenk" style={{ fontSize: 12.5, color: '#6B5F8A', margin: '8px 0 0', lineHeight: 1.5 }}>
-                      ✨ 'n Reël in <strong>HOOFLETTERS</strong> word 'n vet opskrif · 'n reël met net 'n skakel (🌐 www…) word 'n knoppie · <strong>**so**</strong> maak woorde vet.
+                      ✨ 'n Reël in <strong>HOOFLETTERS</strong> word 'n vet opskrif · 'n reël met net 'n skakel (🌐 www…) word 'n knoppie · <strong>**so**</strong> maak woorde vet · 📷 'n <strong>FOTO:</strong>-reël word die foto, en die reël direk daaronder die onderskrif.
                     </p>
+                    {/* 📷 Die foto gaan waar die wyser in die kassie staan. */}
+                    <input ref={eposFotoRef} type="file" accept="image/*" style={{ display: 'none' }}
+                      onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; voegEposFotoBy(f) }} />
+                    <button type="button" className="epos-foto-knop"
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => eposFotoRef.current && eposFotoRef.current.click()}
+                      disabled={eposFotoBesig.startsWith('Besig')}
+                      style={{ marginTop: 10, width: '100%', padding: '11px 12px', borderRadius: 10, border: '2px dashed #5C4E8E', background: '#F7F4FC', color: '#5C4E8E', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+                      {eposFotoBesig.startsWith('Besig') ? eposFotoBesig : "📷 Voeg 'n foto by"}
+                    </button>
+                    {eposFotoBesig && !eposFotoBesig.startsWith('Besig') && (
+                      <p className="epos-foto-status" style={{ fontSize: 12.5, color: eposFotoBesig.startsWith('✓') ? '#2F6A46' : '#B3261E', margin: '6px 0 0', lineHeight: 1.5 }}>{eposFotoBesig}</p>
+                    )}
                     <button type="button" className="epos-voorskou-knop"
                       onClick={() => setEposVoorskou(v => !v)}
                       disabled={!bulkBody.trim()}

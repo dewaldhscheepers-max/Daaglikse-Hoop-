@@ -1,5 +1,5 @@
 // node src/data/eposOpmaak.toets.mjs
-import { isOpskrif, skakelAlleen, paragraweHtml, bouEposHtml, ontsnap } from './eposOpmaak.js'
+import { isOpskrif, skakelAlleen, paragraweHtml, bouEposHtml, ontsnap, fotoParagraaf, fotoReel } from './eposOpmaak.js'
 
 let goed = 0, sleg = 0
 const eis = (n, j) => { if (j) goed++; else { sleg++; console.log('✗', n) } }
@@ -54,6 +54,24 @@ const e = bouEposHtml('HALLO\n\nTeks')
 eis('kop + voet bly', e.includes('Daaglikse Hoop</h1>') && e.includes('HELP DRA DIE HOOP') && e.includes('info@dewaldscheepers.com'))
 eis('leë boodskap gooi nie', typeof paragraweHtml('') === 'string' && paragraweHtml('') === '')
 eis('ekstra leë reëls', (paragraweHtml('A b\n\n\n\nC d').match(/<p/g) || []).length === 2)
+
+// ── Die foto (20 Des 2026) ──
+const U = 'https://firebasestorage.googleapis.com/v0/b/daaglikse-hoop.firebasestorage.app/o/covers%2Fepos-1.jpg?alt=media&token=abc'
+eis('foto-reel herken', fotoParagraaf(fotoReel(U)).url === U)
+eis('met onderskrif', fotoParagraaf('FOTO: ' + U + '\nEk en Hennie').onderskrif === 'Ek en Hennie')
+eis('📷 voor mag', !!fotoParagraaf('📷 FOTO: ' + U))
+eis('klein letters mag', !!fotoParagraaf('foto: ' + U))
+eis('vreemde werf: nie n foto nie', fotoParagraaf('FOTO: https://boos.net/x.jpg') === null)
+eis('ander emmer: nie', fotoParagraaf('FOTO: https://firebasestorage.googleapis.com/v0/b/iemand-anders.appspot.com/o/x.jpg') === null)
+eis('http: nie', fotoParagraaf('FOTO: ' + U.replace('https', 'http')) === null)
+eis('aanhalingsteken breek nie uit', fotoParagraaf('FOTO: ' + U + '"onerror="x') === null)
+const hf = paragraweHtml('KOM ONS BID\n\nFOTO: ' + U + '\nEk <en> Hennie\n\nTeks')
+eis('img in die e-pos', hf.includes('<img src="' + U.replace('&', '&amp;') + '"'))
+eis('onderskrif ontsnap', hf.includes('Ek &lt;en&gt; Hennie') && !hf.includes('<en>'))
+eis('foto is nie n knoppie nie', !hf.includes('display:block;background:#5C4E8E') || !hf.includes(U + '" style="display:block;background'))
+eis('titel bly titel', hf.startsWith('<h2'))
+eis('sonder onderskrif: geen leë p', !paragraweHtml('FOTO: ' + U).includes('font-style:italic'))
+eis('die hele e-pos dra die foto', bouEposHtml('FOTO: ' + U).includes('<img'))
 
 console.log(`${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)

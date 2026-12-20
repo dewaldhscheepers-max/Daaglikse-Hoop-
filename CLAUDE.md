@@ -3353,7 +3353,15 @@ reeds doen (`src/data/eposOpmaak.js`, suiwer, met toetse):
 * 'n paragraaf met NET 'n skakel ("🌐 www.dewaldscheepers.com/go") word 'n
   knoppie, en 'n skakel in 'n sin word klikbaar;
 * `**so**` maak woorde vet;
-* die teks word ONTSNAP. Voorheen het dit rou in die HTML beland.
+* die teks word ONTSNAP. Voorheen het dit rou in die HTML beland;
+* **'n FOTO** (Dewald, 20 Desember 2026, vir die Hennie-brief): die admin se
+  **📷 Voeg 'n foto by** verklein die prent op die foon (1200px, JPEG 85%), laai
+  dit op na `covers/epos_<tyd>.jpg` (eie naam, jaar-kas) en sit 'n reël
+  `FOTO: <url>` waar die wyser laas in die kassie was (anders ná die titel). Die
+  reël direk daaronder in dieselfde paragraaf is die ONDERSKRIF.
+  `fotoParagraaf()` aanvaar NET ons eie Storage-emmer — 'n vreemde adres in 'n
+  e-pos aan duisende is 'n deur vir 'n spoorpixel. Blaaiertoets:
+  `kykEposFoto.mjs` (vals Firebase deur `node_modules/.toets/nota.config.mjs`).
 
 Die sjabloon staan EEN keer: `send-bulk-email.js` en `process-email-queue.js`
 (CommonJS) laai dit met 'n dinamiese `import()`, en die admin se **👁 Wys hoe
