@@ -17,7 +17,7 @@ export const STEUN_OPSKRIF = '❤️ HELP MY OM HOOP TE BRING'
 
 export const STEUN_INLEIDING = [
   'Ek weet hoe dit voel om groot te word in ’n huis waar daar nie altyd geld was nie.',
-  'Daarom wil ek hê dat iemand wat vanaand een van my boeke nodig het, dit vanaand nog kan lees. Al is dit nog twee weke voor betaaldag.',
+  'Daarom wil ek hê dat iemand wat vanaand een van my boeke nodig het, dit vanaand nog kan lees.',
   'Jou ondersteuning help my om die daaglikse stemboodskappe, gebede, e-boeke en die Daaglikse Hoop-app gratis te hou en nóg meer mense met die liefde van Jesus te bereik.',
   'Maandelikse ondersteuning help my om vooruit te beplan en hierdie bediening volhoubaar te hou.',
 ]
