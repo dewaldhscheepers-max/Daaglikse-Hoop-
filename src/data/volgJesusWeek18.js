@@ -381,9 +381,14 @@ export const WEEK18_DEELSIN =
 
 /* ── Die brug na Week 19 ──
  *
- * `null` totdat Dewald Week 19 stuur. 'n Brug wat 'n titel VOORSPEL, is 'n
- * belofte wat ons nie kan hou nie. Sien CLAUDE.md se "Om 'n WEEK by te voeg". */
-export const WEEK18_VOLGENDE = null
+ * Dewald het Week 19 op 20 Desember 2026 gestuur. Die woorde is sy eie
+ * "BEGIN VAN DIE WEEK". */
+export const WEEK18_VOLGENDE = {
+  week: 19,
+  titel: 'Vyf brode. Twee visse. Duisende mense.',
+  lyf: 'Die behoefte is groot. Wat hulle het, lyk klein. '
+     + 'Maar Jesus weet reeds wat Hy gaan doen.',
+}
 
 export function blokkeVirDag18(n) {
   const dag = WEEK18_DAE.find(d => d.n === n)

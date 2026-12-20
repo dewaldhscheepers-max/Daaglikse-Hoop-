@@ -1031,4 +1031,56 @@ export const WEKE = {
       'Moenie die boot verander in ’n algemene simbool vir “jou gemaksone” asof dit die hoofpunt van die teks is nie.\n\nDie teks sê dit nie.\n\nMoenie leer dat elke probleem verdwyn as iemand net genoeg geloof het nie.\n\nPetrus se verhaal wys dat geloof en vrees in dieselfde mens kan voorkom, en dat Jesus hom gryp wanneer hy na Hom roep.\n\nDie middelpunt bly Jesus.',
     pastoraleRisiko: 'laag',
   },
+  19: {
+    weeknommer: 19,
+    titel: 'Vyf brode. Twee visse. Duisende mense.',
+    doel:
+      'Om minder vas te kyk na wat ons kortkom, dit wat ons wel het aan Jesus toe te vertrou, en Hom te vertrou met wat ons self nie kan doen nie.',
+    weekKern:
+      'MOENIE SO VAS KYK NA WAT JY NIE HET NIE DAT JY NIE MEER SIEN WAT REEDS IN JOU HAND IS NIE.',
+    openingskerm:
+      'Die behoefte is groot.\n\n'
+      + 'Wat hulle het, lyk klein.\n\n'
+      + 'Maar Jesus weet reeds wat Hy gaan doen.',
+    primereSkrif: 'Johannes 6:1–13',
+    ondersteunendeSkrif: '',
+    videoId: '',
+    stemboodskapUrl: '',
+    /* Sien Week 5 tot 18 se noot. Dewald: "Daar is GEEN stemnota, oudio of
+       klankspeler in Week 19 nie." */
+    geskreweBoodskap: true,
+    kernwaarheid:
+      'MOENIE SO VAS KYK NA WAT JY NIE HET NIE DAT JY NIE MEER SIEN WAT REEDS IN JOU HAND IS NIE.',
+    eenSin:
+      'Jesus het reeds geweet wat Hy gaan doen.',
+    privaatRefleksie:
+      'Waar fokus ek tans meer op my tekort as op Jesus?',
+    gehoorsaamheidStap:
+      'Kyk vandag na wat jy reeds het.\n\nBring dit na Jesus toe.\n\nEn vertrou Hom met wat jy nie self kan doen nie.',
+    gebed:
+      'Vader, help ons om nie so vas te kyk na wat ons kortkom dat ons vergeet wat U reeds gegee het nie. Leer ons om dit wat ons het aan Jesus toe te vertrou en Hom te vertrou met wat ons self nie kan doen nie. Amen.',
+    wallpaper: '',
+    wallpaperDag1: '',
+    moreTeaser:
+      'Môre: Filippus begin bereken',
+    dag1Titel: 'Vyf brode. Twee visse. Duisende mense.',
+    dag2Titel: 'Filippus begin bereken',
+    dag3Titel: '“Wat is dit vir so baie mense?”',
+    dag4Titel: 'Jesus dank God',
+    dag5Titel: 'Twaalf mandjies oor',
+    groepVraag1:
+      'Wat leer Filippus se reaksie jou oor hoe ons na groot probleme kyk?',
+    groepVraag2:
+      'Wat tref jou van die seuntjie se vyf brode en twee visse?',
+    groepVraag3:
+      'Wat leer Jesus se dankgebed jou?',
+    groepVraag4:
+      'Wat wys die twaalf mandjies oorskiet vir jou oor hierdie wonderwerk?',
+    /* Dewald se "VIR DIE GROEPLEIER": HOOFPUNT, en BELANGRIK. */
+    fasiliteerderHoofpunt:
+      'Week 19 gaan nie oor ’n formule om meer geld, tyd of besittings te kry nie.\n\nDie middelpunt is Jesus.\n\nFilippus sien ’n probleem.\n\nAndreas sien iets wat te klein lyk.\n\nJesus weet reeds wat Hy gaan doen.\n\nHy neem die brood, dank God en voed die mense.',
+    fasiliteerderGrens:
+      'Moenie belowe dat Jesus altyd ons hulpbronne op dieselfde manier sal vermenigvuldig nie.\n\nMoenie sê die brood het spesifiek “in die dissipels se hande” vermenigvuldig nie. Johannes sê dit nie.\n\nHou die groep by wat die teks wel wys:\n\nDie behoefte is groot.\nWat beskikbaar is, lyk klein.\nJesus weet wat Hy gaan doen.\nJesus voorsien.\nDie mense eet genoeg.\nDaar bly twaalf mandjies oor.',
+    pastoraleRisiko: 'laag',
+  },
 }

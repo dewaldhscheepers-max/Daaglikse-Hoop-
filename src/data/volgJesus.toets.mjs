@@ -250,6 +250,7 @@ console.log('\n── En nou teen die EGTE Bybel ──\n')
       /* Week 17 */ 'Markus 4:35–41', 'Markus 4:37', 'Markus 4:38', 'Markus 4:39', 'Markus 4:41',
       /* Week 18 — elke dag se LEES-blok; Dag 1 se gedeelte is ook die sessie s'n. */
       /* Week 18 */ 'Matteus 14:22–33', 'Matteus 14:28–29', 'Matteus 14:30', 'Matteus 14:30–31', 'Matteus 14:32–33',
+      /* Week 19 */ 'Johannes 6:1–13', 'Johannes 6:5–7', 'Johannes 6:8–9', 'Johannes 6:11', 'Johannes 6:12–13',
       /* Die program se fondamentteks */ 'Matteus 28:18–20',
     ]
 
