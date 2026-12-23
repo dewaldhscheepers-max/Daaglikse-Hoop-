@@ -322,3 +322,57 @@
 
 .kb-donation-btn-primary:active { background: #2D1B0E; }
 .kb-donation-btn-ghost:active   { background: rgba(74,44,20,0.08); }
+
+/* ── Speel saam met Mia ──
+   Die prent is 'n CSS-background op 'n ONDEURSIGTIGE houer, nooit 'n <img>
+   nie, en :active verander net kleur (CLAUDE.md, Android). */
+.kb-mia {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 168px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #ccf1e9;
+  box-shadow: 0 4px 0 #9fdbcc;
+  color: #18375b;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.kb-mia:active { background: #b9e9de; }
+.kb-mia-teks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 4px 16px 16px;
+  min-width: 0;
+}
+.kb-mia-titel {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.kb-mia-sub { font-size: 15px; line-height: 1.35; }
+.kb-mia-ouderdom { font-size: 13px; color: #3c5a78; }
+.kb-mia-knop {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #00746e;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+.kb-mia-prent {
+  flex: none;
+  width: 42%;
+  max-width: 180px;
+  background: #ccf1e9 url('/beelde/mia-kaart.webp') no-repeat right bottom / contain;
+}

@@ -3469,6 +3469,38 @@ helder kop ("Vir klein kinders"):
   titel gestaan het) en 'n eenmalige "Gly jou vinger na links"-wenk
   (`kb_swiep_gesien`; die handjie wip op `left`, nooit `transform` nie).
 
+## Speel saam met Mia (/klein-hoop/)
+
+Dewald, 23 Desember 2026: *"Bou dit so."* 'n Kinderspeletjie (61 speletjies in
+12 temas, ook Bybeltyd) wat BUITE hierdie kodebasis gebou is en as 'n ZIP
+gekom het. Dit staan onder `public/klein-hoop/` as 'n eie blad met eie CSS en
+JS, en `KleinHoopMia.jsx` wys dit in 'n RAAM van dieselfde oorsprong — die
+speletjie se CSS en die app s'n raak nooit aan mekaar nie.
+
+* **Die kaart** staan bo-aan "Vir klein kinders" (`.kb-mia` in
+  `KinderBibloteek.jsx`) en waai `open-klein-hoop`; App.jsx maak die venster
+  oop, dieselfde vorm as die ander speletjies. Die kaart se prent is 'n klein
+  kopie (`public/beelde/mia-kaart.webp`, 15 KB).
+* **Die 6 MB laai eers ná die druk.** `klein-hoop/**` staan in `globIgnores`;
+  klank word in elk geval nooit gekas nie. Die raam bestaan net solank die
+  venster oop is — toemaak stop die klank. Die speletjie stoor NIKS op die foon
+  nie en stuur niks na buite nie; hou dit so. Die ZIP se `privaat/`-gids
+  (profiele in localStorage) hoort NIE in die app nie.
+* **Terug-knoppie:** `miaTerug()` vra die speletjie eers om self terug te gaan
+  (`kleinHoopTerug()`); net op sy tuisblad maak die venster toe (`'bly'` in
+  `oorlegLae`). Geen opspringer terwyl dit oop is nie (`miaOopRef`). z-index
+  9600: bo die kinderblad en die BYBEL-knoppie, onder die skenk-vorms.
+* **Vier Android-reëls is in die speletjie se eie lêers reggemaak** — kyk hier
+  eerste as dit ooit opgedateer word: geen `transform` op `:active` nie, die nav
+  met marges gesentreer, Mia swaai nie meer (dit was 'n transform-animasie oor
+  die mond se `<canvas>`), en die mond se `getContext` kry `willReadFrequently`.
+* **Die stem is 'n rekenaarstem** (129 MP3's). Dewald het geluister en dit so
+  aanvaar. Die Bybeltyd-woorde is nie syne nie — hy moet hulle nagaan.
+
+Blaaiertoetse: `kykMia.mjs` (kaart, geen vooraflaai, oopmaak, BYBEL-knoppie
+bedek, terug binne die speletjie en daarna toe, die knoppie) en
+`kykMiaKlank.mjs` (die stem speel binne die raam en stop by toemaak).
+
 ## Ranglyste
 
 Albei speletjies se ranglyste loop deur 'n Vercel-funksie met die

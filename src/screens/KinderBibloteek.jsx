@@ -169,6 +169,28 @@ export default function KinderBibloteek({ onClose, beginBoek = null, inkleurBoek
       {/* ── Body ── */}
       <div className="kb-library-body">
 
+        {/* ── Speel saam ── Dewald, 23 Desember 2026. Die speletjie self leef
+            in public/klein-hoop/ en maak in 'n eie venster oop (KleinHoopMia,
+            deur App.jsx — dieselfde vorm as die ander speletjies). Die kaart se
+            prent is 'n klein 15 KB-kopie; die 6 MB laai eers ná die druk. */}
+        <section className="kb-afdeling">
+          <h2 className="kb-afdeling-kop">Speel saam</h2>
+          <p className="kb-afdeling-sub">Speletjies vir jou kind, met jou langsaan.</p>
+          <button
+            type="button"
+            className="kb-mia"
+            onClick={() => window.dispatchEvent(new CustomEvent('open-klein-hoop'))}
+          >
+            <span className="kb-mia-teks">
+              <span className="kb-mia-titel">Speel saam met Mia</span>
+              <span className="kb-mia-sub">Tel, gesels en ontdek kleure saam.</span>
+              <span className="kb-mia-ouderdom">3–4 jaar · Saam met ’n grootmens</span>
+              <span className="kb-mia-knop">▶ Begin speel</span>
+            </span>
+            <span className="kb-mia-prent" aria-hidden="true" />
+          </button>
+        </section>
+
         {/* ── Inkleurboeke ── net as daar een is; 'n leë opskrif is 'n belofte
             wat niks hou nie. */}
         {inkleurBoeke.length > 0 && (

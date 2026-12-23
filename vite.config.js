@@ -50,9 +50,11 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        /* Die PDF-leser (pdf.js) word net gehaal wanneer iemand 'n boek in die
+        /* Speel saam met Mia (public/klein-hoop/) laai eers wanneer 'n kind
+           die kaart druk — nie by elke installasie nie.
+           Die PDF-leser (pdf.js) word net gehaal wanneer iemand 'n boek in die
            app OOPMAAK — nie vooraf by elke installasie nie. */
-        globIgnores: ['books/**', 'assets/PdfLeser-*'],
+        globIgnores: ['books/**', 'assets/PdfLeser-*', 'klein-hoop/**'],
         rollupFormat: 'iife',
       }
     })

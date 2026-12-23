@@ -60,6 +60,7 @@ import HuiseVanHoop from './screens/HuiseVanHoop'
 import Bybel from './screens/Bybel'
 import BouDieArk from './screens/BouDieArk'
 import Vrugtefees from './screens/Vrugtefees'
+import KleinHoopMia, { miaTerug } from './screens/KleinHoopMia'
 import VolgJesusLewe from './screens/VolgJesusLewe'
 import {
   kodeUitAdres, stoorNooi, leesNooi,
@@ -176,6 +177,8 @@ export default function App() {
     try { return (window.location.pathname || '').toLowerCase().replace(/\/+$/, '') === '/radio' } catch { return false }
   })
   const radioOopRef = useRef(false)
+  /* Speel saam met Mia: 'n kind speel — geen opspringer, geen vraag. */
+  const miaOopRef = useRef(false)
   /* Dewald, 4 Desember 2026: "as jy op terug klik hou die radio op met speel"
      — en hy wil hê dit moet AANHOU. Speel die radio wanneer 'n mens terug
      druk, bly hy gemonteer maar VERBORGE (`radioWeg`), met 'n klein balkie
@@ -199,6 +202,8 @@ export default function App() {
   const [bybelBeginBy, setBybelBeginBy]           = useState(null)
   const [showArk, setShowArk]                     = useState(false)
   const [showVrugtefees, setShowVrugtefees]       = useState(false)
+  const [showMia, setShowMia]                     = useState(false)
+  const sluitMia = useCallback(() => setShowMia(false), [])
   const [showVolgJesus, setShowVolgJesus]         = useState(false)
   const [showLeesplanNotice, setShowLeesplanNotice] = useState(false)
   /* Die clip-id uit 'n gedeelde skakel — /reels/<id>. Dit staan hier by die
@@ -242,7 +247,7 @@ export default function App() {
   /* Die nood-deel wag terwyl iets anders oop is — dieselfde hekke as die
      ander opspringers. 'n Vaste funksie, sodat NoodDeel se effek nie herbegin nie. */
   const noodBesig = useCallback(() => !!(hoopOopRef.current || reelDeepRef.current || engelsOopRef.current
-    || radioOopRef.current || tmgOopRef.current || isPlayingRef.current), [])
+    || radioOopRef.current || miaOopRef.current || tmgOopRef.current || isPlayingRef.current), [])
 
   /* ── Twee opspringers mag NOOIT saam op die skerm wees nie ──
    *
@@ -390,7 +395,7 @@ export default function App() {
       /* 14 Desember 2026: die nood-deel gaan voor — nooit twee vrae tegelyk. */
       let nood = !!window.__noodOop
       try { nood = nood || magNoodWys({ nou: Date.now(), gesien: !!localStorage.getItem(noodSleutel(noodDatum(Date.now()))), besig: false }) } catch {}
-      if (!isPlayingRef.current && !engelsOopRef.current && !nood) {
+      if (!isPlayingRef.current && !engelsOopRef.current && !miaOopRef.current && !nood) {
         setShowInstallPopup(true)
         localStorage.setItem('installPopupDate', today)
         return
@@ -463,7 +468,7 @@ export default function App() {
       if (reelDeepRef.current) return
       /* Op /english: die Afrikaanse e-boek- of donasie-opspringer sou agter die
          Engelse blad sit, ongesiens, en die dag se vraag verbruik. */
-      if (engelsOopRef.current || radioOopRef.current) return
+      if (engelsOopRef.current || radioOopRef.current || miaOopRef.current) return
       /* Wie /support self oopgemaak het, sien reeds die hele verhaal; die
          maandelikse venster sou dit net herhaal (Dewald, 20 Des 2026). */
       if (wysSteunRef.current) return
@@ -714,7 +719,7 @@ export default function App() {
      * Dit word nie uitgestel nie — dit word net nie NOU gevra nie. `merkGevra`
      * loop eers wanneer die vraag werklik gewys is, dus bly die kans staan en
      * die volgende oopmaak vra weer. */
-    if (tmgOopRef.current || isPlayingRef.current || hoopOopRef.current || reelsOopRef.current || engelsOopRef.current || radioOopRef.current) return false
+    if (tmgOopRef.current || isPlayingRef.current || hoopOopRef.current || reelsOopRef.current || engelsOopRef.current || radioOopRef.current || miaOopRef.current) return false
     /* En nie bo-op 'n opspringer nie — die e-boek-, donasie- of deelkaart. */
     if (activePopupRef.current) return false
 
@@ -1663,6 +1668,13 @@ export default function App() {
     return () => window.removeEventListener('open-vrugtefees', onOpen)
   }, [])
 
+  // ── Speel saam met Mia, vanaf "Vir klein kinders" ──
+  useEffect(() => {
+    function onOpen() { setShowMia(true) }
+    window.addEventListener('open-klein-hoop', onOpen)
+    return () => window.removeEventListener('open-klein-hoop', onOpen)
+  }, [])
+
   // ── VOLG JESUS ──
   // Die kaart op Luister staan direk onder die speler en stuur hierheen.
   useEffect(() => {
@@ -1884,6 +1896,9 @@ export default function App() {
     { oop: showArk,                 toe: () => setShowArk(false) },
     { oop: showVrugtefees,          toe: () => setShowVrugtefees(false) },
     { oop: showVredepad,            toe: () => setShowVredepad(false) },
+    /* Die speletjie het sy eie skerms: 'n terug-druk gaan EERS daarin terug
+       (`miaTerug`), en net op sy tuisblad maak ons die venster toe. */
+    { oop: showMia,                 toe: () => { if (miaTerug()) return 'bly'; setShowMia(false) } },
     { oop: showHuise,               toe: () => setShowHuise(false) },
     { oop: showJourney,             toe: () => setShowJourney(false) },
     { oop: showDingeVerander,       toe: () => setShowDingeVerander(false) },
@@ -1923,6 +1938,7 @@ export default function App() {
   /* Net die SIGBARE radio hou die opspringers terug; 'n mens wat met die radio
      in die agtergrond deur die app blaai, is weer gewoon in die app. */
   radioOopRef.current = radioOop && !radioWeg
+  miaOopRef.current = showMia
 
   /* Hoeveel lae die terug-knoppie kan afpel: die oortjie (as ons nie op
      Luister is nie) plus 'n oop oorlegblad. */
@@ -2311,6 +2327,7 @@ export default function App() {
         <LeuensDuiwel onClose={() => setShowLeuensDuiwel(false)} />
       )}
 
+      {showMia && <KleinHoopMia onClose={sluitMia} />}
       {showVrugtefees && (
         <Vrugtefees onClose={() => setShowVrugtefees(false)} />
       )}
