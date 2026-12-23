@@ -3494,12 +3494,32 @@ speletjie se CSS en die app s'n raak nooit aan mekaar nie.
   eerste as dit ooit opgedateer word: geen `transform` op `:active` nie, die nav
   met marges gesentreer, Mia swaai nie meer (dit was 'n transform-animasie oor
   die mond se `<canvas>`), en die mond se `getContext` kry `willReadFrequently`.
+* **Mia se pad — die kind doen ALLES self** (Dewald, dieselfde dag: *"Die kind
+  moet alles self kan doen... Niks vir die ouer"*). Die speletjie begin op 'n
+  tuisblad met net Mia, een groot **Speel**-knoppie en 'n slot. Die speletjies
+  kom in 'n vaste volgorde (`PAD` in `speel.js`, 51 — Gesels en Gevoelens vra 'n
+  grootmens en is uit). Mia sê elke opdrag vanself en weer as die kind stil is
+  (`wag()`, tot ses keer); wat gedruk moet word, gloei (`.wys`, 'n
+  `box-shadow`). Reg → die volgende kom vanself (`klaarGepraat()`); twee keer
+  verkeerd → Mia wys self en gaan verder. Die foon onthou EEN getal
+  (`kleinHoop.pad`) en gaan môre daar voort; ná die laaste begin dit weer by
+  die eerste. **Geen tydsperk** — *"Hulle moet self stop."*
+* **Die slot hou die kind IN die speletjie** — *"sodat die kind nie speel op die
+  ouers se foon en soos whatsapps stuur"*. Die enigste uitgang is die slot plus
+  'n som (`hek()`); die foon se terug-knoppie wys ook net die som, want
+  `kleinHoopTerug()` gee in Mia se pad nooit `false` nie. Daar is geen "Terug"-
+  balk bo die raam nie. Die ou ouer-skerms (temas, dagplan, wenke) staan nog in
+  die kode maar is onbereikbaar. Die huis-knoppie en die app-wisselaar van
+  Android self kan 'n webblad NIE keer nie — daarvoor is Android se
+  "Vaspen"/App pinning.
 * **Die stem is 'n rekenaarstem** (129 MP3's). Dewald het geluister en dit so
   aanvaar. Die Bybeltyd-woorde is nie syne nie — hy moet hulle nagaan.
 
 Blaaiertoetse: `kykMia.mjs` (kaart, geen vooraflaai, oopmaak, BYBEL-knoppie
-bedek, terug binne die speletjie en daarna toe, die knoppie) en
-`kykMiaKlank.mjs` (die stem speel binne die raam en stop by toemaak).
+bedek, slot + som maak toe), `kykMiaKlank.mjs` (die stem speel binne die raam
+en stop by toemaak), `kykMiaPad.mjs` (vanself verder, onthou, twee keer
+verkeerd, stilte, die terug-knoppie kom nooit uit nie) en `kykMiaHelePad.mjs`
+(al 51 speletjies deur, met stil MP3's, sonder om vas te sit).
 
 ## Ranglyste
 

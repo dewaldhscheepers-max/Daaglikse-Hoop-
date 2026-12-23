@@ -9,15 +9,20 @@
    aan mekaar raak nie.
 
    · Die raam bestaan net solank die venster oop is. Toemaak haal hom uit, en
-     daarmee stop die klank en verdwyn die dag se regmerkies (die speletjie
-     stoor niks op die foon nie — dit is sy ontwerp).
+     daarmee stop die klank en verdwyn die dag se regmerkies. Die foon onthou
+     net EEN getal: waar die kind in Mia se pad is (`kleinHoop.pad`).
    · Die 6 MB (prente en 129 klankies) laai eers wanneer 'n kind die kaart
      druk. Die raam se lêers is nie in die diensketter se vooraf-kas nie
      (`globIgnores` in vite.config.js), en klank word in elk geval nooit gekas
      nie (`magKas`).
-   · Die foon se terug-knoppie loop deur App.jsx (`miaTerugOfSluit`): eers
-     vra ons die speletjie self om terug te gaan (`kleinHoopTerug()`), en net
-     op sy tuisblad maak ons die venster toe.
+   · Daar is GEEN "Terug"-balk bo die raam nie. Dewald wou 'n slot sodat die
+     kind net in die speletjie bly; die enigste uitgang is die slot (regs bo)
+     plus 'n som, en dan waai die speletjie `mia-toe` op die raam.
+   · Die foon se terug-knoppie loop deur App.jsx: ons vra die speletjie self
+     (`kleinHoopTerug()`). In Mia se pad sê dit ALTYD "hanteer" — op die
+     tuisblad wys dit die somvraag — sodat 'n kind nie met die terug-knoppie uit
+     die speletjie kan kom nie. Net 'n raam wat nog nie gelaai het nie, laat
+     die venster toegaan.
    ──────────────────────────────────────────────────────────── */
 import { useEffect, useRef } from 'react'
 import './KleinHoopMia.css'
@@ -53,15 +58,6 @@ export default function KleinHoopMia({ onClose }) {
 
   return (
     <div className="khm" role="dialog" aria-modal="true" aria-label="Speel saam met Mia">
-      <div className="khm-kop">
-        <button className="khm-terug" onClick={onClose}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-          Terug na Vir klein kinders
-        </button>
-      </div>
       <iframe
         ref={raam}
         className="khm-raam"

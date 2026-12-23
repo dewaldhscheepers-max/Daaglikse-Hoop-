@@ -34,7 +34,7 @@ function art(set,i,label='',cls=''){
 const obj=(i,cls='')=>art('objects',i,NAME[i],cls), face=i=>art('faces',i,'','face'), topic=i=>art('topics',i,'',i===5?'topicCar':'');
 const btn=(action,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-do="${action}" ${attrs}>${text}</button>`;
 const soundBtn=()=>btn('sound',ic(data.sound?'sound':'quiet'),'round sound',`aria-label="${data.sound?'Skakel klank af':'Skakel klank aan'}" aria-pressed="${data.sound}"`);
-let timer,toastId,seq=0,raf;
+let timer,toastId,seq=0,raf,padTimer,wagTimer;
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.toggle('show',!!s);clearTimeout(toastId);toastId=setTimeout(()=>t.classList.remove('show'),3400)}
 // A prerecorded line controls only the aperture of the illustrated mouth, never the child's voice.
 function mia(){return `<span class="mia" aria-hidden="true"><img alt="" src="./media/mia.webp"><canvas class="mouth" width="214" height="120"></canvas></span>`}
@@ -48,18 +48,18 @@ function mouth(level=0){
  x.fillStyle='#fff2d8';x.beginPath();x.moveTo(-w,0);x.quadraticCurveTo(0,43+a*14,w,0);x.lineTo(w,-12);x.lineTo(-w,-12);x.fill();x.restore()
 }
 function stop(){
- seq++;cancelAnimationFrame(raf);clearTimeout(timer);player.onended=player.onpause=player.onerror=null;
+ seq++;cancelAnimationFrame(raf);clearTimeout(timer);clearTimeout(padTimer);clearTimeout(wagTimer);player.onended=player.onpause=player.onerror=null;
  player.pause();document.body.classList.remove('speaking');mouth()
 }
-function speak(input){
- stop();if(!data.sound)return;
+function speak(input,stil=false){
+ stop();if(!data.sound){naPraat(seq,1500);return}
  let steps=(Array.isArray(input)?[...input]:[input]).filter(k=>STEM[k]),run=seq;
  function next(){
  if(seq!==run)return;
- const k=steps.shift();if(!k){stop();return}
+ const k=steps.shift();if(!k){stop();naPraat(seq,0);return}
  player.src='./klank/'+k+'.mp3';
  const env=STEM[k][1];
- const error=()=>{if(run===seq){stop();toast('Klank is nie beskikbaar nie. Lees die sin saam of tik weer op Luister.')}};
+ const error=()=>{if(run===seq){stop();if(!stil)toast('Klank is nie beskikbaar nie. Lees die sin saam of tik weer op Luister.');naPraat(seq,1500)}};
  player.onerror=error;player.onended=()=>{if(run===seq){cancelAnimationFrame(raf);mouth();timer=setTimeout(next,170)}};
  player.play().then(()=>{
  if(seq!==run)return;document.body.classList.add('speaking');
@@ -69,7 +69,78 @@ function speak(input){
  }
  next()
 }
-let page='home', playing=null, fromDay=false, slot=0, lastTopic=0;
+let page='kidhome', playing=null, fromDay=false, slot=0, lastTopic=0;
+
+/* ── MIA SE PAD (Daaglikse Hoop, 23 Desember 2026) ──
+   Dewald: "Hoe kan ons dit maak dat 'n kind dit self kan doen sonder enige
+   hulp... dit beweeg self verder... dan stoor dit waar jy laaste was. Dan kies
+   jy nie speletjies nie", en "'n lock icon vir ouers sodat hulle net daar kan
+   bly. Die foon moet presies sê wat hul moet doen die hele tyd."
+
+   · Een knoppie. Die speletjies kom in 'n vaste volgorde (PAD), net dié wat 'n
+     kind ALLEEN kan doen — Gesels en Gevoelens vra 'n grootmens en bly onder
+     die ouerblad.
+   · Mia sê elke opdrag vanself; is die kind stil, sê sy dit weer (wag()), en
+     die knoppie wat gedruk moet word, gloei.
+   · Reg → "Ja, dis die een!" en die volgende kom vanself. Twee keer verkeerd →
+     Mia wys self hoe en gaan verder. Daar is geen doodloopstraat nie.
+   · Die foon onthou EEN getal: by watter speletjie in die pad (PAD_SLEUTEL).
+   · Geen tydsperk nie — Dewald: "Hulle moet self stop."
+   · Die SLOT hou die kind IN die speletjie. Dewald: "Die lock is sodat die
+     kind nie speel op die ouers se foon en soos whatsapps stuur sodat hul daar
+     bly", en "Niks vir die ouer." Die enigste uitgang is 'n somvraag wat 'n
+     kleuter nie kan lees nie (hek()); die foon se terug-knoppie wys ook net
+     die som — handleBack() gee in Mia se pad NOOIT false terug nie. */
+let kind=true;
+const PAD=(()=>{const orde=[0,1,4,3,10,5,9,8,6,11],r=[];for(let i=0;i<6;i++)for(const t of orde)if(LESSE[t][i])r.push([t,i]);return r})();
+const PAD_SLEUTEL='kleinHoop.pad';
+function padPlek(){try{const n=parseInt(localStorage.getItem(PAD_SLEUTEL),10);return Number.isFinite(n)&&n>=0?n%PAD.length:0}catch{return 0}}
+function stoorPlek(n){try{localStorage.setItem(PAD_SLEUTEL,String(((n%PAD.length)+PAD.length)%PAD.length))}catch{}}
+function padBegin(){kind=true;data.sound=true;const [t,i]=PAD[padPlek()];setup(t,i)}
+function padVolgende(){stoorPlek(padPlek()+1);padBegin()}
+const slotBtn=()=>btn('slot',ic('lock'),'round slot','aria-label="Maak toe (vir ouers)"');
+// Elke keer wat Mia klaar gepraat het (of die klank kon nie speel nie).
+function naPraat(tok,ms){if(!kind)return;clearTimeout(padTimer);padTimer=setTimeout(()=>{if(tok===seq)klaarGepraat()},ms)}
+function klaarGepraat(){
+ if(!kind||page!=='game'||!playing)return;
+ const g=playing,t=g.t;
+ if(g.win||t===6||t===11||t===8||(t===5&&g.can)){
+  padTimer=setTimeout(()=>{if(page==='game'&&playing===g)next()},t===8?5000:(t===6||t===11)?1300:1200);return
+ }
+ wag()
+}
+// Die kind is stil: wys wat om te druk, en sê die opdrag weer.
+function wag(){
+ if(!kind||page!=='game'||!playing)return;
+ const g=playing;clearTimeout(wagTimer);wys();
+ wagTimer=setTimeout(()=>{if(page==='game'&&playing===g&&(g.wag=(g.wag||0)+1)<=6)speak(g.current)},8000)
+}
+function wys(){
+ $$('.wys').forEach(e=>e.classList.remove('wys'));
+ const g=playing;let e=null;
+ if(g.t===0&&!g.win)e=$('.cars .pick:not(.chosen)');
+ else if(g.t===5&&!g.can)e=$('[data-do="drive"]');
+ if(e)e.classList.add('wys')
+}
+function kidHome(){
+ kind=true;data.sound=true;
+ shell('kidhome',`<section class="hero kidhero">
+ <div class="herocopy">
+ <h1>Speel saam<br>met <em>Mia!</em></h1>
+ </div>${btn('hello',mia()+'<span class="voicebubble">'+ic('sound')+'<span>Hallo!</span></span>','heroMia','aria-label="Hoor hoe juffrou Mia groet"')}
+ </section>
+ <div class="kidspeel">${btn('pad',ic('play')+'Speel','primary sunny groot wys','aria-label="Speel"')}</div>`);
+ speak('hello',true)
+}
+function hek(){
+ stop();page='hek';toast('');
+ const a=2+Math.floor(Math.random()*5),b=2+Math.floor(Math.random()*5),r=a+b;
+ app.innerHTML=`<main class="wrap inner hek"><div class="sectionhead"><h1>Maak toe?</h1>${btn('kidhome',ic('play')+'Terug na Mia','smallbtn')}</div>
+ <p class="hekvraag">Hoeveel is ${a} + ${b}?</p>
+ <div class="hekgetalle">${mix([r,r+1,r-1,r+2]).map(o=>btn('hek:'+(o===r?1:0),String(o),'hekgetal')).join('')}</div>
+ <p class="hint">${ic('lock')}<span>Die regte antwoord maak die speletjie toe.</span></p></main>`;
+ resetScroll()
+}
 const completed=(t,i)=>plan().done.some(s=>plan().chosen[s][0]===t && plan().chosen[s][1]===i);
 const mix=a=>{let r=[...a];for(let j=r.length-1;j>0;j--){const b=Math.floor(Math.random()*(j+1));[r[b],r[j]]=[r[j],r[b]]}return r};
 const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -87,6 +158,7 @@ function plan(){
 }
 function resetScroll(){window.scrollTo({top:0,behavior:'instant'});const h=$('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function header(){
+ if(kind)return `<header><div class="wrap bar"><span class="brand">${obj(14)}<span>Klein <em>Hoop</em></span></span><div class="utilities">${slotBtn()}</div></div></header>`;
  const at=page==='home';
  return `<header><div class="wrap bar">${btn('home',obj(14)+'<span>Klein <em>Hoop</em></span>','brand','aria-label="Klein Hoop se tuisblad"')}
  <nav>${btn('home',ic('house')+'Tuis','navlink '+(at?'active':''))}${btn('plan',ic('calendar')+'Vandag','navlink '+(page==='plan'?'active':''))}</nav>
@@ -104,6 +176,7 @@ function home(){
  ${btn('plan',ic(done===3?'check':'play')+(done===3?'Vandag se plan':done?'Speel verder':'Begin speel'),'primary sunny')}
  </div>${btn('hello',mia()+'<span class="voicebubble">'+ic('sound')+'<span>Hallo!</span></span>','heroMia','aria-label="Hoor hoe juffrou Mia groet"')}
  </section>
+ <div class="padterug">${btn('kidhome',ic('play')+'Terug na Mia se pad','smallbtn')}</div>
  <div class="sectionhead"><h2>Kies ’n speletjie</h2>${btn('plan',ic('calendar')+'<span>Vandag</span><b>'+done+'/3</b>','todaymini')}</div>
  <div class="topicsGrid">${TEMAS.map(([title],t)=>btn('topic:'+t,topic(t)+`<span>${title}</span>`,'topic',`style="--tile:${paint[t]}"`)).join('')}</div>`);
 }
@@ -202,18 +275,20 @@ function game(say=true){
   if(win)text='yes';tip=win?'Probeer dit nou met dinge in die kamer.':['Tik op die kar wat pas.','Kyk mooi na die appels.','Kyk mooi na die eendjies.','Tel die appels in elke groep.','Tik op albei prente wat dieselfde lyk.'][i];
   can=win
  }
- g.current=text;const showHint=!can&&t!==5;
+ g.current=text;g.can=can;const showHint=!can&&t!==5;
  app.innerHTML=`<main class="playarea" style="--tile:${paint[t]}">
-  <div class="playhead">${btn('exit',ic('x'),'round','aria-label="Sluit speletjie"')}<div><b>${t===0?TEMAS[t][0]:l[0]}</b>${progress}</div>${soundBtn()}</div>
+  <div class="playhead">${kind?slotBtn():btn('exit',ic('x'),'round','aria-label="Sluit speletjie"')}<div><b>${t===0?TEMAS[t][0]:l[0]}</b>${progress}</div>${kind?'<span class="round spasie" aria-hidden="true"></span>':soundBtn()}</div>
   <section class="stage ${wide?'wide':''}"><div class="guide">${mia()}<div class="speech"><h1 aria-live="polite">${safe(STEM[text][0])}</h1>${btn('hear',ic('sound')+'Luister','listen')}</div></div>
    <div class="board ${TIPE[t]}">${panel}</div>
    <p id="tip" class="tip ${g.retry?'retry':''}" role="status">${g.retry?(t===0?'Tel weer. Kies net '+TEL[n]+'.':'Kom ons kyk weer saam.'):tip}</p>
-   <div class="commands">${alt}${can?btn('next',next,'primary'):showHint?btn('show',ic('bulb')+'Wys my','smallbtn'):''}</div>
-   ${can?'':btn('skip','Speel sonder die foon','skip linkbtn')}
+   <div class="commands">${kind?(t===5?alt:''):alt}${kind?(showHint?btn('show',ic('bulb')+'Wys my','smallbtn'):''):can?btn('next',next,'primary'):showHint?btn('show',ic('bulb')+'Wys my','smallbtn'):''}</div>
+   ${can||kind?'':btn('skip','Speel sonder die foon','skip linkbtn')}
   </section></main>`;
  if(say){resetScroll();speak(text)}
+ if(kind)wys()
 }
 function wrong(){
+ if(kind&&(playing.foute=(playing.foute||0)+1)>=2){playing.foute=0;model();return}
  playing.retry=true;
  const tip=$('#tip');tip.textContent=playing.t===0?'Tel weer saam. Kies net '+TEL[playing.n]+'.':'Kom ons kyk weer saam.';tip.classList.add('retry');speak('again')
 }
@@ -239,16 +314,17 @@ function model(){
  else if(t===10)g.sel=OPDRAG[i].map(k=>c.indexOf(k));
  else g.sel=[c.indexOf(t===4?DIERE[i]:t===9?[g.pattern[1],1,.55,3][i]:i)];
  g.win=true;game(false);$('#tip').textContent='Mia wys hoe. Kyk saam en probeer weer as julle wil.';
- $('.commands').insertAdjacentHTML('afterbegin',btn('retry','Self probeer','smallbtn'));
+ if(!kind)$('.commands').insertAdjacentHTML('afterbegin',btn('retry','Self probeer','smallbtn'));
  speak(t===0?[...g.sel.map(x=>'n'+(x+1)),GETAL[n]]:g.l[1])
 }
 function next(){
  const g=playing;
  if(([0,1,3].includes(g.t)&&g.step===0)||([6,11].includes(g.t)&&g.step<2)){
- g.step++;g.sel=[];g.win=false;g.retry=false;if(g.choices)g.choices=mix(g.choices);game()
+ g.step++;g.sel=[];g.win=false;g.retry=false;g.foute=0;g.wag=0;if(g.choices)g.choices=mix(g.choices);game()
  }else outside()
 }
 function outside(){
+ if(kind){padVolgende();return}
  const g=playing,[name,key,pic,play,observe,easy,more]=g.l;
  stop();page='outside';
  app.innerHTML=`<main class="wrap inner out"><div class="sectionhead">${btn('backgame',ic('again')+'Speel weer','smallbtn')}${soundBtn()}</div>
@@ -284,8 +360,10 @@ function parents(tab='guide'){
  <p>Mia is ’n getekende karakter met voorafgemaakte, sintetiese klank. Sy luister nie na julle nie en beoordeel geen uitspraak nie. Hierdie speletjies is nie ’n toets of terapie nie.</p>
  <details class="fold"><summary>Waarop die idees berus</summary><p>SA se nasionale kurrikulumraamwerk van geboorte tot vier jaar · IES, Teaching Math to Young Children · Harvard, Serve and Return · EEF, ShREC en Interactive Reading · ASHA, 3–4 jaar · American Academy of Pediatrics · Wêreldgesondheidsorganisasie.</p><p>Die roetine, volgorde en speletjies is ons eie ontwerp. Dit is nie ’n gestandaardiseerde program nie.</p></details>`
  }
- shell('parents',`<div class="inner"><div class="sectionhead"><h1>Vir ouers</h1>${backBtn('home','Tuis')}</div>
- <p class="hint">${ic('lock')}<span>Geen name of opnames nie. Die dagplan se regmerkies en julle keuses verdwyn wanneer die speelplek toemaak.</span></p>
+ shell('parents',`<div class="inner"><div class="sectionhead"><h1>Vir ouers</h1>${backBtn('home','Kies self')}</div>
+ <div class="padblok"><h2>Mia se pad</h2><p>Jou kind is by speletjie ${padPlek()+1} van ${PAD.length}. Die speletjies gaan vanself verder en die foon onthou waar jou kind opgehou het.</p>
+ <div class="commands">${btn('kidhome',ic('play')+'Terug na Mia se pad','primary')}${btn('padvoor',ic('again')+'Begin van voor af','smallbtn')}${embedded?btn('toe',ic('x')+'Maak Mia toe','smallbtn'):''}</div></div>
+ <p class="hint">${ic('lock')}<span>Geen name of opnames nie. Die foon onthou net by watter speletjie jou kind in Mia se pad is. Die dagplan se regmerkies en julle keuses verdwyn wanneer die speelplek toemaak.</span></p>
  <div class="tabs">${[['guide','Wenke'],['settings','Beginvlak']].map(([id,txt])=>btn('tab:'+id,txt,tab===id?'active':'')).join('')}</div>
  <section class="notes">${content}</section></div>`)
 }
@@ -311,9 +389,15 @@ function act(el){
  const [k,v,w]=el.dataset.do.split(':'),x=Number(v),y=Number(w);let g=playing;
  switch(k){
  case 'home':home();break;
+ case 'pad':padBegin();break;
+ case 'kidhome':kidHome();break;
+ case 'slot':hek();break;
+ case 'hek':if(v==='1'&&embedded){stop();window.frameElement?.dispatchEvent(new Event('mia-toe'))}else kidHome();break;
+ case 'padvoor':stoorPlek(0);parents();toast('Mia se pad begin weer by die eerste speletjie.');break;
+ case 'toe':stop();window.frameElement?.dispatchEvent(new Event('mia-toe'));break;
  case 'sound':toggleSound();break;
  case 'hello':case 'hear':case 'do':
-  if(!data.sound){data.sound=true;$('.sound').outerHTML=soundBtn()}
+  if(!data.sound){data.sound=true;const sb=$('.sound');if(sb)sb.outerHTML=soundBtn()}
   if(k==='do'){el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce')}
   speak(k==='hello'?'hello':g.current);break;
  case 'parents':parents();break;
@@ -332,7 +416,7 @@ function act(el){
   if(index>-1){if(!g.step)break;g.sel.splice(index,1)}
   else g.sel.push(x);
   g.retry=false;
-  if(g.sel.length===g.n&&!g.step)g.win=true;
+  if(g.sel.length===g.n&&(!g.step||kind))g.win=true;
   game(false);
   const count=g.sel.length;
   if(count)speak(g.win?['n'+count,GETAL[count]]:'n'+count);
@@ -352,13 +436,18 @@ function act(el){
  case 'save':record();break;
  }
 }
-app.addEventListener('click',e=>{let b=e.target.closest('button[data-do]');if(b&&app.contains(b))act(b)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(['plan','home'].includes(page)&&data.day?.date!==today())page==='plan'?day():home()});
+app.addEventListener('click',e=>{
+ clearTimeout(wagTimer);if(playing)playing.wag=0;
+ let b=e.target.closest('button[data-do]');if(b&&app.contains(b))act(b);
+ if(kind&&page==='game')setTimeout(()=>{if(kind&&page==='game'&&player.paused&&!document.body.classList.contains('speaking'))wag()},400)
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(kind&&page==='game'&&playing)setTimeout(()=>{if(!document.hidden&&page==='game')speak(playing.current)},500);else if(['plan','home'].includes(page)&&data.day?.date!==today())page==='plan'?day():home()});
 window.addEventListener('pagehide',stop);
 // Dieselfde oorsprong. Die ouerblad kan sy eie Terug-knoppie hierheen stuur.
 function handleBack(){
  stop();
- if(page==='home')return false;
+ if(kind){if(page==='kidhome')hek();else kidHome();return true}
+ if(page==='home'){kidHome();return true}
  goBack();return true
 }
 if(embedded){
@@ -366,13 +455,13 @@ if(embedded){
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
    e.preventDefault();
-   if(!handleBack())window.frameElement?.dispatchEvent(new Event('mia-toe'))
+   handleBack()
   }
  });
 }else{
- window.addEventListener('keydown',e=>{if(e.key==='Escape'){stop();goBack()}});
- window.addEventListener('popstate',()=>{if(page!=='home'){goBack();if(page!=='home')history.pushState({kh:true},'','')}});
- app.addEventListener('click',()=>{if(page!=='home'&&!history.state?.kh){try{history.pushState({kh:true},'','')}catch{}}});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')handleBack()});
+ window.addEventListener('popstate',()=>{handleBack();history.pushState({kh:true},'','')});
+ app.addEventListener('click',()=>{if(page!=='kidhome'&&!history.state?.kh){try{history.pushState({kh:true},'','')}catch{}}});
 }
-home()
+kidHome()
 })();
