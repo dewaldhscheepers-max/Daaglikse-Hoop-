@@ -156,11 +156,6 @@ node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin:
 node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
 node src/game/bybelEscape/engine.toets.cjs    # Bybel Escape se enjin: 15 raaisels, 120 volle lopies, stoor en herstel (uit die ZIP)
 node src/game/verslaanDieReus/engine.toets.cjs # Verslaan die Reus se enjin: 250 avonture, 110 daaglikse borde, 1 665 skote (uit die ZIP)
-node src/data/luisterTeks.toets.mjs           # oudioboeke: PDF-reëls -> skoon hoofstukke, geen bladsynommer/kopiereg/inhoud + al 28 boeke se uitlegte, 82
-node src/data/luisterUitspraak.toets.mjs      # "Johannes 3:16" -> "Johannes hoofstuk drie, vers sestien", getalle, telefoonnommers, SSML, koste + hulplyne, 108
-node src/data/luisterOnttrek.toets.mjs        # 'n EGTE PDF deur pdf.js tot dieselfde hoofstukke, 25 toetse
-node src/data/luisterboeke.toets.mjs          # wie 'n oudioboek word (geen Engels), nooit 'n halwe boek na buite, 30 toetse
-node api/_luisterboeke.toets.mjs              # die eindpunt: lys, verwerk, wysig, keur goed, aparte telling, vals Firestore, 40
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3620,90 +3615,6 @@ antwoord en 'n wenk, vordering ná herlaai, al 15 raaisels en 5 kamers, Deel na
 /go, die kaart en die joernaal, musiek stop, oorbegin gekanselleer, terug) en `kykReus.mjs` (vyfde in die
 lys, die doek se buffer uit sy breedte, Mik-hulp en Skiet! tref, vlak 1 gewen,
 vordering ná herlaai, Deel na /go, Vandag, musiek stop, terug).
-
-## 🎧 Oudioboeke (word nog gebou)
-
-Dewald, 25 Desember 2026: elke Afrikaanse e-boek word 'n oudioboek, met 'n
-egte Suid-Afrikaanse neurale stem (Azure `af-ZA-AdriNeural` of
-`af-ZA-WillemNeural`) — nooit die foon se stem nie, nooit 'n Engelse stem nie.
-Die vorige poging het bladsynommers en kopiereg voorgelees: *"Dit mag nie weer
-gebeur nie."*
-
-**Fase 2 is gebou** (teks, admin, toetse). Wat NOG NIE bestaan nie: die
-stemvoorbeelde, die werkstroom wat klank maak (wag vir Dewald se Azure-sleutel,
-deur `request_credential`, en sy bevestiging van die werklike prys), die kaart
-**🎧 AUDIO BOEKE** op die e-boekblad (direk onder Speletjies, bo die boeklys)
-en die speler. Die kaart wys NIKS totdat 'n boek gereed is.
-
-* **Die teks** — `luisterOnttrek.js` (pdf.js → reëls MET posisies, in die
-  blaaier of op die bediener), `luisterTeks.js` (die skoonmaak, suiwer: koppe en
-  voete wat op 3+ bladsye aan die RAND herhaal, bladsynommers, die kopieregblad,
-  die inhoudsopgawe, die titelblad, los adresse, advertensies agterin,
-  versierings; afgebreekte woorde en sinne oor 'n bladsy heelgemaak; hoofstukke
-  uit die opskrifte). NIKS word stil weggegooi nie: `verwyder` en `voorbeelde`
-  wys die admin presies wat uit is, en `vlae` sê waar dit onseker is ('n
-  geskandeerde PDF, te veel uitgehaal, vreemde tekens = ernstig).
-* **Die uitspraak** — `luisterUitspraak.js`: Bybelverwysings word uitgeskryf
-  (net PRESIESE boekname, `boekKodePresies` — "Op 7:30" bly 'n tyd), getalle,
-  rangtelwoorde, rande, afkortings; SSML in stukke van ~4 500 karakters op
-  paragraafgrense (Azure se tien-minute-perk).
-* **Die vloei** — `luisterboeke.js`: wag → verwerk → kontrole → (Dewald keur
-  goed + kies die stem) → goedgekeur → genereer → gereed. `openbaar()` gee
-  NOOIT 'n halwe boek nie (elke hoofstuk moet 'n `audio/luisterboeke/`-lêer en
-  'n lengte hê). 'n Nuwe PDF (`pdfOpgelaai`, want die foon-PDF hou sy naam) word
-  weer verwerk terwyl die OU klank (`lewendig`) bly speel.
-* **Die eindpunt** — `api/luisterboeke.mjs` (300s, 1 GB): GET oop en
-  rand-gekas (net gereede boeke, witlys); admin: lys, verwerk, teks, wysig,
-  keurGoed, terug, hermaak, tellers. Versamelings `luisterboeke` en
-  `luisterTeks` — toe vir kliënte. Geen Engelse boek nie, geen inkleurboek nie.
-* **Die telling is APART van die e-boekteller** — Dewald: *"Moenie dieselfde
-  boekwaardes dubbel tel nie."* `tellers/luisterboeke` (tien skerwe): `luister`
-  en `boek_<id>`, een keer per toestel per boek ná vyf minute se egte luister.
-  Die bediener tel net vir 'n boek wat hy self as gereed lees; die kliënt kies
-  nooit 'n veldnaam nie.
-* **Admin → 🎧 Oudioboeke** (`LuisterAdmin.jsx`, LUI gelaai en nie vooraf
-  gekas nie — die admin sit in die hoof-bondel). Een kaart per boek, aandag bo,
-  een groot knoppie per stap. 'n Hoofstuk regmaak: paragrawe met 'n leë reël
-  tussen, `# ` vir 'n opskrif.
-* **Betaalde boeke word ook oudioboeke** — Dewald, 25 Desember 2026: *"Ja
-  alles."* Die merkie "Betaalde boek" in die admin is net inligting.
-* **Die eerste egte boek: Rustelose Gedagtes** (510 foon-bladsye). Dit het vyf
-  dinge gewys wat die toets-PDF nie kon nie, en hulle is almal nou toetse:
-  opskrifte wat KLEINER is as die teks (12 teen 19, gesentreer — "Hoofstuk 1",
-  "Vandag se gebed"); 'n opskrif wat soms bo-aan 'n bladsy val is nie 'n
-  lopende kop nie (`alleTel`: 'n kop staan ≥80% van die keer aan die rand); 'n
-  titel oor twee reëls ("Hoofstuk 1 — Die Nag Wat Nooit Ophou Nie", die etiket
-  voor); 'n Bybelvers wat in die PDF self in die etiket se klein letter bo Dag
-  3–5 sit (`aanhalings`: 'n aanhaling hoort nie in 'n titel nie — Dewald moet
-  daardie bladsye in sy PDF nagaan); en 'n advertensie agterin word op
-  PARAGRAAF-vlak uitgehaal, nie per reël nie — "stuur boodskappe na duisende
-  mense op WhatsApp" in "Oor die outeur" is 'n sin, nie 'n advertensie nie.
-  Woord vir woord vergelyk: niks van die boek self ontbreek nie, net die
-  titelblad, kopiereg, inhoudsopgawe, bladsynommers en die advertensie.
-  Uitspraak: "Maar 2 Korintiërs" (die soek begin weer by die syfer), "1953-
-  vertaling" is 'n jaar, "Sleutel 1:", telefoonnommers syfer vir syfer.
-  Die kopieregblad met die SADAG-hulplyn word nie gelees nie (dit is die
-  kopieregblad).
-* **Al 28 Afrikaanse boeke is deur die verwerker gegaan** (net gelees, met
-  Dewald se toestemming). Nog uitlegte wat nou toetse of reëls is: gesperde
-  letters ("H O O F S T U K 1", "D A G E E N" → "DAG EEN"); 'n etiket alleen
-  met die titel 'n entjie laer ("Hoofstuk 4" … "Wys my my vrese"); 'n titel
-  wat met 'n klein letter omloop ("… liggaam" / "ook breek"); "ANGS:" +
-  onderskrif as EEN titel; 'n teksgrootte wat net effens groter is maar op 'n
-  kwart van die reëls staan, is GEEN opskrif nie (Angs Detox); in 'n boek met
-  "Hoofstuk n"-titels bepaal HULLE grootte wat 'n hoofstuk is; 'n
-  inhoudsopgawe met "Hoofstuk n"-reëls sonder bladsynommers. **'n Hulplyn is
-  nie 'n advertensie nie** (NARSISME se laaste blad: "Polisie (SAPD): 10111")
-  — dit bly en word syfer vir syfer gelees. Totaal ≈ 2,85 miljoen karakters,
-  sowat 53 uur.
-* Die toets-PDF (`src/data/toetsdata/`) word gemaak deur
-  `skrifte/maak-luister-toetspdf.py` uit `luisterToetsBoek.mjs` (teks vir die
-  toets geskryf, nie uit Dewald se boeke nie). Geen egte boek is nog deur die
-  verwerker gegaan nie — dit vra 'n lees van die lewendige Storage, en dit vra
-  eers toestemming.
-
-Blaaiertoets: `kykLuisterAdmin.mjs` (die blaaier roep die EGTE eindpunt in Node
-met 'n vals Firestore en die toets-PDF — `lb/valsGoogle.mjs`).
 
 ## Ranglyste
 

@@ -162,17 +162,6 @@ function vindBoek(naam) {
   return treffers.size === 1 ? [...treffers][0] : null
 }
 
-/* Net 'n PRESIESE naam, afkorting of kode — nooit 'n voorvoegsel nie. Vir die
-   oudioboeke (luisterUitspraak.js), wat verwysings IN lopende teks soek: daar
-   is 'n raaiskoot veel duurder as 'n gemiste verwysing, want "op 7:30" mag
-   nooit Openbaring word nie. */
-export function boekKodePresies(naam) {
-  const skoon = normaliseer(naam)
-  if (!skoon) return null
-  const kaart = kryIndeks()
-  return kaart.get(skoon) || kaart.get(skoon.replace(/\s+/g, '')) || null
-}
-
 /* ── Lees 'n verwysing ──
  *
  * Gee `{ boek, hoofstuk, vers, versTot }` terug, of `null`.

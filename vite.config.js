@@ -54,7 +54,7 @@ export default defineConfig({
            die kaart druk — nie by elke installasie nie.
            Die PDF-leser (pdf.js) word net gehaal wanneer iemand 'n boek in die
            app OOPMAAK — nie vooraf by elke installasie nie. */
-        globIgnores: ['books/**', 'assets/PdfLeser-*', 'assets/LuisterAdmin-*', 'klein-hoop/**', 'verlore-skaap/**', 'bou-jou-paradys/**', 'groot-ark/**', 'bybel-escape/**', 'verslaan-die-reus/**'],
+        globIgnores: ['books/**', 'assets/PdfLeser-*', 'klein-hoop/**', 'verlore-skaap/**', 'bou-jou-paradys/**', 'groot-ark/**', 'bybel-escape/**', 'verslaan-die-reus/**'],
         rollupFormat: 'iife',
       }
     })
