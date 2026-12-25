@@ -1,0 +1,46 @@
+/* 99+1 · Die Verlore Skaap — die venster om die speletjie.
+   z-index 9600, soos Mia s'n: bo die e-boekblad en die BYBEL-knoppie, onder die
+   skenk-vorms (10000). Geen transform, opacity of backdrop-filter nie
+   (CLAUDE.md, Android). */
+.vsk {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  z-index: 9600;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #1c3f36; /* die speletjie se eie grond */
+}
+.vsk-kop {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: calc(48px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0;
+  background: #153e35;
+}
+.vsk-terug {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: #fff9e9;
+  font: 700 17px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vsk-terug:active { background: #24564a; }
+.vsk-raam {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  display: block;
+  background: #1c3f36;
+}

@@ -14,9 +14,27 @@ async function deelSpel(spel) {
   } catch { /* die speler het gekanselleer; dis nie 'n fout nie */ }
 }
 
-// Speletjies wat vrede help bou. Vredepad staan boaan.
+// Speletjies wat vrede help bou. Die Verlore Skaap staan boaan (Dewald, 25 Des 2026).
 // Om een by te voeg: nog 'n inskrywing hier, en 'n luisteraar in App.jsx.
 export const SPELETJIES = [
+  /* Dewald, 25 Desember 2026: "Sit dit bo die ander speletjies." Die speletjie
+     self woon in public/verlore-skaap/ (sien VerloreSkaap.jsx). */
+  {
+    id:      'verlore-skaap',
+    event:   'open-verlore-skaap',
+    titel:   '99+1 · Die Verlore Skaap',
+    beskryf: '99 is veilig. Een het weggeraak. Draai die paadjies sodat die herder die verlore skaap kan vind.',
+    merk:    'Speel nou',
+    tint:    '#E6EFDF',
+    stroke:  '#3E6B4F',
+    ikoon: (
+      <>
+        <path d="M9 15.5c-1.7 0-2.8-1.2-2.8-2.6 0-.9.5-1.7 1.2-2.1.1-1.5 1.3-2.6 2.8-2.6.6-.8 1.6-1.3 2.6-1.3s2 .5 2.6 1.3c1.5 0 2.8 1.2 2.8 2.7.8.4 1.3 1.2 1.3 2 0 1.4-1.1 2.6-2.6 2.6Z"/>
+        <ellipse cx="4.6" cy="10.6" rx="2.1" ry="1.7"/>
+        <path d="M3.3 9.4 2 8.6M10 15.5v3.6M13 15.5v3.6M16 15.5v3.6"/>
+      </>
+    ),
+  },
   {
     id:      'vredepad',
     event:   'open-vredepad',

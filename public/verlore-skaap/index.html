@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c3f36">
+<title>99+1 · Die Verlore Skaap</title>
+<style>
+@font-face{font-family:Fraunces;src:url('assets/title.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:DM;src:url('assets/regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url('assets/bold.woff') format('woff');font-weight:700;font-display:swap}
+:root{color-scheme:light;--forest:#153e35;--ink:#243a30;--muted:#657668;--gold:#f8cf70;--cream:#fff9e9;--line:#d9d7bf;--asset-shepherd:url('assets/sprite-0.webp');--asset-sheep:url('assets/sprite-1.webp');--asset-rock:url('assets/sprite-2.webp')}
+*{box-sizing:border-box}
+html{min-height:100%;background:#1c3f36}
+body{margin:0;min-height:100svh;color:var(--ink);font-family:DM,system-ui,sans-serif;background:linear-gradient(180deg,#122e2b30 0%,#234b3335 24%,#14392f85 64%,#102e28e6 100%),url('assets/landscape.webp') center 41%/cover}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #e9a520;outline-offset:3px}
+button:disabled{cursor:default}
+button{border:0}
+main{max-width:1060px;margin:0 auto;padding:18px 24px 25px;display:grid;gap:20px}
+.top{grid-column:1/-1;display:flex;max-width:100%;align-items:center;justify-content:space-between;gap:15px;color:#fff9e9;filter:drop-shadow(0 2px 3px #10281c77)}
+.brand{font-size:15px;font-weight:700;display:flex;gap:9px;align-items:center;letter-spacing:.025em}
+.sun{display:inline-grid;place-items:center;width:27px;height:27px;border:1px solid #ffedb5;border-radius:50%;font-size:18px;color:#ffeab5}
+.sound{min-width:48px;height:48px;background:#183a32e0;border:1px solid #c4e6cb6b;border-radius:14px;display:grid;place-items:center;color:#fff4d1;font-size:19px;box-shadow:0 3px 10px #20362a40}
+.sound span{font-size:12px;line-height:1;font-weight:700;margin-top:-4px}
+.intro{color:#fff9ea;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;min-width:0;position:relative;text-shadow:0 2px 9px #193829b8}
+.kicker{display:inline-flex;align-items:center;border-radius:30px;background:#163f36e0;border:1px solid #e3e9c467;gap:8px;padding:7px 13px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{font-family:Fraunces,Georgia,serif;font-size:clamp(51px,10vw,108px);line-height:.92;letter-spacing:-.065em;margin:9px 0 5px;color:#fff5cc;text-shadow:0 4px 0 #795f3666,0 6px 22px #1a2c2694}
+.subtitle{font-family:Fraunces,Georgia,serif;font-size:clamp(22px,5vw,38px);line-height:1.06;letter-spacing:-.03em;margin:2px 0 5px;color:#fffdf2}
+.intro p{font-size:17px;margin:8px 0 0;font-weight:700}
+.hero-sheep{display:none}
+.verse{display:none}
+.game{background:linear-gradient(150deg,#fdfbed,#f3eed5);border:1px solid #ffedc3;border-radius:28px;padding:16px;box-shadow:0 24px 65px #0d251e80,0 3px 0 #7e693c60,0 0 0 5px #fff1ba16;min-width:0}
+.tabs{display:flex;gap:5px;background:#e7ead7;padding:5px;border-radius:16px;margin-bottom:12px}
+.tab{display:flex;justify-content:center;align-items:center;gap:7px;width:50%;background:transparent;min-height:43px;color:#496655;border-radius:11px;font-weight:700;font-size:15px;line-height:1.15}
+.tab.active{background:#225844;color:#fff8e5;box-shadow:0 2px 7px #193e3040}
+.stats{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;gap:9px}
+.level-title{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:25px;letter-spacing:-.035em;color:#214c3c;line-height:1.12}
+.small{display:block;color:#67796b;font-size:12px;font-weight:700;margin:4px 0 0}
+.moves{display:flex;gap:8px;align-items:center}
+.stat{min-width:63px;background:#fffdf0;border:1px solid #dedfc9;border-radius:13px;padding:6px 10px;text-align:center;line-height:1.1;color:#24523b}
+.stat b{font-size:23px;display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;font-weight:700;color:#667b6b}
+.board-shell{position:relative;overflow:hidden;padding:8px;background:linear-gradient(140deg,#d6bc77,#9e7841 70%,#c2a261);border-radius:21px;box-shadow:0 4px 0 #785d39,inset 0 0 0 1px #f3dda5,0 6px 14px #704c322c}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n), minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:2px;background:#36553b;border-radius:14px;overflow:hidden;position:relative;isolation:isolate}
+.tile{min-width:0;min-height:0;padding:0;border-radius:3px;position:relative;isolation:isolate;overflow:visible;background:linear-gradient(145deg,#a7c86344,#4a813443),url('assets/grass.webp') center center/cover;box-shadow:inset 0 0 0 1px #f6efb54d,inset 0 -3px 4px #35532b36;display:grid;place-items:center}
+.tile:nth-child(3n+2){background-position:25% 63%;background-blend-mode:multiply,normal}
+.tile:nth-child(5n+3){background-position:70% 14%;filter:saturate(.93)}
+.tile.rock{cursor:default;background-color:#7a9e53}
+.tile.water{background:radial-gradient(ellipse at 50% 50%,#a7edf3 0,#6fc8cd 16%,#39a5af 45%,#268898 73%,#79ab58 90%);box-shadow:inset 0 0 0 1px #f4edd04a}
+.tile.rock .object{background-image:var(--asset-rock);width:92%;height:92%}
+.tile.grass .object{width:100%;height:100%;font-size:clamp(12px,3.3vw,29px);opacity:.95;filter:drop-shadow(0 2px 2px #4c743a8c);text-shadow:0 0 7px #fff3b450}
+.tile .trail{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.tile .object{position:absolute;top:50%;left:50%;width:90%;height:90%;transform:translate(-50%,-50%);background-size:contain;background-repeat:no-repeat;background-position:center;display:grid;place-items:center;pointer-events:none}
+.tile.start .object,.tile.goal .object{filter:drop-shadow(0 2px 3px #2843249c);z-index:2}
+.tile.start .object{width:100%;height:100%;background-image:var(--asset-shepherd)}
+.tile.goal .object{width:92%;height:92%;background-image:var(--asset-sheep)}
+.tile.start,.tile.goal{box-shadow:inset 0 0 0 2px #ffeba9,inset 0 0 20px #fff29b8c}
+.tile.goal .marker,.tile.start .marker{position:absolute;bottom:2px;left:2px;right:2px;z-index:3;text-align:center;font-size:clamp(9px,2.2vw,13px);text-transform:uppercase;letter-spacing:.035em;font-weight:700;color:#fff4cc;text-shadow:0 1px 3px #13251a;background:#1c4033c4;border-radius:6px;padding:1px 0;pointer-events:none}
+.tile.path:not(:disabled):hover{z-index:1;box-shadow:inset 0 0 0 2px #fff5ba}
+.tile.path:active{filter:brightness(1.08)}
+.tile.guide:after{content:'↻';position:absolute;right:3px;top:3px;border-radius:50%;width:30%;min-width:21px;aspect-ratio:1;background:#fff4ae;display:grid;place-items:center;color:#684711;font-weight:bold;font-size:clamp(17px,3.6vw,26px);box-shadow:0 2px 6px #4f5e34a0;pointer-events:none;z-index:5}
+.tile.guide{z-index:3;outline:3px solid #fff1a1;outline-offset:-3px;animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:inset 0 0 0 3px #e9ad30,inset 0 0 19px #f4db858a}}
+.board.reuniting .tile.start .object,.board.reunited .tile.start .object,.board.reunited .tile.goal .object,.board.returning .tile.goal .object{opacity:0}.board.reunited .tile.start .object{opacity:1;left:35%;width:82%}.board.reunited .tile.start:after{content:"";position:absolute;width:65%;height:65%;bottom:6%;left:35%;background:var(--asset-sheep) center/contain no-repeat;pointer-events:none;z-index:3}
+.walker{position:absolute;pointer-events:none;width:calc(100% / var(--n) * .88);height:calc(100% / var(--n) * .88);background-position:center;background-repeat:no-repeat;background-size:contain;transform:translate(-50%,-50%);z-index:6;transition:top .13s linear,left .13s linear;filter:drop-shadow(0 2px 4px #244220aa);animation:bob .22s ease-in-out infinite alternate}
+.walker.shepherd{background-image:var(--asset-shepherd)}
+.walker.sheep{background-image:var(--asset-sheep);width:calc(100% / var(--n) * .65);height:calc(100% / var(--n) * .65);z-index:7}
+@keyframes bob{to{margin-top:-3px}}
+.help-line{min-height:43px;padding:13px 2px 8px;text-align:center;font-size:15px;line-height:1.35;color:#47604f;font-weight:700}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:1px 0}
+.tool{display:flex;align-items:center;justify-content:center;gap:8px;min-height:49px;border-radius:13px;border:1px solid #d4d9c0;background:#fffdf1;font-weight:700;color:#28513f;transition:background .12s}
+.tool:hover{background:#f4ead0}.tool:active{background:#efe3c3}.tab:active{background:#d9dfc6}.next:active{background:#1b4733}
+.tool:disabled{opacity:.5}
+.tool-icon{font-size:21px;font-weight:700;line-height:1;color:#528468}
+.bottom{margin-top:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rescued{font-size:13px;color:#486955;font-weight:700;display:flex;align-items:center;gap:7px}
+.rescued img{width:31px;height:31px;object-fit:contain}
+.level-nav{border:0;background:transparent;color:#2f6f57;font-weight:700;font-size:14px;min-height:44px;padding:5px 8px}
+.level-picker{display:none;margin-top:8px;padding:11px 0 0;border-top:1px solid #dedfc9}
+.level-picker.open{display:block}
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.level-button{padding:9px 2px 7px;min-height:51px;background:#fffdf0;border:1px solid #d4d9c1;border-radius:11px;font-size:15px;font-weight:700;color:#28543d}
+.level-button.current{background:#2e644b;color:#fff6dc}
+.level-button:disabled{opacity:.45}
+.level-button span{display:block;font-size:12px;letter-spacing:0;line-height:1;margin-top:3px;color:#bd891e}
+.level-button.current span{color:#ffd474}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.pager button{min-height:48px;border-radius:11px;background:#e4ead8;padding:4px 11px;font-weight:700;color:#2e644b}
+.pager button:disabled{opacity:.4}
+.success{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(86%,330px);z-index:10;color:#244a38;background:linear-gradient(155deg,#fffcf1,#fff0bc);border:3px solid #f8d37d;box-shadow:0 7px 30px #17372288,0 0 0 150px #153b2860;border-radius:22px;text-align:center;padding:13px 15px 17px;animation:arrive .3s ease-out}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,-42%) scale(.9)}}
+.success[hidden]{display:none}
+.success img{width:90px;height:76px;object-fit:contain}
+.success h2{font-family:Fraunces,Georgia,serif;font-size:clamp(23px,5vw,30px);line-height:1.1;margin:1px 0 6px;letter-spacing:-.035em}
+.stars{font-size:34px;letter-spacing:3px;line-height:1.2;color:#e8a727;text-shadow:0 2px #ae7b15}
+.stars .off{color:#c6c5ac;text-shadow:none}
+.success p{font-size:14px;line-height:1.3;margin:6px 0 10px;color:#52694f}
+.next{width:100%;padding:9px 13px;min-height:48px;background:#235640;color:#fff9e2;border-radius:12px;font-weight:700;box-shadow:0 3px 0 #143e2c}
+.share{background:transparent;color:#365f47;font-size:13px;min-height:38px;font-weight:700}
+footer{grid-column:1/-1;text-align:center;color:#fff9e6;text-shadow:0 2px 8px #17382e;font-size:13px;line-height:1.4}
+footer strong{font-weight:bold;color:#ffe09a}
+@media(min-width:800px){main{grid-template-columns:minmax(250px,.86fr) minmax(410px,1.14fr);gap:24px;padding-top:24px;align-items:center;min-height:100svh;align-content:center}.intro{align-self:center;margin-top:-15px;min-height:460px}.verse{display:block;font-weight:400;font-size:17px;line-height:1.5;padding:0 18px;margin-top:17px;color:#fff7da}.hero-sheep{display:block;width:190px;height:170px;object-fit:contain;filter:drop-shadow(0 7px 9px #19352180);margin:5px 0 -6px}.game{max-width:540px;width:100%;justify-self:center}.top{margin-bottom:-8px}body{background-position:center 43%;background-size:cover}}
+@media(max-width:799px){main{max-width:540px;gap:11px;padding:9px 12px 18px}.intro{padding:0 0 3px}.intro h1{font-size:61px;margin-top:7px}.intro p{font-size:15px}.kicker{display:none}.top{padding:0 4px}.game{padding:12px;border-radius:24px}.level-title{font-size:23px}}
+@media(max-width:360px){main{padding:8px 8px 14px}.game{padding:9px}.intro h1{font-size:50px}.intro p{font-size:14px}.stat{min-width:58px;padding:6px 8px}.sound{height:44px}.tile.goal .marker,.tile.start .marker{font-size:9px}.success{padding:8px 10px}.success img{height:55px}.stars{font-size:28px}.success h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><span class="sun" aria-hidden="true">✦</span> DAAGLIKSE HOOP</div><button id="sound" class="sound" aria-label="Skakel klank aan" aria-pressed="false">♫<span>Af</span></button></header>
+<section class="intro" aria-label="99 plus 1">
+<div class="kicker">Geïnspireer deur Lukas 15</div>
+<h1>99+1</h1><div class="subtitle">Die Verlore Skaap</div><img class="hero-sheep" src="assets/sprite-1.webp" alt="">
+<p>99 is veilig. Een het weggeraak.</p>
+<div class="verse">Jesus vertel van ’n herder wat die een verlore skaap gaan soek totdat hy hom kry.<br><span style="color:#ffe6a7;font-size:14px;font-weight:700">Lukas 15:3–7</span></div>
+</section>
+<section class="game" aria-label="Speel Die Verlore Skaap">
+<nav class="tabs" aria-label="Speletjie modus"><button id="campaign" class="tab active" aria-pressed="true">▦ &nbsp; Speel vlakke</button><button id="daily" class="tab" aria-pressed="false">☀ &nbsp; Daagliks</button></nav>
+<div class="stats"><div><div class="level-title" id="level-title">Vlak 1</div><span class="small" id="difficulty">Maklik</span></div><div class="moves"><div class="stat"><b id="moves">0</b><span>Skuiwe</span></div><div class="stat"><b id="par">2</b><span>Teiken</span></div></div></div>
+<div class="board-shell"><div class="board" id="board" aria-label="Draai die padblokkies om die skaap te red"></div>
+<section class="success" id="success" aria-live="polite" hidden><img src="assets/sprite-1.webp" alt=""><div class="stars" id="stars"></div><h2>Die skaap is veilig!</h2><p id="win-text"></p><button class="next" id="next">Volgende vlak</button><button class="share" id="share">Deel my telling</button></section>
+</div>
+<div class="help-line" id="status" role="status">Tik op die blokkies om die paadjie te draai.</div>
+<div class="tools"><button class="tool" id="hint"><span class="tool-icon" aria-hidden="true">✦</span> Help my</button><button class="tool" id="restart"><span class="tool-icon" aria-hidden="true">↻</span> Begin oor</button></div>
+<div class="bottom"><div class="rescued"><img src="assets/sprite-1.webp" alt=""><span id="rescued">0 skape gered</span></div><button class="level-nav" id="levels" aria-expanded="false">Kies vlak ›</button></div>
+<div class="level-picker" id="picker"><div class="level-grid" id="level-grid"></div><div class="pager"><button id="prevpage">Vorige</button><span id="page-info"></span><button id="nextpage">Volgende</button></div></div>
+</section>
+<footer><strong>Daaglikse Hoop</strong> · Lukas 15:3–7 · Speel op jou eie tyd.</footer>
+</main>
+<audio id="music" preload="none" loop src="assets/music.mp3"></audio>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const E=globalThis.SheepEngine;
+const $=id=>document.getElementById(id),board=$('board');
+const STORAGE='dh-sheep-v1';
+// Daaglikse Hoop: op Android draai die padblokkie sonder 'n transform-animasie op sy <canvas> (die gekleurde strepe, CLAUDE.md).
+const ANDROID=/Android/i.test(navigator.userAgent);
+function localDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(x=>x.type!=='literal').reduce((d,x)=>({...d,[x.type]:x.value}),{});}
+function dateKey(){let d=localDate();return d.year+'-'+d.month+'-'+d.day}
+const blank=()=>({unlocked:1,level:1,records:{},days:{},active:{},sound:false});
+let data=blank();try{let raw=JSON.parse(localStorage.getItem(STORAGE));if(raw&&Number.isInteger(raw.unlocked)&&raw.records&&raw.days){data={...blank(),...raw,active:raw.active||{}}}}catch(e){}
+let puzzle,mode='campaign',level=Math.max(1,Math.min(data.level||1,data.unlocked)),moves=0,locked=false,token=0,buttons=[],canvases=[],highlight=-1,winRoute=[],page=0,ac=null,soundOn=!!data.sound;
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(data))}catch(e){}}
+function pKey(){return mode==='daily'?'daily-'+dateKey():'campaign-'+level}
+function persist(){if(!puzzle||locked)return;data.active[pKey()]={masks:puzzle.tiles.map(t=>t.mask),moves};if(mode==='campaign')data.level=level;save()}
+function count(){return Object.keys(data.records).length+Object.keys(data.days).length}
+function starsLabel(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
+function stat(){ $('moves').textContent=moves;$('par').textContent=puzzle.par;$('rescued').textContent=count()+' '+(count()===1?'skaap gered':'skape gered');}
+function soundEffect(success=false){if(!soundOn)return;try{if($('music').paused&&!!$('music').getAttribute('src')){$('music').volume=.32;$('music').play().catch(()=>{})}ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{});let g=ac.createGain(),o=ac.createOscillator(),n=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(success?780:410,n);o.frequency.exponentialRampToValueAtTime(success?350:150,n+.08);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.055,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+.11);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+.12)}catch(e){}}
+function updateSound(){let b=$('sound');b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'Skakel klank af':'Skakel klank aan');b.innerHTML='♫<span>'+(soundOn?'Aan':'Af')+'</span>';}
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;data.sound=soundOn;save();updateSound();if(soundOn){soundEffect();if(!!$('music').getAttribute('src')){$('music').volume=.32;$('music').play().catch(()=>{})}}else $('music').pause()});updateSound();
+function setStatus(t){$('status').textContent=t}
+function describeMask(mask){let a=[];for(let [bit,name] of [[1,'bo'],[2,'regs'],[4,'onder'],[8,'links']])if(mask&bit)a.push(name);return a.join(' en ')}
+const ends=[[1,80,0],[2,160,80],[4,80,160],[8,0,80]];
+function drawTrail(canvas,mask,lit,seed){let g=canvas.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,160,160);if(!mask)return;
+let es=ends.filter(([bit])=>mask&bit);g.lineCap='butt';g.lineJoin='round';
+g.beginPath();if(es.length===1){g.moveTo(es[0][1],es[0][2]);g.lineTo(80,80)}else if(es.length===2){g.moveTo(es[0][1],es[0][2]);g.quadraticCurveTo(80,80,es[1][1],es[1][2])}else{for(let e of es){g.moveTo(e[1],e[2]);g.lineTo(80,80)}}
+g.strokeStyle='#466d355f';g.lineWidth=61;g.stroke();
+g.strokeStyle=lit?'#a7854e':'#8f754e';g.lineWidth=51;g.stroke();
+g.strokeStyle=lit?'#f5d585':'#dec28a';g.lineWidth=43;g.stroke();
+g.strokeStyle=lit?'#ffe9a9':'#ead4a5';g.lineWidth=33;g.stroke();
+g.save();g.globalAlpha=lit?.8:.47;g.strokeStyle=lit?'#fff6cb':'#b79764';g.setLineDash([3,10,1,12]);g.lineCap='round';g.lineWidth=2;g.stroke();g.restore();
+if(es.length===1){g.beginPath();g.arc(80,80,22,0,Math.PI*2);g.fillStyle=lit?'#f9dfa0':'#e2c791';g.fill()}
+}
+function updateBoard(){const lit=new Set(E.connectedTiles(puzzle));puzzle.tiles.forEach((t,i)=>{let b=buttons[i];if(!b)return;drawTrail(canvases[i],t.mask,lit.has(i),i);b.classList.toggle('guide',highlight===i&&!locked);if(t.kind==='path')b.setAttribute('aria-label','Draai pad, ry '+(Math.floor(i/puzzle.size)+1)+', kolom '+(i%puzzle.size+1)+', '+describeMask(t.mask));b.disabled=locked||t.kind!=='path';});}
+function setupGrid(){board.replaceChildren();board.className='board';board.style.setProperty('--n',puzzle.size);buttons=[];canvases=[];for(const [i,t] of puzzle.tiles.entries()){let b=document.createElement('button');b.type='button';b.className='tile '+t.kind+(t.kind==='rock'?' '+(t.decoration||'rock'):'');b.dataset.index=i;
+let cv=document.createElement('canvas');cv.className='trail';cv.width=cv.height=160;cv.setAttribute('aria-hidden','true');b.append(cv);canvases.push(cv);
+if(t.kind!=='path'){let ob=document.createElement('span');ob.className='object';if(t.kind==='rock'&&t.decoration==='grass')ob.textContent=['','🌼','','🌿',''][i%5];b.append(ob);b.setAttribute('aria-label',t.kind==='start'?'Herder, begin':t.kind==='goal'?'Verlore skaap':t.decoration==='water'?'Water':'Veld of rots');}
+if(t.kind==='start'||t.kind==='goal'){let a=document.createElement('span');a.className='marker';a.textContent=t.kind==='start'?'Herder':'Skaap';b.append(a)}
+if(t.kind==='path')b.addEventListener('click',()=>rotate(i));board.append(b);buttons.push(b);}
+updateBoard();}
+function setMode(nextMode){if(!locked)persist();mode=nextMode;loadPuzzle(true)}
+function loadPuzzle(resume=true){token++;locked=false;winRoute=[];board.className='board';$('success').hidden=true;highlight=-1;
+let n=mode==='daily'?7:level;let seed=mode==='daily'?'dh-daily-'+dateKey():undefined;puzzle=E.generate(n,seed);moves=0;let old=resume?data.active[pKey()]:null;
+if(old&&Array.isArray(old.masks)&&old.masks.length===puzzle.tiles.length&&Number.isInteger(old.moves)){let good=old.masks.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=15&&(puzzle.tiles[i].kind==='path'?Number.isFinite(E.rotationsTo(puzzle.tiles[i].mask,m)):m===puzzle.tiles[i].mask));if(good){puzzle.tiles.forEach((t,i)=>t.mask=old.masks[i]);moves=Math.max(0,old.moves)}}
+$('campaign').classList.toggle('active',mode==='campaign');$('campaign').setAttribute('aria-pressed',mode==='campaign');$('daily').classList.toggle('active',mode==='daily');$('daily').setAttribute('aria-pressed',mode==='daily');
+$('level-title').textContent=mode==='campaign'?'Vlak '+level:'Vandag se uitdaging';$('difficulty').textContent=mode==='daily'?dateKey().split('-').reverse().join('/')+(data.days[dateKey()]?' · Reeds voltooi':''):level<=3?'Maklik · Leer die pad':level<=9?'Verken die veld':'Meesterpad';
+$('hint').disabled=false;$('restart').disabled=false;$('next').textContent=mode==='daily'?'Gaan na my vlakke':'Volgende vlak';$('levels').disabled=mode==='daily';$('picker').classList.remove('open');$('levels').setAttribute('aria-expanded','false');
+if(mode==='campaign'&&level===1&&moves===0){highlight=E.hint(puzzle);setStatus('Tik die blokkie met ↻ om die pad te draai.')}else setStatus('Tik op die paadjies om hulle te draai.');
+setupGrid();stat();let route=E.findRoute(puzzle);if(route.length)complete(route,false);else persist();}
+function rotate(i,fromHelp=false){if(locked||puzzle.tiles[i].kind!=='path')return;let t=puzzle.tiles[i];t.mask=E.rotateMask(t.mask);moves++;
+highlight=-1;updateBoard();if(!ANDROID&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)canvases[i].animate([{transform:'rotate(-90deg)'},{transform:'rotate(0deg)'}],{duration:150,easing:'cubic-bezier(.2,.7,.3,1)'});
+stat();soundEffect();let r=E.findRoute(puzzle);
+if(r.length){complete(r,true);return}
+if(level===1&&mode==='campaign'&&moves===1){highlight=E.hint(puzzle);setStatus('Goed! Draai nou die volgende blokkie.');updateBoard()}else setStatus(fromHelp?'Een blokkie is vir jou gedraai.':'Verbind die herder met die skaap.');persist();}
+function rank(){return moves<=puzzle.par?3:moves<=puzzle.par+3?2:1}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function putActor(el,i){el.style.left=((i%puzzle.size+.5)/puzzle.size*100)+'%';el.style.top=((Math.floor(i/puzzle.size)+.5)/puzzle.size*100)+'%'}
+function actor(kind,i){let el=document.createElement('span');el.className='walker '+kind;el.setAttribute('aria-hidden','true');putActor(el,i);board.append(el);return el}
+async function complete(route,animate){if(locked)return;locked=true;const my=++token;highlight=-1;winRoute=route;updateBoard();$('hint').disabled=true;$('restart').disabled=true;setStatus('Die herder het die pad gevind!');
+let score=rank(),record={stars:score,moves};let key=mode==='daily'?dateKey():level;let records=mode==='daily'?data.days:data.records;let prior=records[key];if(!prior||score>prior.stars||(score===prior.stars&&moves<prior.moves))records[key]=record;
+if(mode==='campaign'){data.unlocked=Math.max(data.unlocked,level+1);data.level=level+1;}delete data.active[pKey()];save();stat();
+let reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(animate&&!reduced){
+board.classList.add('reuniting');let man=actor('shepherd',route[0]);await sleep(80);
+for(const i of route.slice(1)){if(my!==token)return;putActor(man,i);await sleep(125)}
+if(my!==token)return;board.classList.add('returning');setStatus('Hy bring die skaap huis toe!');let sheep=actor('sheep',route.at(-1));await sleep(110);
+let rev=route.slice().reverse();for(let k=1;k<rev.length;k++){if(my!==token)return;putActor(man,rev[k]);putActor(sheep,rev[k-1]);await sleep(125)}
+if(my!==token)return;putActor(sheep,rev.at(-1));await sleep(180);if(my!==token)return;man.remove();sheep.remove();}
+board.classList.add('reunited');soundEffect(true);$('stars').innerHTML='★'.repeat(score)+'<span class="off">'+'★'.repeat(3-score)+'</span>';
+$('stars').setAttribute('aria-label',score+' uit 3 sterre');$('win-text').textContent='Gered in '+moves+' '+(moves===1?'skuif':'skuiwe')+'.'+(score===3?' Uitstekend!':' Mooi gedoen!');
+$('success').hidden=false;$('restart').disabled=false;setStatus('Mooi gedoen! Elke skaap maak saak.');}
+$('hint').onclick=()=>{if(!locked){let i=E.hint(puzzle);if(i>=0)rotate(i,true)}};
+$('restart').onclick=()=>{delete data.active[pKey()];save();loadPuzzle(false)};
+$('campaign').onclick=()=>{if(mode!=='campaign')setMode('campaign')};
+$('daily').onclick=()=>{if(mode!=='daily')setMode('daily')};
+$('next').onclick=()=>{if(mode==='daily'){setMode('campaign')}else{level++;data.level=level;save();loadPuzzle(false)}};
+$('share').onclick=async()=>{const label=mode==='daily'?'vandag se uitdaging':'vlak '+level;const message='Ek het die verlore skaap op '+label+' in '+moves+' skuiwe gered! '+starsLabel(rank())+' 🐑\n99+1 · Daaglikse Hoop';try{if(navigator.share){await navigator.share({text:message});return;}if(navigator.clipboard){await navigator.clipboard.writeText(message);$('share').textContent='Telling gekopieer!';setTimeout(()=>$('share').textContent='Deel my telling',1800);return}}catch(e){if(e.name==='AbortError')return}window.prompt('Kopieer jou telling:',message)};
+function renderPicker(){let max=Math.max(data.unlocked,1),start=page*10+1,g=$('level-grid');g.replaceChildren();for(let n=start;n<start+10;n++){let b=document.createElement('button');b.className='level-button'+(n===level?' current':'');b.disabled=n>max;b.innerHTML=n+'<span>'+(data.records[n]?starsLabel(data.records[n].stars):n>max?'·':'☆')+'</span>';b.setAttribute('aria-label','Vlak '+n+(data.records[n]?', '+data.records[n].stars+' sterre':''));b.onclick=()=>{if(!locked)persist();level=n;data.level=n;save();loadPuzzle(true)};g.append(b)}$('prevpage').disabled=page<=0;$('nextpage').disabled=start+10>max;$('page-info').textContent=start+'–'+(start+9);}
+$('levels').onclick=()=>{const open=$('picker').classList.toggle('open');$('levels').setAttribute('aria-expanded',open);if(open){page=Math.floor((level-1)/10);renderPicker()}};
+$('prevpage').onclick=()=>{page=Math.max(0,page-1);renderPicker()};$('nextpage').onclick=()=>{page++;renderPicker()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('music').pause();else if(soundOn&&!!$('music').getAttribute('src'))$('music').play().catch(()=>{})});
+loadPuzzle(true);
+</script>
+</body>
+</html>

@@ -92,7 +92,10 @@ let page='kidhome', playing=null, fromDay=false, slot=0, lastTopic=0;
      kleuter nie kan lees nie (hek()); die foon se terug-knoppie wys ook net
      die som — handleBack() gee in Mia se pad NOOIT false terug nie. */
 let kind=true;
-const PAD=(()=>{const orde=[0,1,4,3,10,5,9,8,6,11],r=[];for(let i=0;i<6;i++)for(const t of orde)if(LESSE[t][i])r.push([t,i]);return r})();
+/* Geen stories nie (Stories en Bybeltyd): daar luister die kind net en het
+   niks om te druk nie. Dewald, 25 Desember 2026: "Die kinders wil nie wag nie
+   hul moet iets hê om te druk." */
+const PAD=(()=>{const orde=[0,1,4,3,10,5,9,8],r=[];for(let i=0;i<6;i++)for(const t of orde)if(LESSE[t][i])r.push([t,i]);return r})();
 const PAD_SLEUTEL='kleinHoop.pad';
 function padPlek(){try{const n=parseInt(localStorage.getItem(PAD_SLEUTEL),10);return Number.isFinite(n)&&n>=0?n%PAD.length:0}catch{return 0}}
 function stoorPlek(n){try{localStorage.setItem(PAD_SLEUTEL,String(((n%PAD.length)+PAD.length)%PAD.length))}catch{}}

@@ -149,6 +149,7 @@ node src/data/steunInhoud.toets.mjs            # /support + die maandelikse opsp
 node src/data/steunMeet.toets.mjs              # die skenk-blad se telling: witlys, per bron, nooit negatief, 10 toetse
 node src/data/skenkStatus.toets.mjs            # wie reeds gee + die skedule (25ste-maandeinde, 1ste-4de), 66 toetse
 node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 25 toetse — AF sedert die middag
+node src/game/verloreSkaap/engine.toets.cjs   # 99+1 Die Verlore Skaap se enjin: 1 400 vlakke, draai, roete, wenke (uit die ZIP)
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3497,8 +3498,9 @@ speletjie se CSS en die app s'n raak nooit aan mekaar nie.
 * **Mia se pad — die kind doen ALLES self** (Dewald, dieselfde dag: *"Die kind
   moet alles self kan doen... Niks vir die ouer"*). Die speletjie begin op 'n
   tuisblad met net Mia, een groot **Speel**-knoppie en 'n slot. Die speletjies
-  kom in 'n vaste volgorde (`PAD` in `speel.js`, 51 — Gesels en Gevoelens vra 'n
-  grootmens en is uit). Mia sê elke opdrag vanself en weer as die kind stil is
+  kom in 'n vaste volgorde (`PAD` in `speel.js`, 41 — Gesels en Gevoelens vra 'n
+  grootmens, en Stories en Bybeltyd is net luister: *"Die kinders wil nie wag
+  nie hul moet iets hê om te druk"*, 25 Desember 2026). Mia sê elke opdrag vanself en weer as die kind stil is
   (`wag()`, tot ses keer); wat gedruk moet word, gloei (`.wys`, 'n
   `box-shadow`). Reg → die volgende kom vanself (`klaarGepraat()`); twee keer
   verkeerd → Mia wys self en gaan verder. Die foon onthou EEN getal
@@ -3519,7 +3521,35 @@ Blaaiertoetse: `kykMia.mjs` (kaart, geen vooraflaai, oopmaak, BYBEL-knoppie
 bedek, slot + som maak toe), `kykMiaKlank.mjs` (die stem speel binne die raam
 en stop by toemaak), `kykMiaPad.mjs` (vanself verder, onthou, twee keer
 verkeerd, stilte, die terug-knoppie kom nooit uit nie) en `kykMiaHelePad.mjs`
-(al 51 speletjies deur, met stil MP3's, sonder om vas te sit).
+(al 41 speletjies deur, met stil MP3's, sonder om vas te sit).
+
+## 99+1 · Die Verlore Skaap (/verlore-skaap/)
+
+Dewald, 25 Desember 2026: *"Add die speletjie. Sit dit bo die ander
+speletjies."* 'n Legkaart (draai die paadjies sodat die herder die skaap kry,
+Lukas 15) wat BUITE hierdie kodebasis gebou is. Dieselfde vorm as Mia: 'n eie
+blad onder `public/verlore-skaap/` in 'n raam van dieselfde oorsprong
+(`VerloreSkaap.jsx`, met 'n "Terug"-balk), eerste in `SPELETJIES`
+(`open-verlore-skaap`), `verlore-skaap/**` in `globIgnores`.
+
+* Die ZIP het 'n EEN-lêer `index.html` met alles as base64 (941 KB). Ons bedien
+  eerder die BRON (`game.html` → `index.html`, met `assets/` en `engine.js` as
+  gewone lêers) — die blaaier kas elke lêer apart.
+* **Die musiek-kode het `startsWith('data:')` getoets**; met 'n lêer sou die
+  musiek nooit speel nie. Dit toets nou net of daar 'n `src` is.
+* **Android-reëls in die speletjie se eie lêer reggemaak:** `100svh` in plaas
+  van `100dvh`; geen `background-attachment: fixed`; geen `border-radius` op die
+  padblokkies se `<canvas>`; `willReadFrequently`; geen `transform` op
+  `:active` nie (net kleur); en op Android draai 'n blokkie SONDER die
+  transform-animasie op sy canvas (`ANDROID` in `index.html`) — op ander toestelle
+  bly die animasie.
+* Vordering: `dh-sheep-v1` in localStorage (dieselfde oorsprong as die app).
+  Die daaglikse uitdaging volg Africa/Johannesburg.
+
+Toetse: `node src/game/verloreSkaap/engine.toets.cjs` (1 400 vlakke, uit die
+ZIP) en die blaaierlopie `kykSkaap.mjs` (36 metings op 390px en 'n Android-
+320px: heel bo, niks vooraf gelaai, vlak 1 met sterre, vordering ná toemaak,
+musiek stop, daagliks, terug).
 
 ## Ranglyste
 

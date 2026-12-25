@@ -61,6 +61,7 @@ import Bybel from './screens/Bybel'
 import BouDieArk from './screens/BouDieArk'
 import Vrugtefees from './screens/Vrugtefees'
 import KleinHoopMia, { miaTerug } from './screens/KleinHoopMia'
+import VerloreSkaap from './screens/VerloreSkaap'
 import VolgJesusLewe from './screens/VolgJesusLewe'
 import {
   kodeUitAdres, stoorNooi, leesNooi,
@@ -204,6 +205,7 @@ export default function App() {
   const [showVrugtefees, setShowVrugtefees]       = useState(false)
   const [showMia, setShowMia]                     = useState(false)
   const sluitMia = useCallback(() => setShowMia(false), [])
+  const [showSkaap, setShowSkaap]                 = useState(false)
   const [showVolgJesus, setShowVolgJesus]         = useState(false)
   const [showLeesplanNotice, setShowLeesplanNotice] = useState(false)
   /* Die clip-id uit 'n gedeelde skakel — /reels/<id>. Dit staan hier by die
@@ -1668,6 +1670,13 @@ export default function App() {
     return () => window.removeEventListener('open-vrugtefees', onOpen)
   }, [])
 
+  // ── 99+1 · Die Verlore Skaap, vanaf die speletjies ──
+  useEffect(() => {
+    function onOpen() { setShowSkaap(true) }
+    window.addEventListener('open-verlore-skaap', onOpen)
+    return () => window.removeEventListener('open-verlore-skaap', onOpen)
+  }, [])
+
   // ── Speel saam met Mia, vanaf "Vir klein kinders" ──
   useEffect(() => {
     function onOpen() { setShowMia(true) }
@@ -1898,6 +1907,7 @@ export default function App() {
     { oop: showVredepad,            toe: () => setShowVredepad(false) },
     /* Die speletjie het sy eie skerms: 'n terug-druk gaan EERS daarin terug
        (`miaTerug`), en net op sy tuisblad maak ons die venster toe. */
+    { oop: showSkaap,               toe: () => setShowSkaap(false) },
     { oop: showMia,                 toe: () => { if (miaTerug()) return 'bly'; setShowMia(false) } },
     { oop: showHuise,               toe: () => setShowHuise(false) },
     { oop: showJourney,             toe: () => setShowJourney(false) },
@@ -2328,6 +2338,7 @@ export default function App() {
       )}
 
       {showMia && <KleinHoopMia onClose={sluitMia} />}
+      {showSkaap && <VerloreSkaap onClose={() => setShowSkaap(false)} />}
       {showVrugtefees && (
         <Vrugtefees onClose={() => setShowVrugtefees(false)} />
       )}
