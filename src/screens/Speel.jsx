@@ -73,6 +73,24 @@ export const SPELETJIES = [
       </>
     ),
   },
+  /* Dewald, 25 Desember 2026: "Add die volgende speletjie." Die speletjie woon
+     in public/bybel-escape/: vyf kamers, vyftien raaisels, geen tydhouer. */
+  {
+    id:      'bybel-escape',
+    event:   'open-bybel-escape',
+    titel:   'Bybel Escape',
+    beskryf: 'Verken vyf kamers, vind die leidrade en los die raaisels op om die Boek van Hoop te vind.',
+    merk:    'Speel nou',
+    tint:    '#F1E7D2',
+    stroke:  '#8A6A33',
+    ikoon: (
+      <>
+        <rect x="5" y="11" width="14" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        <path d="M12 15v2"/>
+      </>
+    ),
+  },
   {
     id:      'vredepad',
     event:   'open-vredepad',

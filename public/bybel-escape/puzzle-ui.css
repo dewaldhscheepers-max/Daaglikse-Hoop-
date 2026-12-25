@@ -1,0 +1,125 @@
+/* Daaglikse Hoop: geen transform op :active nie (Android se gekleurde strepe, CLAUDE.md). */
+/* EscapePuzzle: scoped panel. Unrelated screens keep their own style. */
+.ep-root{
+  --ep-ink:#31281d;
+  --ep-muted:#66513a;
+  --ep-gold:#b7893e;
+  --ep-paper:#fff7e6;
+  --ep-edge:#d6bd91;
+  --ep-deep:#523d2b;
+  --ep-success:#315f4e;
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:clamp(12px,3vw,22px);
+  background:linear-gradient(155deg,#fffaf0 0%,#f6e6c7 100%);
+  color:var(--ep-ink);border:1px solid #d5b783;border-radius:23px;
+  box-shadow:0 12px 45px #100b0630;isolation:isolate;
+  font-family:DM,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.38;
+}
+.ep-root *{box-sizing:border-box}
+.ep-root [hidden]{display:none!important}
+.ep-root h2,.ep-root h3,.ep-root p{margin:0}
+.ep-root button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .14s,border-color .14s,box-shadow .14s,filter .14s;min-height:44px}
+.ep-root button:focus-visible{outline:3px solid #b97e23;outline-offset:3px;z-index:2}
+.ep-root button:disabled{cursor:default}
+.ep-root button:not(:disabled):active{filter:brightness(.92)}
+.ep-header{display:flex;align-items:center;gap:11px;margin-bottom:9px;min-width:0}
+.ep-obj-icon{height:52px;flex:0 0 52px;display:grid;place-items:center;font-size:27px;line-height:1;border:1px solid #c0a16a;border-radius:14px;box-shadow:inset 0 1px #fff8dd,0 2px 5px #3b2a1725;background:linear-gradient(145deg,#f5dfa8,#ce9e59)}
+.ep-heading{flex:1;min-width:0}
+.ep-kicker{color:#84643b;font-size:11px;letter-spacing:.085em;font-weight:700;margin-bottom:2px}
+.ep-done-label{color:var(--ep-success)}
+.ep-object-name{font:700 clamp(20px,5vw,26px)/1.08 Fraunces,Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.025em}
+.ep-close{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;color:#513927;font-size:27px!important;font-family:system-ui,sans-serif!important;font-weight:700;background:#e7d7b8;border:1px solid #ccb68d;border-radius:13px}
+.ep-close:not(:disabled):hover{background:#e0c698}
+.ep-description{color:#6b5137;font-size:15px;line-height:1.45;margin-bottom:11px!important}
+.ep-clue{padding:11px 12px 12px;background:#f5e2b7;border:1px solid #d5bb78;border-radius:13px;position:relative;box-shadow:inset 0 1px 0 #ffefc6;overflow:hidden}
+.ep-clue:before{content:"";display:block;position:absolute;left:0;top:0;height:100%;width:3px;background:#b98938}
+.ep-clue-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#6b4c20}
+.ep-clue-title{font-size:13px;letter-spacing:.025em}
+.ep-clue-icon{color:#996321}
+.ep-clue-text{font-size:15px;font-weight:500;line-height:1.48;color:#463724;white-space:pre-line}
+.ep-interaction{padding-top:15px;min-width:0}
+.ep-type-label{font-size:12px;color:#8c6940;font-weight:700;letter-spacing:.015em}
+.ep-puzzle-title{font:700 clamp(20px,5vw,25px)/1.09 Fraunces,Georgia,serif;color:#3e3021;margin:3px 0 4px!important}
+.ep-instruction{font-size:14px;color:#634c33;line-height:1.4}
+.ep-preview{margin:12px 0 10px;background:#e9d8b9;border:1px solid #d6bf99;padding:9px;border-radius:12px}
+.ep-preview-label{font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;color:#705334}
+.ep-count{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ep-slots{display:grid;grid-template-columns:repeat(var(--ep-slots,4),minmax(0,1fr));gap:5px}
+.ep-slot{display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;min-height:47px;padding:5px 2px;border-radius:8px;border:1.5px dashed #bd9d6b;background:#fff5dc72;color:#ab8a59;font-weight:700}
+.ep-slot.ep-slot-filled{background:linear-gradient(#fffdf3,#f7ebca);border:1.5px solid #ba8e43;color:#493824;box-shadow:0 2px 0 #bc975a48}
+.ep-slot-symbol{font-size:24px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ep-slot-name{max-width:100%;font-size:10px;text-align:center;overflow-wrap:anywhere;line-height:1.15;font-weight:700}
+.ep-slots-pattern{display:flex;gap:5px;flex-wrap:wrap;min-height:27px;align-items:center}
+.ep-preview-placeholder{font-size:13px;color:#806a4b}
+.ep-pattern-chip{padding:3px 8px;border-radius:7px;background:#fff7e3;color:#604d32;border:1px solid #c7a878;font-size:12px;font-weight:700}
+.ep-options{display:grid;gap:7px;width:100%;min-width:0}
+.ep-grid-order{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ep-grid-combo{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ep-grid-pattern{grid-template-columns:repeat(var(--ep-grid,3),minmax(0,1fr));max-width:360px;margin:0 auto}
+.ep-option{position:relative;min-width:0;min-height:66px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 7px;border:1px solid #cbb28a;border-radius:12px;background:linear-gradient(150deg,#fffdf6,#f5e3bf);color:#4e3826;box-shadow:0 2px 0 #c2a47435;overflow:hidden}
+.ep-option:hover:not(:disabled){border-color:#a87636;background:linear-gradient(155deg,#fff8dc,#ead099)}
+.ep-option-symbol{font-size:28px;font-weight:700;line-height:1.05;max-width:100%;overflow-wrap:anywhere}
+.ep-option-label{font-size:13px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.ep-option-single .ep-option-symbol{font-size:29px}
+.ep-option.ep-option-selected{border:2px solid #997237;padding:7px 6px;background:linear-gradient(155deg,#f8e1a5,#e3be72);box-shadow:0 2px 0 #a9783e75,inset 0 1px #fff2cb;color:#4b3019}
+.ep-option-order{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#865f2b;color:#fff8e8;font-weight:700;font-size:12px}
+.ep-grid-pattern .ep-option{min-height:64px!important;aspect-ratio:1.15}
+.ep-grid-pattern .ep-option-symbol{font-size:26px}
+.ep-grid-pattern .ep-option-label{font-size:11px}
+.ep-grid-pattern .ep-option.ep-option-selected{background:linear-gradient(140deg,#dbeac9,#b4d19e);border-color:#668449;color:#2d5336}
+.ep-grid-pattern .ep-option-order{background:#467554}
+.ep-edit-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.ep-secondary{flex:1;min-height:43px!important;border:1px solid #d1bc97;background:#f3e7cc;color:#725432;border-radius:10px;font-size:13px!important;font-weight:700}
+.ep-secondary:not(:disabled):hover{background:#ebd7ae}
+.ep-secondary:disabled{opacity:.5}
+.ep-feedback{border-radius:10px;padding:9px 10px;background:#e8e7ce;border:1px solid #c8bf96;color:#624a2f;font-size:14px;line-height:1.35;margin-top:10px!important;font-weight:700}
+.ep-feedback-bad{background:#fae1cc;border-color:#d4a382;color:#8b4c31}
+.ep-hint{margin-top:11px;padding:10px 12px;border:1px solid #a9b68c;background:linear-gradient(135deg,#ecf0d5,#e2e7c0);border-radius:12px;color:#435138}
+.ep-hint-head{font-size:13px}
+.ep-hint-text{font-size:14px;line-height:1.4;margin-top:4px!important;white-space:pre-line}
+.ep-action-row{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.ep-hint-btn{flex:1.02;min-width:0;min-height:49px!important;border:1px solid #bda87c;border-radius:12px;background:#ece4cd;color:#604d30;font-size:14px!important;font-weight:700;padding:8px 9px}
+.ep-hint-btn:hover:not(:disabled){background:#e6d6b4}
+.ep-submit{flex:1.3;min-width:0;min-height:49px!important;border:1px solid #70502b;border-radius:12px;background:linear-gradient(155deg,#996b32,#66421f);color:#fff6e0;font-size:15px!important;font-weight:700;padding:11px 10px;box-shadow:0 3px 0 #52361c,0 4px 8px #6e4d2e35}
+.ep-submit:not(:disabled):hover{background:linear-gradient(150deg,#a87a38,#795125)}
+.ep-submit:disabled{background:#c9b99d;color:#81745d;border-color:#b6a180;box-shadow:none;opacity:.76}
+.ep-success{text-align:center;background:linear-gradient(150deg,#eff4e1,#dfe9c9);border:1px solid #acc099;padding:clamp(14px,3vw,22px);border-radius:15px}
+.ep-success-mark{width:58px;height:58px;border:2px solid #86a77c;background:linear-gradient(#d6e9c4,#b4d1a4);color:#3c6c4d;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:31px;font-weight:700;box-shadow:0 3px 7px #516d3540}
+.ep-success-title{font:700 23px/1.15 Fraunces,Georgia,serif;color:#30563a}
+.ep-success-explanation{font-size:14px;line-height:1.45;margin:8px 0 12px!important;color:#4e6650}
+.ep-reward{display:flex;align-items:center;text-align:left;gap:11px;border:1px solid #c2b580;border-radius:12px;background:linear-gradient(#fff8df,#efdbad);padding:10px;margin:10px 0 13px}
+.ep-reward-icon{flex:0 0 43px;height:43px;border-radius:10px;display:grid;place-items:center;background:#e9c98d;border:1px solid #d0aa67;font-size:26px;line-height:1}
+.ep-reward-text{min-width:0;display:grid;gap:3px}
+.ep-reward-label{font-size:12px;color:#795c36;font-weight:700}
+.ep-reward-name{font-size:16px;color:#463723;overflow-wrap:anywhere;line-height:1.25}
+.ep-next{width:100%;background:linear-gradient(#4d8061,#315c47);border-color:#355a44;box-shadow:0 3px 0 #254231}
+.ep-next:not(:disabled):hover{background:linear-gradient(#5d926f,#406e53)}
+@media(min-width:500px){
+ .ep-grid-order{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ep-grid-combo{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .ep-option{min-height:74px!important}
+ .ep-option-symbol{font-size:32px}
+ .ep-description,.ep-clue-text{font-size:16px}
+ .ep-slot{min-height:54px}
+}
+@media(max-width:365px){
+ .ep-root{padding:10px;border-radius:17px}
+ .ep-obj-icon{height:44px;flex-basis:44px;font-size:24px}
+ .ep-header{gap:8px}
+ .ep-object-name{font-size:20px}
+ .ep-close{width:42px;height:42px;min-height:42px;flex-basis:42px}
+ .ep-clue{padding:8px 9px 9px}
+ .ep-description{font-size:14px}
+ .ep-clue-text{font-size:14px}
+ .ep-options{gap:5px}
+ .ep-option{min-height:60px!important;padding:5px}
+ .ep-option-symbol{font-size:25px}
+ .ep-option-label{font-size:12px}
+ .ep-option.ep-option-selected{padding:4px}
+ .ep-hint-btn,.ep-submit{font-size:13px!important;padding:8px 6px}
+ .ep-action-row{gap:6px}
+ .ep-slot-symbol{font-size:21px}
+ .ep-slot-name{font-size:9px}
+ .ep-slots{gap:4px}
+ .ep-preview{padding:6px}
+}
+@media(prefers-reduced-motion:reduce){.ep-root button{transition:none}}

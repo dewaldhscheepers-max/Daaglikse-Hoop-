@@ -154,6 +154,7 @@ node src/game/bouJouParadys/engine.toets.cjs  # Bou Jou Paradys se oes-enjin: 54
 node src/game/bouJouParadys/garden.toets.cjs  # en sy tuin: 12 projekte, 6 hoofstukke, 73 waterdruppels (uit die ZIP)
 node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin: 540 borde, 601 roetes, wagplek en ongedaan maak (uit die ZIP)
 node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
+node src/game/bybelEscape/engine.toets.cjs    # Bybel Escape se enjin: 15 raaisels, 120 volle lopies, stoor en herstel (uit die ZIP)
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3527,7 +3528,7 @@ en stop by toemaak), `kykMiaPad.mjs` (vanself verder, onthou, twee keer
 verkeerd, stilte, die terug-knoppie kom nooit uit nie) en `kykMiaHelePad.mjs`
 (al 41 speletjies deur, met stil MP3's, sonder om vas te sit).
 
-## Speletjies uit 'n ZIP: Die Verlore Skaap, Bou Jou Paradys en Die Groot Ark
+## Speletjies uit 'n ZIP: Die Verlore Skaap, Bou Jou Paradys, Die Groot Ark en Bybel Escape
 
 Dewald, 25 Desember 2026, twee ZIP's op een dag: *"Add die speletjie. Sit dit
 bo die ander speletjies"* (**99+1 · Die Verlore Skaap**, `public/verlore-skaap/`,
@@ -3536,11 +3537,12 @@ speletjie onder die skaap speletjie"* (**Bou Jou Paradys**,
 `public/bou-jou-paradys/`, oes groepe gewasse, verdien water, herstel 12
 plekke in 'n tuin), en daarna *"Add die volgende speletjie"* (**Die Groot
 Ark**, `public/groot-ark/`, red die diere twee-twee — NIE dieselfde as Bou die
-Ark nie). Al drie is BUITE hierdie kodebasis gebou, en elkeen is 'n eie
+Ark nie), en **Bybel Escape** (`public/bybel-escape/`, vyf kamers met vyftien
+raaisels, geen tydhouer). Al vier is BUITE hierdie kodebasis gebou, en elkeen is 'n eie
 blad in 'n raam van dieselfde oorsprong deur EEN komponent, `SpeletjieRaam.jsx`
-(met 'n "Terug"-balk), soos Mia. Hulle staan eerste, tweede en derde in
-`SPELETJIES` (`open-verlore-skaap`, `open-bou-jou-paradys`, `open-groot-ark`),
-en al drie gidse staan in `globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
+(met 'n "Terug"-balk), soos Mia. Hulle staan eerste tot vierde in
+`SPELETJIES` (`open-verlore-skaap`, `open-bou-jou-paradys`, `open-groot-ark`,
+`open-bybel-escape`), en al vier gidse staan in `globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
 `public/<naam>/`, die Android-reëls, die toetse na `src/game/<naam>/` (as
 gewone skrip gelaai via `vm` — die projek is `"type": "module"`), 'n inskrywing
 in `SPELETJIES`, en 'n `SpeletjieRaam` in App.jsx met 'n laag in `oorlegLae`.
@@ -3579,6 +3581,16 @@ smal foon (≤420px) ONDER die teks staan; langs die titel het hulle die teks in
   die app se `/go`-skakel, soos die ander speletjies (Speel.jsx) — die ZIP het
   `location.href` gestuur, en in die raam is dit die kaal speletjie-blad.
   Vordering: `dh-groot-ark-v1`.
+* **Bybel Escape** net so (`puzzle-ui.css` en `puzzle-ui.js` as lêers; die
+  musiek reggemaak; Deel na `/go`), plus: die kamer-, kaart- en eindprente was
+  `<img>`'e en is nou CSS-agtergronde op die houers self (`#scene`, `.map-card`,
+  `#endImage`) — 'n geslote kamer op die kaart word met 'n donker sluier
+  gedemp, nie met `filter` nie; die merkers (`.hotspot`) en hulle etikette word
+  met MARGES gesentreer, nie met `translate(-50%)` nie; geen `backdrop-filter`
+  (ook nie op die dialoë se `::backdrop`) nie; en op Android draai die rimpel
+  om die merker (scale/opacity) nie. Vordering: `dh-bybel-escape-v1` en
+  `dh-bybel-escape-sound-v1`. Die kamer-tekste ("Geïnspireer deur Daniël 6")
+  kom uit die ZIP — Dewald moet hulle nagaan.
 
 Toetse: die enjin-toetse hierbo (uit die ZIP's), en die blaaierlopies
 `kykSkaap.mjs` (36 metings op 390px en 'n Android-320px: heel bo, niks vooraf
@@ -3588,7 +3600,10 @@ tweede betaling ná herlaai, 'n projek gebou en die koste afgetrek, vordering
 ná toemaak, musiek stop, daagliks, terug) en `kykGrootArk.mjs` (34 metings:
 derde in die lys, ongedaan maak, vlak 1 met die diere in die ark, geen dubbele
 beloning ná herlaai, My Ark, Vlak 2, vordering ná toemaak, musiek stop,
-daagliks, terug).
+daagliks, terug) en `kykEscape.mjs` (48 metings: vierde in die lys, die prent
+'n CSS-agtergrond, die merker op sy plek sonder transform, 'n verkeerde
+antwoord en 'n wenk, vordering ná herlaai, al 15 raaisels en 5 kamers, Deel na
+/go, die kaart en die joernaal, musiek stop, oorbegin gekanselleer, terug).
 
 ## Ranglyste
 

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="af">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#161b20">
+<title>Bybel Escape · Die Groot Ontsnapping</title>
+<style>
+@font-face{font-family:DM;src:url('assets/regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url('assets/bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Fraunces;src:url('assets/title.woff') format('woff');font-weight:700;font-display:swap}
+:root{color-scheme:dark;--font-display:Fraunces,Georgia,serif;--title-font:Fraunces,Georgia,serif;--ink:#fdf0d5;--muted:#c2b4a0;--gold:#edca7f;--dark:#151b20;--panel:#24272b;--line:#a88d5c45;--shadow:0 13px 50px #080a0dcc}
+*{box-sizing:border-box}
+html{min-height:100%;background:#171b20}
+body{margin:0;min-height:100svh;color:var(--ink);font-family:DM,system-ui,sans-serif;font-size:16px;background:radial-gradient(ellipse at 30% 0%,#3d3630 0%,#25262a 41%,#151a20 100%)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:0;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #f7cd70;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{max-width:1260px;margin:0 auto;padding:18px 22px 32px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-emblem{display:grid;place-items:center;width:46px;height:46px;border:1px solid #d3ab5b;border-radius:12px;background:linear-gradient(135deg,#f7e1a6,#b17c3e);color:#352c20;font-size:27px;box-shadow:0 3px 15px #0007;flex-shrink:0}
+.brand-copy small{font-size:12px;color:#d6b77b;font-weight:700;letter-spacing:.08em;line-height:1}
+.brand h1{font:700 33px/1.06 var(--font-display);letter-spacing:-.65px;color:#fff2d0;white-space:nowrap}
+.header-controls{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.header-button{height:45px;min-width:45px;border-radius:11px;background:#2d2d2e;border:1px solid #c6a66c55;font-size:19px;color:#f1d596;font-weight:700;padding:7px 10px}
+.progress-pill{height:45px;display:flex;gap:7px;align-items:center;justify-content:center;border:1px solid #c6a66c55;background:#2d2d2e;padding:9px 12px;border-radius:11px;font-weight:700;color:#edcc86}
+.progress-pill span:first-child{font-size:20px}
+.main-nav{display:flex;gap:8px;margin-bottom:15px}
+.nav-btn{flex:1;background:#24282e;color:#ddd2b6;border:1px solid #a8905b59;border-radius:12px;min-height:45px;padding:9px 12px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.nav-btn.active{background:linear-gradient(165deg,#efd7a1,#bf9251);border-color:#f9e3ad;color:#2c2a24;box-shadow:0 4px 0 #6d512d,0 6px 20px #0b0e1266}
+.explore-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);gap:18px;align-items:start}
+.room-scene-panel{min-width:0}
+.room-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.room-header small{font-weight:700;color:#dbc17c;font-size:13px;letter-spacing:.045em}
+.room-header h2{font:700 36px/1.05 var(--font-display);margin:3px 0 0;color:#fff2d1}
+.room-status{text-align:right;font-size:14px;color:#d6c8ad;font-weight:700;white-space:nowrap}.room-status strong{display:block;font-size:18px;color:#edcd82;margin-bottom:2px}
+.scene{position:relative;isolation:isolate;min-width:0;background:#302b26;border:2px solid #c6a26975;border-radius:23px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:16/9}
+.scene{background-position:center;background-size:cover}
+.scene:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2b241285 0%,transparent 20%,transparent 66%,#131619bd 100%);z-index:-1;pointer-events:none}
+.scene-top{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}.scene-top span{background:#151b20a9;color:#fff3d5;padding:7px 10px;border:1px solid #f2d9a366;border-radius:100px;font-size:12px;font-weight:700}
+.hotspots{position:absolute;inset:0;z-index:3}
+.hotspot{position:absolute;display:grid;place-items:center;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:linear-gradient(145deg,#fbe6ad,#cc9550);border:2px solid #fff2b5;box-shadow:0 0 0 5px #ffdc8147,0 7px 16px #17150cc4;color:#2a3029;font-size:23px;font-weight:700;transition:filter .15s;overflow:visible}
+.hotspot .hot-icon{line-height:1}
+.hotspot.active{animation:glow 1.8s ease-in-out infinite}
+.hotspot.active:after{content:"";position:absolute;inset:-9px;border:2px solid #ffe3a57d;border-radius:50%;animation:ripple 1.8s ease-in-out infinite;pointer-events:none}
+.hotspot.locked{background:#222629c4;color:#bab2a0;box-shadow:0 3px 10px #0008;border-color:#b7ab8d80;opacity:.83;font-size:20px}
+.hotspot.solved{background:linear-gradient(145deg,#c4d696,#7ba168);border-color:#e0f1b5;color:#234222;box-shadow:0 0 0 3px #a4d68b4b,0 4px 12px #162818a3;font-size:26px}
+.hotspot:not(:disabled):active{filter:brightness(.88)}
+.hotspot-label{font:700 13px/1.1 DM,system-ui,sans-serif;color:#fff2d0;position:absolute;top:calc(100% + 8px);left:-50px;right:-50px;margin:0 auto;width:max-content;background:#191c21c9;border:1px solid #c3a77170;border-radius:8px;padding:5px 7px;min-width:74px;max-width:150px;white-space:nowrap;text-align:center;box-shadow:0 2px 7px #0006;pointer-events:none}
+.hotspot.locked .hotspot-label,.hotspot.solved .hotspot-label{display:none}.hotspot[data-edge="left"] .hotspot-label{left:-8px;right:auto;margin:0}.hotspot[data-edge="right"] .hotspot-label{left:auto;right:-8px;margin:0}
+@keyframes glow{50%{filter:brightness(1.13);box-shadow:0 0 0 8px #ffdc812a,0 7px 16px #17150cc4}}
+@keyframes ripple{0%{opacity:.9;scale:.85}95%{opacity:0;scale:1.35}100%{opacity:0}}
+.scene-bottom{position:absolute;bottom:11px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:4;font-size:13px;font-weight:700;color:#f7e7c6;text-shadow:0 2px 5px #000}
+.scene-progress{margin-top:12px;display:flex;gap:7px}.scene-segment{height:7px;border-radius:100px;flex:1;background:#45413a;border:1px solid #9e8b6249;overflow:hidden}.scene-segment.done{background:linear-gradient(90deg,#83a875,#bee1a2);border-color:#afd7a8}.scene-segment.current{background:linear-gradient(90deg,#bd965a,#e8c580);border-color:#d0aa60}
+.story{margin-top:15px;border:1px solid #ab8f584d;background:#282a2dcc;border-radius:16px;padding:16px}.story-caption{font-size:13px;font-weight:700;color:#dfbc78;letter-spacing:.035em;margin-bottom:6px}.story p{font-size:16px;color:#e4d6b9;line-height:1.55}.story .inspired{font-size:13px;color:#baac94;margin-top:9px}
+.object-panel{display:grid;min-width:0;gap:12px;padding-top:0}
+.mission-card{background:linear-gradient(150deg,#463d31,#2a2b2d 65%);border:1px solid #ceab6c7a;border-radius:19px;padding:16px;box-shadow:0 7px 20px #1012156c}
+.mission-kicker{font-size:13px;font-weight:700;letter-spacing:.045em;color:#ecbf70;margin-bottom:6px}.mission-main{display:flex;gap:12px;align-items:center}.object-icon{display:grid;place-items:center;flex-shrink:0;width:59px;height:59px;border:1px solid #deba78;background:linear-gradient(155deg,#f9e2a6,#c99c5c);color:#40301b;border-radius:14px;font-size:29px;box-shadow:0 3px 10px #0004}
+.mission-main h3{font:700 25px/1.1 var(--font-display);color:#f9e4b8}.mission-main p{font-size:15px;color:#ded1b5;margin-top:4px;line-height:1.34}
+.main-action{min-height:49px;width:100%;background:linear-gradient(#f3d9a0,#c69a56);color:#2a251e;border:1px solid #f5e0a4;box-shadow:0 3px 0 #855f33;border-radius:12px;font-weight:700;font-size:17px;margin-top:15px;padding:10px 12px}
+.main-action:active{filter:brightness(.92);box-shadow:0 1px 0 #855f33}
+.subheading{font-size:15px;font-weight:700;color:#dfbf85;margin-bottom:8px}
+.object-list{border:1px solid #a8905b4f;background:#24282c;border-radius:16px;padding:13px;display:grid;gap:7px}
+.object-row{min-height:58px;display:flex;gap:10px;text-align:left;align-items:center;border:1px solid #a8905b50;background:#303035;border-radius:12px;padding:8px 10px;color:#f0dfbd}
+.object-row.locked{background:#282a2f;opacity:.65}.object-row.active{border-color:#d6ae656f;background:#3e3730}.object-row.solved{background:#2b3833;border-color:#9ab88960}
+.object-row .oi{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border:1px solid #c8aa7160;background:#4e4433;border-radius:9px;font-size:23px}
+.object-row.locked .oi{background:#363636}.object-row.solved .oi{background:#3f6246;color:#eaf4d8}
+.object-row b{display:block;font-size:15px;color:#f3e3bf;line-height:1.15}.object-row small{color:#bcb2a6;font-size:12px;display:block;margin-top:4px}.object-row.solved small{color:#c7dfa9}
+.object-row .rightmark{margin-left:auto;color:#e6c27a;font-weight:700;font-size:20px}
+.case-card{border:1px solid #a8905b4f;background:#23272c;border-radius:15px;padding:13px}.case-top{display:flex;justify-content:space-between;align-items:center;color:#e6c98d;font-size:14px;font-weight:700;margin-bottom:9px}.case-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.case-slot{height:48px;border-radius:11px;background:#181d22;border:1px dashed #9d865a75;color:#7e7256;display:grid;place-items:center;font-size:24px;overflow:hidden}.case-slot.earned{background:linear-gradient(145deg,#f6e2a1,#ad8348);border:1px solid #d9b16e;color:#352a1c;box-shadow:0 1px 6px #0006}
+.case-note{font-size:13px;color:#bdb1a0;margin-top:9px;line-height:1.4}
+.map-view,.journal-view{display:grid;gap:13px;min-width:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-head h2{font:700 29px/1.1 var(--font-display);color:#fff0cf}.section-head p{font-size:14px;color:#c6b89c;margin-top:4px}.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.map-card{position:relative;min-height:200px;aspect-ratio:4/3;overflow:hidden;isolation:isolate;background:#453a2b;border:1px solid #ceaf7175;border-radius:18px;text-align:left;padding:13px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 7px 18px #05070a80;min-width:0;color:#fff4d6}.map-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#15191ea6,transparent 35%,#101216d9 85%)}.map-card{background-position:center;background-size:cover}.map-card.locked:after{background:#121519cc}.map-card.locked{border-color:#7e755d5e}.map-card.current{border:2px solid #f3cf7e;box-shadow:0 0 0 3px #e5be6945,0 7px 18px #05070a80}.map-card .map-badge{font-size:13px;font-weight:700;background:#171b21af;color:#f5db9d;border:1px solid #c8ae756b;padding:6px 9px;border-radius:20px;align-self:flex-start}.map-card h3{font:700 25px/1.12 var(--font-display);text-shadow:0 1px 8px #000}.map-card p{font-size:14px;color:#e5d6bd;margin-top:5px}.map-card .map-reward{font-size:18px}
+.map-card.locked h3{color:#e5ded1}.journal-room{border:1px solid #b89c6360;background:#26292d;border-radius:16px;padding:15px}.journal-room h3{font:700 23px/1.1 var(--font-display);color:#f5dfb2;margin-bottom:10px}.journal-item{background:#323032;border-radius:11px;margin-top:8px;padding:12px;display:flex;gap:12px;align-items:start;text-align:left;width:100%;border:1px solid #9b89573f}.journal-item span{font-size:24px}.journal-item strong{display:block;color:#f4ddad;font-size:16px}.journal-item p{font-size:15px;color:#e2d5b9;margin-top:4px;line-height:1.4}.journal-item small{display:block;font-size:13px;color:#abbf91;margin-top:6px}.journal-item.empty{display:block;font-size:15px;color:#bfb099}
+.footer-note{margin-top:18px;text-align:center;font-size:13px;color:#b6aa96;line-height:1.35}
+#puzzleDialog{background:#191d22;border:1px solid #c9a76b;border-radius:22px;width:min(94vw,660px);max-height:calc(100svh - 36px);padding:0;box-shadow:0 20px 55px #000b;color:var(--ink);overflow:auto;overscroll-behavior:contain;scrollbar-color:#8b734c #292a2c}
+#puzzleDialog::backdrop{background:#101418e0}
+#puzzlePanel{min-width:0}
+.story-dialog{width:min(94vw,500px);color:#f8e7c7;background:#28292c;border:1px solid #b7975e;border-radius:20px;max-height:calc(100svh - 36px);padding:0;overflow:auto;box-shadow:0 20px 55px #000b}
+.story-dialog::backdrop{background:#0f1316e0}
+.end-hero{position:relative;aspect-ratio:16/9;background:#39332b;isolation:isolate;overflow:hidden}.end-hero{background-position:center;background-size:cover}.end-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#16191feb,transparent 80%);z-index:-1}.end-hero>div{position:absolute;inset:auto 16px 13px;text-align:center}.end-hero .artifact{font-size:46px;line-height:1.15;filter:drop-shadow(0 2px 6px #291f0f)}.end-hero h2{font:700 31px/1.05 var(--font-display);color:#fff4d7;margin-top:4px}
+.end-content{padding:17px}.end-content p{line-height:1.5;font-size:16px;color:#e3d2af;text-align:center}.end-content strong{color:#f0ce86}.end-content .main-action{margin-top:14px}.secondary-action{width:100%;min-height:44px;margin-top:8px;border:1px solid #a88e5f77;background:#3d3830;border-radius:11px;color:#f0dfb7;font-weight:700;padding:8px 12px}.end-content .end-artifact{margin-top:12px;border:1px solid #ad8b5772;border-radius:12px;background:#332f29;padding:12px;text-align:center;display:flex;gap:10px;justify-content:center;align-items:center;font-size:17px;font-weight:700;color:#eec77f}
+.toast{position:fixed;z-index:100;bottom:15px;left:0;right:0;margin:0 auto;background:#3b3325;color:#fff0cb;border:1px solid #f1cf84;padding:12px 16px;border-radius:13px;box-shadow:var(--shadow);font-size:15px;font-weight:700;text-align:center;width:max-content;max-width:90vw;pointer-events:none}
+.reset-link{font-size:14px;font-weight:700;color:#c4b798;background:transparent;padding:10px;text-decoration:underline}
+@media(min-width:1000px){.scene{aspect-ratio:16/9}.room-header h2{font-size:39px}.object-panel{padding-top:59px}.hero-label{font-size:14px}.story p{font-size:17px}.map-card{min-height:255px}}
+@media(max-width:850px){.shell{padding:12px 11px 25px;max-width:620px}.header{margin-bottom:13px;gap:5px}.brand{gap:7px}.brand-emblem{width:34px;height:34px;font-size:22px;border-radius:10px}.brand-copy small{font-size:10px}.brand h1{font-size:clamp(22px,6vw,28px)}.header-button,.progress-pill{height:42px;min-width:42px}.progress-pill{padding:6px 9px;font-size:15px}.main-nav{margin-bottom:14px;gap:6px}.nav-btn{padding:8px 6px;font-size:15px;min-height:42px}.explore-grid{display:block}.room-header{margin-bottom:9px}.room-header small{font-size:12px}.room-header h2{font-size:28px}.room-status{font-size:12px}.room-status strong{font-size:16px}.scene{aspect-ratio:16/9;border-radius:17px}.scene-top{top:9px;left:9px;right:9px}.scene-top span{font-size:11px;padding:6px 8px}.hotspot{height:48px;width:48px;margin:-24px 0 0 -24px;font-size:22px}.hotspot-label{font-size:12px;padding:4px 6px;max-width:125px}.scene-bottom{font-size:12px;bottom:8px;left:9px;right:9px}.scene-progress{margin-top:8px}.story{margin-top:9px;padding:12px}.story-caption{font-size:12px}.story p{font-size:15px;line-height:1.42}.story .inspired{font-size:12px;margin-top:6px}.object-panel{margin-top:12px;gap:10px}.mission-card{padding:13px;border-radius:16px}.mission-main h3{font-size:23px}.object-icon{width:47px;height:47px;font-size:24px}.main-action{margin-top:11px;min-height:46px}.object-list{padding:10px}.map-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.map-card{min-height:160px;aspect-ratio:auto;width:100%;max-width:100%;padding:10px;border-radius:14px}.map-card h3{font-size:19px;overflow-wrap:anywhere}.map-card p{font-size:12px}.map-card .map-badge{font-size:11px;padding:5px 7px}}
+@media(max-width:365px){.shell{padding:9px 7px 20px}.brand-emblem{display:none}.brand h1{font-size:23px}.header-button{height:39px;min-width:39px;padding:6px}.progress-pill{height:39px;font-size:14px;padding:5px 7px}.header-controls{gap:5px}.nav-btn{font-size:14px}.scene{aspect-ratio:16/9}.hotspot{width:43px;height:43px;margin:-21.5px 0 0 -21.5px;font-size:20px}.hotspot-label{font-size:11px}.room-header h2{font-size:25px}.scene-top span{font-size:10px}.scene-bottom{font-size:11px}.section-head h2{font-size:25px}.map-card{min-height:144px}.map-card h3{font-size:18px}.map-card p{font-size:12px}.end-hero h2{font-size:27px}.story-dialog{width:96vw}}
+/* Daaglikse Hoop: op Android geen rimpel (scale/opacity) om die merker nie; die gloed (filter/skaduwee) bly. */
+.android .hotspot.active:after{animation:none;opacity:.7}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="puzzle-ui.css">
+<script>/* Daaglikse Hoop: Android kry geen transform/opacity-animasies nie (CLAUDE.md). */if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android')</script>
+</head>
+<body>
+<main class="shell">
+<header class="header"><div class="brand"><div class="brand-emblem" aria-hidden="true">✦</div><div class="brand-copy"><small>DAAGLIKSE HOOP</small><h1>Bybel Escape</h1></div></div><div class="header-controls"><div class="progress-pill" aria-label="Kamerstukke gevind"><span aria-hidden="true">✦</span><span id="artifactCount">0/5</span></div><button id="sound" class="header-button" aria-label="Skakel klank aan" aria-pressed="false">♪</button></div></header>
+<nav class="main-nav" aria-label="Avontuur"><button id="exploreTab" class="nav-btn active" aria-pressed="true">✦ Verken</button><button id="journalTab" class="nav-btn" aria-pressed="false">▤ Leidrade</button><button id="mapTab" class="nav-btn" aria-pressed="false">▧ Kaart</button></nav>
+<section id="exploreView" class="explore-grid" aria-label="Verken die kamer">
+<div class="room-scene-panel">
+<div class="room-header"><div><small id="chapterLabel">KAMER 1 VAN 5</small><h2 id="roomName">Die leeukuil</h2></div><div class="room-status"><strong id="objectCount">0/3</strong> ontsluit</div></div>
+<div class="scene" id="scene" role="img"><div class="scene-top"><span id="sceneTag">Verken die kamer</span><span id="sceneVerse"></span></div><div id="hotspots" class="hotspots"></div><div class="scene-bottom"><span id="sceneBottom">Tik op die gloeiende voorwerp.</span><span aria-hidden="true">🔍</span></div></div>
+<div class="scene-progress" id="sceneProgress" aria-label="Kamervordering"></div>
+<div class="story"><div class="story-caption">DIE AVONTUUR</div><p id="roomIntro"></p><div class="inspired" id="roomVerse"></div></div>
+</div>
+<aside class="object-panel">
+<section class="mission-card"><div class="mission-kicker" id="missionKicker">JOU VOLGENDE STAP</div><div class="mission-main"><div class="object-icon" id="targetIcon" aria-hidden="true">🔍</div><div><h3 id="targetName">Ondersoek</h3><p id="targetDesc">Kyk mooi na die leidrade.</p></div></div><button class="main-action" id="actionBtn">Ondersoek</button></section>
+<section class="object-list" id="objectList" aria-label="Voorwerpe"></section>
+<section class="case-card"><div class="case-top"><span>Jou ontdekkings</span><span id="caseCount">0 / 5</span></div><div class="case-slots" id="caseSlots"></div><p class="case-note" id="caseNote">Ontsluit al vyf kamers om jou avontuur te voltooi.</p></section>
+</aside>
+</section>
+<section id="journalView" class="journal-view" hidden></section>
+<section id="mapView" class="map-view" hidden></section>
+<div class="footer-note">Die Groot Ontsnapping · ’n Fiktiewe avontuur geïnspireer deur Bybelse omgewings.</div>
+</main>
+<dialog id="puzzleDialog" aria-label="Los ’n raaisel op"><div id="puzzlePanel"></div></dialog>
+<dialog id="endDialog" class="story-dialog" aria-label="Kamer voltooi"><div class="end-hero" id="endImage"><div><div class="artifact" id="endIcon">✦</div><h2 id="endTitle">Oopgesluit!</h2></div></div><div class="end-content"><p id="endMessage"></p><div class="end-artifact" id="endArtifact"></div><button id="endNext" class="main-action">Volgende kamer</button><button id="endShare" class="secondary-action">Deel my ontdekking</button><button id="endClose" class="secondary-action">Terug na die kamer</button></div></dialog>
+<dialog id="resetDialog" class="story-dialog" aria-label="Begin die avontuur oor"><div class="end-content"><h2 style="font-family:Fraunces,Georgia,serif;margin-bottom:10px">Begin oor?</h2><p>Al jou voltooide kamers en ontdekkings word teruggestel. Jy kan die hele avontuur weer speel.</p><button id="resetConfirm" class="main-action">Ja, begin oor</button><button id="resetCancel" class="secondary-action">Kanselleer</button></div></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+<audio id="music" preload="none" loop src="assets/music.mp3"></audio>
+<script src="engine.js"></script>
+<script src="puzzle-ui.js"></script>
+<script>
+'use strict';
+const E=globalThis.EscapeEngine,P=globalThis.EscapePuzzle,$=id=>document.getElementById(id);
+const IMAGES=['assets/scene-0.webp','assets/scene-1.webp','assets/scene-2.webp','assets/scene-3.webp','assets/scene-4.webp'];
+const STORE='dh-bybel-escape-v1', SOUNDSTORE='dh-bybel-escape-sound-v1';
+let state=E.createState(),sound=false;try{const raw=JSON.parse(localStorage.getItem(STORE));if(raw)state=E.hydrate(raw);sound=localStorage.getItem(SOUNDSTORE)==='1'}catch(err){}
+let roomIndex=Math.max(0,Math.min(E.rooms.length-1,state.currentRoom||0)),view='explore',activePuzzle=null,audioContext=null,toastTimer=null;
+function elt(tag,cls,content){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el}
+function current(){return E.rooms[roomIndex]}
+function solved(r,o){return E.status(state,r,o).solved}
+function complete(r){return E.rooms[r].objects.every((_,i)=>solved(r,i))}
+function totals(){let artifacts=0,puzzles=0,hints=0;E.rooms.forEach((room,r)=>{if(complete(r))artifacts++;room.objects.forEach((obj,o)=>{let s=E.status(state,r,o);if(s.solved)puzzles++;hints+=Number(s.hints)||0})});return {artifacts,puzzles,hints}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(err){}}
+function getArtifact(room){const a=room.artifact;return typeof a==='string'?{name:a,icon:'✦'}:{name:a?.name||'Kamerstuk',icon:a?.icon||'✦'}}
+function description(obj){return obj.description||'Ondersoek die voorwerp en volg die leidraad.'}
+function toast(s){clearTimeout(toastTimer);$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
+function nextObject(r){return E.rooms[r].objects.findIndex((_,o)=>!solved(r,o)&&E.isUnlocked(state,r,o))}
+function updateAudio(){const b=$('sound');b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',sound?'Skakel klank af':'Skakel klank aan');b.textContent=sound?'♫':'♪';b.style.opacity=sound?'1':'.72';$('music').volume=.29}
+function effect(kind){if(!sound)return;try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();audioContext.resume().catch(()=>{});const t=audioContext.currentTime;let freqs=kind==='room'?[440,554,659,880]:kind==='correct'?[520,704]:[380];freqs.forEach((f,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain(),start=t+i*.09;o.type='sine';o.frequency.setValueAtTime(f,start);g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.065,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.19);o.connect(g);g.connect(audioContext.destination);o.start(start);o.stop(start+.21)})}catch(err){}if(!document.hidden&&$('music').paused&&!!$('music').getAttribute('src'))$('music').play().catch(()=>{})}
+$('sound').onclick=()=>{sound=!sound;try{localStorage.setItem(SOUNDSTORE,sound?'1':'0')}catch(err){}updateAudio();if(sound){effect('tap');if(!!$('music').getAttribute('src'))$('music').play().catch(()=>{})}else $('music').pause()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('music').pause()});window.addEventListener('pagehide',()=>$('music').pause());
+function renderHeader(){const t=totals();$('artifactCount').textContent=t.artifacts+'/5';$('caseCount').textContent=t.artifacts+' / 5';$('caseSlots').replaceChildren();E.rooms.forEach((r,i)=>{const a=getArtifact(r),s=elt('div','case-slot'+(complete(i)?' earned':''),complete(i)?a.icon:'◇');s.setAttribute('aria-label',complete(i)?a.name:'Nog gesluit');if(complete(i))s.title=a.name;$('caseSlots').append(s)});$('caseNote').textContent=t.artifacts===5?'Al vyf kamers is oopgesluit!':'Ontsluit al vyf kamers om jou avontuur te voltooi.'}
+function renderRoom(){const r=current(), statuses=r.objects.map((_,i)=>E.status(state,roomIndex,i)),count=statuses.filter(s=>s.solved).length,done=count===r.objects.length, next=nextObject(roomIndex);$('chapterLabel').textContent='KAMER '+(roomIndex+1)+' VAN '+E.rooms.length;$('roomName').textContent=r.name;$('objectCount').textContent=count+'/'+r.objects.length;$('scene').style.backgroundImage='url('+IMAGES[roomIndex]+')';$('scene').setAttribute('aria-label','Geïllustreerde omgewing: '+r.name);$('sceneTag').textContent=done?'Kamer voltooi ✓':'Soek die leidrade';$('sceneVerse').textContent=r.verse||'';$('sceneBottom').textContent=done?'Al die voorwerpe is oopgesluit.':'Tik op die gloeiende voorwerp.';$('roomIntro').textContent=r.intro;$('roomVerse').textContent=r.verse?'Geïnspireer deur '+r.verse: 'Bybels-geïnspireerde fiktiewe omgewing.';
+const spots=$('hotspots'), progress=$('sceneProgress'), list=$('objectList');spots.replaceChildren();progress.replaceChildren();list.replaceChildren(elt('div','subheading','Voorwerpe'));
+r.objects.forEach((obj,i)=>{const s=statuses[i];let kind=s.solved?'solved':s.unlocked?'active':'locked';const h=elt('button','hotspot '+kind);h.type='button';h.dataset.object=i;h.style.left=Math.max(10,Math.min(90,Number(obj.x)||[23,72,50][i]))+'%';h.style.top=Math.max(19,Math.min(76,Number(obj.y)||[45,48,65][i]))+'%';if(obj.x<=24)h.dataset.edge='left';else if(obj.x>=76)h.dataset.edge='right';h.disabled=!s.unlocked;h.setAttribute('aria-label',obj.name+(s.solved?', voltooi':s.unlocked?', ondersoek':', gesluit'));h.append(elt('span','hot-icon',s.solved?'✓':s.unlocked?(obj.icon||'✦'):'🔒'));if(s.unlocked)h.append(elt('span','hotspot-label',obj.name));h.onclick=()=>openObject(roomIndex,i);spots.append(h);
+const seg=elt('span','scene-segment '+(s.solved?'done':s.unlocked?'current':''));progress.append(seg);
+const row=elt('button','object-row '+kind);row.type='button';row.dataset.object=i;row.disabled=!s.unlocked;const icon=elt('span','oi',s.solved?'✓':s.unlocked?(obj.icon||'✦'):'🔒');const copy=elt('span','');copy.append(elt('b','',obj.name),elt('small','',s.solved?'Oopgesluit':s.unlocked?(s.inspected?'Leidraad gevind':'Gereed om te ondersoek'):'Ontsluit die vorige voorwerp'));row.append(icon,copy,elt('span','rightmark',s.solved?'✓':s.unlocked?'✦':''));row.onclick=()=>openObject(roomIndex,i);list.append(row)});
+if(done){const a=getArtifact(r);$('missionKicker').textContent='KAMER VOLTOOI';$('targetIcon').textContent=a.icon;$('targetName').textContent=a.name;$('targetDesc').textContent=roomIndex===4?'Jy het die hele avontuur voltooi.':'Jy het die kamer se ontdekking gevind.';$('actionBtn').textContent=roomIndex===4?'Sien jou eindresultaat':'Volgende kamer';$('actionBtn').onclick=()=>showEnd(roomIndex)}
+else {let obj=r.objects[next];$('missionKicker').textContent='JOU VOLGENDE STAP';$('targetIcon').textContent=obj.icon||'🔍';$('targetName').textContent=obj.name;$('targetDesc').textContent=statuses[next].inspected?'Jou leidraad wag. Los die raaisel op.':'Ondersoek hierdie voorwerp om ’n leidraad te vind.';$('actionBtn').textContent=statuses[next].inspected?'Los raaisel op':'Ondersoek';$('actionBtn').onclick=()=>openObject(roomIndex,next)}
+renderHeader()}
+function renderMap(){const root=$('mapView');root.replaceChildren();let hd=elt('div','section-head');let text=elt('div','');text.append(elt('h2','','Jou avontuur'),elt('p','','Ontsluit die vyf kamers een vir een.'));hd.append(text);root.append(hd);let grid=elt('div','map-grid');E.rooms.forEach((r,i)=>{const unlocked=E.isUnlocked(state,i),done=complete(i);let card=elt('button','map-card'+(!unlocked?' locked':'')+(i===roomIndex?' current':''));card.type='button';card.disabled=!unlocked;card.style.backgroundImage='url('+IMAGES[i]+')';let badge=elt('span','map-badge',done?'✓ Voltooi':unlocked?'Kamer '+(i+1):'🔒 Gesluit');let txt=elt('div','');txt.append(elt('h3','',r.name),elt('p','',done?getArtifact(r).name:unlocked?'Verken die kamer':'Voltooi vorige kamer'));card.append(badge,txt);card.onclick=()=>selectRoom(i);grid.append(card)});root.append(grid);let reset=elt('button','reset-link','Begin die avontuur oor');reset.onclick=()=>$('resetDialog').showModal();root.append(reset)}
+function renderJournal(){let root=$('journalView');root.replaceChildren();let hd=elt('div','section-head');let text=elt('div','');text.append(elt('h2','','Jou leidrade'),elt('p','','Hier bly alles wat jy ontdek het.'));hd.append(text);root.append(hd);let any=false;E.rooms.forEach((r,ri)=>{let items=r.objects.map((o,oi)=>({o,oi,s:E.status(state,ri,oi)})).filter(x=>x.s.inspected||x.s.solved);if(!items.length)return;any=true;let card=elt('section','journal-room');card.append(elt('h3','',r.name));items.forEach(({o,oi,s})=>{let item=elt('button','journal-item');let copy=elt('div','');copy.append(elt('strong','',o.name),elt('p','',o.clue),elt('small','',s.solved?'✓ Oopgesluit':'Tik om die raaisel te open'));item.append(elt('span','',o.icon||'✦'),copy);item.onclick=()=>{selectRoom(ri);openObject(ri,oi)};card.append(item)});root.append(card)});if(!any){let empty=elt('section','journal-room');empty.append(elt('h3','','Jou boek is nog leeg'),elt('p','journal-item empty','Tik op ’n voorwerp in die kamer om jou eerste leidraad te ontdek.'));let b=elt('button','main-action','Verken die kamer');b.onclick=()=>switchView('explore');empty.append(b);root.append(empty)}}
+function switchView(next){view=next;['explore','journal','map'].forEach(n=>{$(n+'View').hidden=n!==view;$(n+'Tab').classList.toggle('active',n===view);$(n+'Tab').setAttribute('aria-pressed',String(n===view))});if(view==='explore')renderRoom();else if(view==='map')renderMap();else renderJournal();renderHeader();window.scrollTo({top:0,behavior:'auto'})}
+function selectRoom(i){if(!E.isUnlocked(state,i))return;roomIndex=i;switchView('explore')}
+function closePuzzle(){if($('puzzleDialog').open)$('puzzleDialog').close();activePuzzle=null;renderRoom()}
+function openObject(ri,oi){if(!E.isUnlocked(state,ri,oi))return;roomIndex=ri;let obj=E.rooms[ri].objects[oi];state=E.inspect(state,ri,oi);save();renderRoom();activePuzzle={ri,oi};let panel=$('puzzlePanel');panel.replaceChildren();const actions={
+submit(answer){const result=E.attempt(state,ri,oi,answer);state=result.state;save();renderRoom();if(result.correct)effect(result.roomComplete?'room':'correct');return result},
+hint(){const result=E.hint(state,ri,oi);state=result.state;save();renderHeader();return result.text},
+close(){closePuzzle()},
+next(){closePuzzle();if(complete(ri))showEnd(ri);else{let n=nextObject(ri);if(n>=0){renderRoom();toast('Nuwe voorwerp ontsluit!')}}}
+};P.render(panel,obj,E.status(state,ri,oi),actions);if(!$('puzzleDialog').open)$('puzzleDialog').showModal();$('puzzleDialog').scrollTop=0;effect('tap')}
+function showEnd(ri){const final=ri===E.rooms.length-1&&complete(ri),r=E.rooms[ri],a=getArtifact(r);$('endImage').style.backgroundImage='url('+IMAGES[ri]+')';$('endIcon').textContent=final?'✦':a.icon;$('endTitle').textContent=final?'Jy het ontsnap!':'Kamer oopgesluit!';$('endMessage').textContent=final?'Jy het al vyf kamers oopgesluit, elke raaisel opgelos en die Boek van Hoop gevind. Mag die reis jou herinner aan vertroue, moed, hoop en wysheid.':r.complete||r.name+' is voltooi. Jou ontdekking lei jou na die volgende kamer.';$('endArtifact').textContent=final?'5 van 5 ontdekkings · 15 raaisels':a.icon+' '+a.name;$('endNext').textContent=final?'Sien alle kamers':'Volgende kamer';$('endNext').onclick=()=>{$('endDialog').close();if(final)switchView('map');else selectRoom(ri+1)};$('endShare').onclick=()=>shareResult(ri);$('endClose').onclick=()=>{$('endDialog').close();renderRoom()};if(!$('endDialog').open)$('endDialog').showModal()}
+async function shareResult(ri){const t=totals(),completed=t.artifacts===5;const message=completed?'🔐 Ek het Bybel Escape voltooi! 5/5 kamers, 15 raaisels opgelos. Kan jy ook?':'🔐 Ek het '+E.rooms[ri].name+' oopgesluit in Bybel Escape! '+t.artifacts+'/5 kamers voltooi. Kom probeer dit.';const payload={title:'Bybel Escape · Daaglikse Hoop',text:message};payload.url='https://www.dewaldscheepers.com/go';if(navigator.share){try{await navigator.share(payload);return}catch(e){if(e.name==='AbortError')return}}const full=message+(payload.url?'\n'+payload.url:'');try{await navigator.clipboard.writeText(full);toast('Boodskap gekopieer!');return}catch(e){}let f=elt('textarea','');f.value=full;f.style.position='fixed';f.style.opacity='0';document.body.append(f);f.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}f.remove();toast(ok?'Boodskap gekopieer!':'Jou telling: '+t.artifacts+' van 5 kamers')}
+$('puzzleDialog').addEventListener('close',()=>{activePuzzle=null;renderRoom()});$('puzzleDialog').addEventListener('click',e=>{if(e.target===$('puzzleDialog')){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePuzzle()}});
+$('resetConfirm').onclick=()=>{state=E.createState();roomIndex=0;save();$('resetDialog').close();switchView('explore');toast('’n Nuwe avontuur begin!')};$('resetCancel').onclick=()=>$('resetDialog').close();$('exploreTab').onclick=()=>switchView('explore');$('journalTab').onclick=()=>switchView('journal');$('mapTab').onclick=()=>switchView('map');
+if(!E.isUnlocked(state,roomIndex)){roomIndex=0;for(let i=0;i<E.rooms.length;i++)if(E.isUnlocked(state,i))roomIndex=i}
+updateAudio();renderRoom();save();
+</script>
+</body></html>
