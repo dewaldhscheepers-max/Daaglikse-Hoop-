@@ -565,7 +565,7 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
                   SPEEL wel aflyn, maar die ranglyste kort netwerk — en 'n kaart
                   wat 'n belofte maak wat nie heeltemal waar is nie, is presies
                   die soort reël wat hierdie app nie mag dra nie. */}
-              <p className="speel-promo-sub">Die Verlore Skaap, Bou Jou Paradys, Vredepad, Bou die Ark en Vrugtefees. Almal gratis.</p>
+              <p className="speel-promo-sub">Die Verlore Skaap, Bou Jou Paradys, Die Groot Ark, Vredepad, Bou die Ark en Vrugtefees. Almal gratis.</p>
             </div>
             <div className="speel-promo-teels" aria-hidden="true">
               {SPELETJIES.map(s => (

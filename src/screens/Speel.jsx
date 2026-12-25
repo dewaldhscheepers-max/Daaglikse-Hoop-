@@ -54,6 +54,25 @@ export const SPELETJIES = [
       </>
     ),
   },
+  /* Dewald, 25 Desember 2026: "Add die volgende speletjie." Die speletjie woon
+     in public/groot-ark/. Nie dieselfde as Bou die Ark nie: hier red 'n mens
+     die diere twee-twee. */
+  {
+    id:      'groot-ark',
+    event:   'open-groot-ark',
+    titel:   'Die Groot Ark',
+    beskryf: 'Help die diere ontsnap, vind hulle maats en bring hulle twee-twee veilig na jou ark.',
+    merk:    'Speel nou',
+    tint:    '#E2EEF0',
+    stroke:  '#2F6470',
+    ikoon: (
+      <>
+        <path d="M12 3v10"/>
+        <path d="M12 4l5 7h-5"/>
+        <path d="M3 14h18l-2 4.5a2 2 0 0 1-1.8 1.2H6.8A2 2 0 0 1 5 18.5Z"/>
+      </>
+    ),
+  },
   {
     id:      'vredepad',
     event:   'open-vredepad',

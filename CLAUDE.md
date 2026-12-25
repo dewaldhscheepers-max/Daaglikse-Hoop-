@@ -152,6 +152,8 @@ node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (W
 node src/game/verloreSkaap/engine.toets.cjs   # 99+1 Die Verlore Skaap se enjin: 1 400 vlakke, draai, roete, wenke (uit die ZIP)
 node src/game/bouJouParadys/engine.toets.cjs  # Bou Jou Paradys se oes-enjin: 546 legkaarte met wenk-oplossings, 12 316 skuiwe (uit die ZIP)
 node src/game/bouJouParadys/garden.toets.cjs  # en sy tuin: 12 projekte, 6 hoofstukke, 73 waterdruppels (uit die ZIP)
+node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin: 540 borde, 601 roetes, wagplek en ongedaan maak (uit die ZIP)
+node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3525,18 +3527,20 @@ en stop by toemaak), `kykMiaPad.mjs` (vanself verder, onthou, twee keer
 verkeerd, stilte, die terug-knoppie kom nooit uit nie) en `kykMiaHelePad.mjs`
 (al 41 speletjies deur, met stil MP3's, sonder om vas te sit).
 
-## Speletjies uit 'n ZIP: Die Verlore Skaap en Bou Jou Paradys
+## Speletjies uit 'n ZIP: Die Verlore Skaap, Bou Jou Paradys en Die Groot Ark
 
 Dewald, 25 Desember 2026, twee ZIP's op een dag: *"Add die speletjie. Sit dit
 bo die ander speletjies"* (**99+1 · Die Verlore Skaap**, `public/verlore-skaap/`,
 draai die paadjies sodat die herder die skaap kry, Lukas 15) en *"Add nou die
 speletjie onder die skaap speletjie"* (**Bou Jou Paradys**,
 `public/bou-jou-paradys/`, oes groepe gewasse, verdien water, herstel 12
-plekke in 'n tuin). Albei is BUITE hierdie kodebasis gebou, en albei is 'n eie
+plekke in 'n tuin), en daarna *"Add die volgende speletjie"* (**Die Groot
+Ark**, `public/groot-ark/`, red die diere twee-twee — NIE dieselfde as Bou die
+Ark nie). Al drie is BUITE hierdie kodebasis gebou, en elkeen is 'n eie
 blad in 'n raam van dieselfde oorsprong deur EEN komponent, `SpeletjieRaam.jsx`
-(met 'n "Terug"-balk), soos Mia. Hulle staan eerste en tweede in `SPELETJIES`
-(`open-verlore-skaap`, `open-bou-jou-paradys`), en albei gidse staan in
-`globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
+(met 'n "Terug"-balk), soos Mia. Hulle staan eerste, tweede en derde in
+`SPELETJIES` (`open-verlore-skaap`, `open-bou-jou-paradys`, `open-groot-ark`),
+en al drie gidse staan in `globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
 `public/<naam>/`, die Android-reëls, die toetse na `src/game/<naam>/` (as
 gewone skrip gelaai via `vm` — die projek is `"type": "module"`), 'n inskrywing
 in `SPELETJIES`, en 'n `SpeletjieRaam` in App.jsx met 'n laag in `oorlegLae`.
@@ -3567,13 +3571,24 @@ smal foon (≤420px) ONDER die teks staan; langs die titel het hulle die teks in
   wys dan 'n kort helderte en die bord teken net oor. Vordering:
   `dh-paradys-v1`. 'n Beloning word net een keer per vlak/dag betaal — die
   blaaierlopie herlaai die raam en eis dit.
+* **Die Groot Ark** net so (`collection.css` en `collection.js` as lêers; die
+  musiek reggemaak; geen `backdrop-filter` op die wen-paneel; toast met marges;
+  geen transform op `:active`), en op Android verdwyn 'n dier net (die vlieg-
+  animasie is weg), die paar flits net in KLEUR (`pairFlashKleur`, sonder
+  `scale`), en die skud en die "'n Paar gered!"-teks val weg. **Deel** stuur
+  die app se `/go`-skakel, soos die ander speletjies (Speel.jsx) — die ZIP het
+  `location.href` gestuur, en in die raam is dit die kaal speletjie-blad.
+  Vordering: `dh-groot-ark-v1`.
 
 Toetse: die enjin-toetse hierbo (uit die ZIP's), en die blaaierlopies
 `kykSkaap.mjs` (36 metings op 390px en 'n Android-320px: heel bo, niks vooraf
 gelaai, vlak 1 met sterre, vordering ná toemaak, musiek stop, daagliks, terug)
 en `kykParadys.mjs` (34 metings: direk onder die skaap, vlak 1 met water, geen
 tweede betaling ná herlaai, 'n projek gebou en die koste afgetrek, vordering
-ná toemaak, musiek stop, daagliks, terug).
+ná toemaak, musiek stop, daagliks, terug) en `kykGrootArk.mjs` (34 metings:
+derde in die lys, ongedaan maak, vlak 1 met die diere in die ark, geen dubbele
+beloning ná herlaai, My Ark, Vlak 2, vordering ná toemaak, musiek stop,
+daagliks, terug).
 
 ## Ranglyste
 
