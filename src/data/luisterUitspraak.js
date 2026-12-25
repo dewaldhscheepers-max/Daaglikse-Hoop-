@@ -41,8 +41,9 @@ function onder1000(n, { eenhonderd = false } = {}) {
   if (!h) return onder100(r)
   const hon = h === 1 ? (eenhonderd ? 'eenhonderd' : 'honderd') : `${EEN[h]}honderd`
   if (!r) return hon
-  /* "honderd en een", "honderd en twintig", maar "honderd drie-en-twintig". */
-  return (r < 13 || r % 10 === 0) ? `${hon} en ${onder100(r)}` : `${hon} ${onder100(r)}`
+  /* "honderd en een", "honderd en sestien", "honderd en twintig", maar
+     "honderd drie-en-twintig": "en" net voor 'n laaste deel van EEN woord. */
+  return (r < 20 || r % 10 === 0) ? `${hon} en ${onder100(r)}` : `${hon} ${onder100(r)}`
 }
 
 export function getalWoorde(n) {
@@ -55,7 +56,7 @@ export function getalWoorde(n) {
     if (!r) return duisend
     /* "duisend en een", "tweeduisend en twintig", maar "tweeduisend
        ses-en-twintig" en "duisend eenhonderd". */
-    if (r < 13 || (r < 100 && r % 10 === 0)) return `${duisend} en ${onder100(r)}`
+    if (r < 20 || (r < 100 && r % 10 === 0)) return `${duisend} en ${onder100(r)}`
     return `${duisend} ${onder1000(r, { eenhonderd: true })}`
   }
   if (n < 1000000000) {
@@ -216,6 +217,8 @@ function groepe(nommer) {
   return [n.slice(0, 3), n.slice(3, 6), n.slice(6)].filter(Boolean)
 }
 
+const TELEFOON_VOOR = /\b(?:bel|skakel|sms|whatsapp|hulplyn|noodlyn|krisislyn|helpline|lifeline|childline|polisie|sapd|sadag|ambulans|tel|selfoon|nommer)\b[^.!?\n]{0,25}$/i
+
 export function getalleUitgeskryf(teks) {
   let s = String(teks)
   /* Telefoonnommers syfer vir syfer, in hulle groepe: "0800 567 567" →
@@ -250,6 +253,9 @@ export function getalleUitgeskryf(teks) {
   s = s.replace(/(?<![\d,:/\p{L}])(?<!\d\.)(\d{1,6})(?![\d,/\p{L}])(?!:\d)(?!\.\d)/gu, (heel, g, plek, alles) => {
     const n = +g
     if (g.length > 1 && g.startsWith('0')) return heel
+    /* 'n Kort nommer by 'n hulplyn of 'n "bel": "Polisie (SAPD): 10111",
+       "Childline: 116", "SMS 31393" — syfer vir syfer, soos 'n mens dit skakel. */
+    if (g.length >= 3 && TELEFOON_VOOR.test(alles.slice(Math.max(0, plek - 40), plek))) return g.split('').map(c => EEN[+c]).join(' ')
     /* Deel van 'n telefoonnommer wat met spasies geskryf is. */
     if (/\b0\d{1,3}\s(?:\d+\s)*$/.test(alles.slice(Math.max(0, plek - 14), plek))) return heel
     /* "Die 1953-vertaling", "(1953)", "in 1953." is 'n jaar; "1500 mense" is

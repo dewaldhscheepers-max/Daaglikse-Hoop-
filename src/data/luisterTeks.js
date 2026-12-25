@@ -37,8 +37,29 @@ export function normaliseer(teks) {
     .replace(/\u00AD/g, '')                       // sagte koppelteken
     .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')   // onsigbare tekens
     .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\t]/g, ' ')
+    /* Gesper VOOR die spasies saamval: in "D A A G L I K S E  H O O P" is die
+       dubbele spasie die grens tussen twee woorde. */
+    .replace(/^.*$/s, ontsperReel)
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/* Gesperde HOOFLETTERS ("M A A N D 1 · D A G 1 – 3 1", "M E I") is ontwerp,
+   nie woorde nie; die stem sou dit letter vir letter lees. Drie of meer
+   enkel-tekens met een spasie tussen hulle word saamgevoeg — met 'n spasie
+   waar letters en syfers ontmoet: "MAAND 1", "DAG 1", "MEI". */
+function ontsperReel(reel) {
+  const uit = reel.replace(/(?:^|(?<= ))(?:[\p{Lu}\p{N}] ){2,}[\p{Lu}\p{N}](?= |$)/gu, ontsper)
+  /* Op 'n gesperde reël is "3 1" ook gesper: "DAG 1 – 31". */
+  return uit === reel ? reel : uit.replace(/(?:^|(?<= ))(\p{N}) (\p{N})(?= |$)/gu, '$1$2')
+}
+const GESPER_ETIKET = /^(HOOFSTUK|DEEL|DAG|WEEK|MAAND|LES)(EEN|TWEE|DRIE|VIER|VYF|SES|SEWE|AGT|NEGE|TIEN|ELF|TWAALF)$/
+function ontsper(m) {
+  const saam = m.replace(/ /g, '')
+  /* "D A G E E N" het geen woordgrens nie: "DAG EEN". */
+  const e = saam.match(GESPER_ETIKET)
+  if (e) return e[1] + ' ' + e[2]
+  return saam.replace(/(\p{L})(\p{N})/gu, '$1 $2').replace(/(\p{N})(\p{L})/gu, '$1 $2')
 }
 
 export function telWoorde(teks) {
@@ -80,7 +101,10 @@ const SKAKEL = /^(?:(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+|@[\w.]{3,}|[\w-]+(?:\.
    mense op WhatsApp" is 'n sin oor die skrywer, nie 'n advertensie nie — 'n
    platform se NAAM alleen tel dus nie. En dit word op PARAGRAAF-vlak getoets:
    een reël uit die middel van 'n sin uithaal, breek die sin. */
-const ADVERTENSIE = /\b(?:besoek|volg)\s+(?:ons|my)\b|\bbesoek\b.{0,40}\b(?:www|\.com|\.co\.za)|\bwww\.|laai .{0,40}\baf\b|\bbestel\b|aanlyn winkel|gratis e-?boek|teken in vir|stuur die woord|\b0\d{2}[\s-]?\d{3}[\s-]?\d{4}\b/i
+/* 'n Hulplyn ("Polisie (SAPD): 10111", "GBV-bevelsentrum", "Lifeline") is
+   NIE 'n advertensie nie — dit bly, al het dit 'n nommer. */
+const HULPLYN = /\b(?:polisie|sapd|childline|lifeline|sadag|gbv|hulplyn|noodlyn|krisislyn|ambulans|10111|10177)\b/i
+const ADVERTENSIE = /\b(?:besoek|volg)\s+(?:ons|my)\b|\bbesoek\b.{0,40}\b(?:www|\.com|\.co\.za)|\bwww\.|laai .{0,40}\baf\b|\bbestel\b|aanlyn winkel|gratis e-?boek|teken in vir|stuur die woord|(?:whatsapp|sms) die woord|\b0\d{2}[\s-]?\d{3}[\s-]?\d{4}\b/i
 
 /* Geen letter en geen syfer nie: * * *, ❖, ~~~, ———. */
 export function isVersiering(teks) {
@@ -94,7 +118,7 @@ export function isVersiering(teks) {
    die einde van 'n paragraaf is nie 'n opskrif nie. */
 const HOOFSTUK_WOORD = /^(?:hoofstuk|deel|dag|week|les|afdeling|chapter)\s+(?:\d{1,4}|[ivxlc]{1,7}|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|elf|twaalf|dertien|veertien|vyftien|sestien|sewentien|agttien|negentien|twintig)(?:\s*$|\s*[:.\-–—]\s*\S.*$)/i
 /* Koppe wat 'n HOOFSTUK kan begin (as hulle in 'n groter letter staan). */
-const BEKENDE_HOOFSTUK = /^(?:voorwoord|inleiding|opdrag|woord vooraf|aan die leser|slotwoord|nawoord|epiloog|proloog|ten slotte|dankbetuigings?|erkennings?|oor die (?:skrywer|outeur))$/i
+const BEKENDE_HOOFSTUK = /^(?:voorwoord|inleiding|opdrag|woord vooraf|aan die leser|slotwoord|nawoord|epiloog|proloog|ten slotte|dankbetuigings?|erkennings?|oor die (?:skrywer|outeur)|slotgedagtes?|(?:'n |’n )?laaste woord)$/i
 /* Koppe BINNE 'n hoofstuk: 'n gebed, 'n vraag om oor na te dink. */
 const BEKENDE_KOPPE = /^(?:voorwoord|inleiding|opdrag|woord vooraf|aan die leser|slotwoord|nawoord|epiloog|proloog|ten slotte|dankbetuigings?|erkennings?|oor die (?:skrywer|outeur)|gebed|slotgebed|bid saam|dink hieroor na|vrae om oor na te dink|toepassing|om te onthou)$/i
 
@@ -187,7 +211,7 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
       if (!s || gesien.has(s)) return
       gesien.add(s)
       const getal = (r.teks.match(/\d+/) || [])[0]
-      if (!randTel.has(s)) randTel.set(s, [])
+      if (!randTel.has(s)) { randTel.set(s, []); randTel.get(s).teks = r.teks }
       randTel.get(s).push({ bladsy: b.nr, getal: getal == null ? null : Number(getal), h: r.h })
     })
   }
@@ -209,6 +233,12 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
   for (const [s, voorkom] of randTel) {
     if (voorkom.length < 3) continue
     if (voorkom.length / (alleTel.get(s) || 1) < 0.8) continue
+    /* 'n Lopende kop is nooit 'n SIN nie ("Here, U sien my hart." aan die
+       einde van elke gebed in BID NOU), en nooit 'n bekende opskrif nie
+       ("GEBED" wat elke keer bo-aan 'n bladsy begin). */
+    const voorbeeld = voorkom.teks || ''
+    if (/[.!?]["”’]?$/.test(voorbeeld) && telWoorde(voorbeeld) >= 3) continue
+    if (BEKENDE_KOPPE.test(voorbeeld) || HOOFSTUK_WOORD.test(voorbeeld)) continue
     if (mediaan(voorkom.map(v => v.h)) > liggaam * 1.15) continue
     const metGetal = voorkom.filter(v => v.getal != null)
     if (metGetal.length) {
@@ -259,7 +289,12 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
     const getalle = nommerReels.map(r => Number(r.teks.match(/(\d{1,4})$/)[1]))
     const oploop = getalle.every((g, i) => i === 0 || g >= getalle[i - 1])
     const lyk = nommerReels.length >= 4 && nommerReels.length / lewendig.length >= 0.4 && (puntjies >= nommerReels.length / 2 || oploop)
-    if (kop || (inInhoud && lyk) || (lyk && nommerReels.length / lewendig.length >= 0.6 && puntjies >= nommerReels.length / 2)) {
+    /* Die tweede bladsy van 'n inhoudsopgawe wat net NOMMER ("14. Jy raak
+       moeg…"), sonder bladsynommers. */
+    const genommer = lewendig.filter(r => /^\d{1,3}[.)]\s+\S/.test(r.teks) || /^(?:hoofstuk|dag|deel|week)\s+\d{1,3}\b/i.test(r.teks)).length
+    const klein = mediaan(lewendig.map(r => r.h)) < liggaam * 0.9
+    const lykGenommer = (genommer >= 4 && genommer / lewendig.length >= 0.4) || (genommer >= 3 && klein && genommer / lewendig.length >= 0.25)
+    if (kop || (inInhoud && (lyk || lykGenommer)) || (lyk && nommerReels.length / lewendig.length >= 0.6 && puntjies >= nommerReels.length / 2)) {
       inInhoud = true
       for (const r of lewendig) uit(r, 'inhoud')
     } else inInhoud = false
@@ -299,15 +334,35 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
      (21). Die toets is dus nie "groter" nie, maar: kort, gesentreer, in 'n
      ANDER grootte as die teks, en nie 'n sin nie. */
   const linkerRand = mediaan(bladsye.flatMap(b => b.reels.filter(r => !r.weg).map(r => r.x))) || 0
-  const isOpskrif = (r, b, naKop, bo) => {
+  /* 'n Grootte wat op baie reëls staan, is 'n TEKS-grootte, nie 'n opskrif
+     nie: Angs Detox se inleidende paragrawe is 18 punt teen 'n liggaam van
+     16, op 'n kwart van die reëls. */
+  const grootteTel = new Map()
+  let reelTotaal = 0
+  for (const b of bladsye) for (const r of b.reels) if (!r.weg) { const k = Math.round(r.h * 2) / 2; grootteTel.set(k, (grootteTel.get(k) || 0) + 1); reelTotaal++ }
+  const isSeldsaam = h => {
+    const k = Math.round(h * 2) / 2
+    const n = (grootteTel.get(k) || 0) + (grootteTel.get(k - 0.5) || 0) + (grootteTel.get(k + 0.5) || 0)
+    return n / Math.max(1, reelTotaal) < 0.08
+  }
+  const isOpskrif = (r, b, naKop, bo, volgende, gapingBo) => {
     const t = r.teks
     if (t.length > 90 || telWoorde(t) === 0) return false
     if (r.h >= liggaam * 1.25) return true
+    /* Links, net effens groter ("Dinge wat jou hele lewe kan verander": 21,5
+       teen 18), op twee reëls: bo-aan die bladsy, direk ná 'n opskrif, of met
+       'n gaping daarbo. 'n Beklemtoonde sin in die middel van 'n paragraaf is
+       nie so nie. */
+    if (r.h >= liggaam * 1.12 && telWoorde(t) <= 14 && !/[.,;]$/.test(t) &&
+        (naKop || ((bo || gapingBo > Math.max(r.h, liggaam) * 1.6) && isSeldsaam(r.h)))) return true
     /* Binne 'n aanhaling wat in 'n opskrif begin het, in dieselfde letter:
        die aanhaling loop voort, ook ná 'n punt. */
     if (naKop) {
       const laaste = blokke[blokke.length - 1].dele.slice(-1)[0]
       if (oopAanhaling(laaste.teks) && Math.abs(laaste.h - r.h) <= 1.5) return true
+      /* 'n Lang titel se laaste woorde op 'n eie reël: "…Die Saad van" /
+         "die Vesting". Dieselfde letter, 'n klein letter vooraan, kort. */
+      if (/^[\p{Ll}]/u.test(t) && telWoorde(t) <= 8 && !/[.!?]\s/.test(t) && Math.abs(laaste.h - r.h) <= 1.5 && !/[.!?;]$/.test(laaste.teks)) return true
     }
     /* Die eerste reël van 'n lang titel vul die breedte; direk ná 'n opskrif
        is "in die middel" dus genoeg. */
@@ -317,7 +372,15 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
         /* Binne 'n titel mag 'n reël op 'n komma eindig — die titel loop om
            ("Wanneer Vrede 'n Besluit is," / "Nie 'n Gevoel Nie"). */
         !(naKop ? /[.;!?]$/ : /[.,;!?]$/).test(t) && !/^[—–-]/.test(t) && !/\d:\d/.test(t)) return true
-    if (t.length <= 60 && (HOOFSTUK_WOORD.test(t) || BEKENDE_KOPPE.test(t)) && !/[,;]$/.test(t) && telWoorde(t) <= 9) return true
+    /* "Week twee: sewe boodskappe voor" / "negeuur. Week ses: …" is 'n SIN wat
+       toevallig met 'n etiket begin: dieselfde letter as die teks, en die
+       volgende reël loop met 'n klein letter voort, as 'n LANG reël. 'n Kort
+       omloop ("Hoofstuk 5: Wanneer jou liggaam" / "ook breek") is die titel. */
+    if (t.length <= 60 && (HOOFSTUK_WOORD.test(t) || BEKENDE_KOPPE.test(t)) && !/[,;]$/.test(t) && telWoorde(t) <= 9) {
+      const soosTeks = Math.abs((r.h || liggaam) - liggaam) <= liggaam * 0.05
+      if (soosTeks && volgende && /^[\p{Ll}]/u.test(volgende.teks) && (telWoorde(volgende.teks) >= 6 || /[.!?]\s/.test(volgende.teks))) return false
+      return true
+    }
     return false
   }
 
@@ -335,21 +398,29 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
   for (const b of bladsye) {
     let vorige = null
     let eerste = true
-    for (const r of b.reels) {
+    for (let ri = 0; ri < b.reels.length; ri++) {
+      const r = b.reels[ri]
       if (r.weg) { if (r.breuk) sluitPara(); continue }
+      const volgende = b.reels.slice(ri + 1).find(x => !x.weg)
+      const gapingBo = vorige ? r.y - vorige.y : Infinity
       const bo = eerste
       eerste = false
       const voor = blokke[blokke.length - 1]
-      const naKop = !para && voor && voor.soort === 'kop' && voor.oop && voor.bladsy === b.nr
-      if (isOpskrif(r, b, naKop, bo)) {
+      /* Direk ná 'n opskrif — en NABY. 'n Titel se reëls staan styf; ná die
+         titel kom 'n gaping, en wat daarna kom ("Skrif:", die eerste sin) is
+         nie meer die titel nie. */
+      const kaal = voor && voor.soort === 'kop' && voor.dele && isKaalEtiket(voor.dele[voor.dele.length - 1].teks)
+      const naKop = !para && voor && voor.soort === 'kop' && voor.oop && voor.bladsy === b.nr &&
+        gapingBo <= Math.max(r.h || 0, (vorige && vorige.h) || 0, liggaam) * (kaal ? 6 : 2.5)
+      if (isOpskrif(r, b, naKop, bo, volgende, gapingBo)) {
         sluitPara()
         const laaste = blokke[blokke.length - 1]
         /* "Hoofstuk 1" en "Die Nag Wat Nooit Ophou" en "Nie" op drie reëls is
            EEN opskrif met twee DELE: 'n reël in dieselfde grootte wat nie op 'n
            leesteken eindig nie, loop net om. */
-        if (laaste && laaste.soort === 'kop' && laaste.oop && laaste.bladsy === b.nr) {
+        if (naKop && laaste && laaste.soort === 'kop') {
           const d = laaste.dele[laaste.dele.length - 1]
-          const omloop = Math.abs(d.h - r.h) <= 1.5 && (oopAanhaling(d.teks) || !/[.!?;]$/.test(d.teks)) && !isEtiket(d.teks) && (!isEtiket(r.teks) || /^\p{Ll}/u.test(r.teks))
+          const omloop = Math.abs(d.h - r.h) <= 1.5 && (oopAanhaling(d.teks) || !/[.!?;]$/.test(d.teks)) && ((!isEtiket(d.teks) && !isEtiket(r.teks)) || /^\p{Ll}/u.test(r.teks))
           if (omloop) d.teks = las(d.teks, r.teks)
           else laaste.dele.push({ teks: r.teks, h: r.h })
           laaste.h = Math.max(laaste.h || 0, r.h || 0)
@@ -389,7 +460,7 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
      advertensies dra ("Stap verder saam"), gaan saam uit. */
   const agterBegin = n > 10 ? n - 5 : Infinity
   for (const blok of blokke) {
-    if (blok.soort === 'para' && blok.bladsy >= agterBegin && ADVERTENSIE.test(blok.teks)) {
+    if (blok.bladsy >= agterBegin && ADVERTENSIE.test(blok.teks) && !HULPLYN.test(blok.teks)) {
       blok.weg = true
       verwyder.advertensie++
       if (voorbeelde.advertensie.length < 6) voorbeelde.advertensie.push(blok.teks.length > 90 ? blok.teks.slice(0, 88) + '…' : blok.teks)
@@ -412,15 +483,25 @@ export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
   /* 8. Blokke → hoofstukke. Die HOOFSTUK-opskrifte is die grootste vlak wat
      meer as een keer voorkom, plus enige "Hoofstuk n"/"Dag n". Kleiner
      opskrifte bly binne die hoofstuk as 'n kop met 'n pouse. */
+  /* Die hoofstukvlak: die GROOTSTE opskrifgrootte wat meer as een keer
+     voorkom. Een groot opskrif (die boek se titel binne die boek) maak nie
+     van elke ander opskrif 'n onderafdeling nie. */
   const koppe = blokke.filter(b => b.soort === 'kop')
-  const grootste = koppe.length ? Math.max(...koppe.map(k => k.h || 0)) : 0
+  const vlakke = new Map()
+  for (const k of koppe) { const v = Math.round((k.h || 0) * 2) / 2; vlakke.set(v, (vlakke.get(v) || 0) + 1) }
+  const hoofstukVlak = Math.max(0, ...[...vlakke].filter(([v, n]) => n >= 2 && v >= liggaam * 1.1).map(([v]) => v))
+  /* Het die boek "Hoofstuk n"-titels, bepaal HULLE grootte wat 'n hoofstuk is:
+     "Vier dinge wat jy moet doen…" in 22 punt onder "HOOFSTUK 1 —" in 24 is 'n
+     onderafdeling, nie 'n eie hoofstuk nie. */
+  const etiketH = koppe.filter(k => (k.dele || []).some(d => HOOFSTUK_WOORD.test(d.teks))).map(k => k.h || 0)
+  const drempel = etiketH.length >= 3 ? mediaan(etiketH) * 0.95 : hoofstukVlak * 0.9
   const isHoofstukKop = k => {
     const dele = (k.dele || [{ teks: k.teks }]).map(d => d.teks)
     if (dele.some(d => HOOFSTUK_WOORD.test(d))) return true
     /* "Voorwoord" in 'n klein letter bo-aan 'n bladsy is 'n hoofstuk; in die
        middel van 'n bladsy is dit dalk net 'n verwysing. */
     if (dele.some(d => BEKENDE_HOOFSTUK.test(d)) && (k.h >= liggaam * 1.15 || k.bo)) return true
-    return !!(k.h && k.h >= grootste * 0.9 && k.h >= liggaam * 1.25)
+    return !!(k.h && hoofstukVlak && k.h >= drempel)
   }
 
   let hoofstukke = []
@@ -551,6 +632,9 @@ function oopAanhaling(t) {
   const reguit = (s.match(/"/g) || []).length
   return reguit % 2 === 1 || (s.match(/“/g) || []).length > (s.match(/”/g) || []).length
 }
+/* "Hoofstuk 4", "DAG 1", "SLOTWOORD" alleen: die titel kom nog, al staan dit
+   'n entjie laer. */
+function isKaalEtiket(t) { return isEtiket(t) && telWoorde(t) <= 3 }
 function isDeel(t) { return /^(?:deel|part)\s/i.test(String(t || '')) }
 /* Die dele van 'n opskrif word EEN titel, met die etiket voor:
    "Sleutel 1: Praat met Iemand" + "Dag 1" → "Dag 1 — Sleutel 1: Praat met Iemand". */
@@ -558,7 +642,8 @@ function kopTeks(dele) {
   const t = dele.map(d => d.teks)
   const i = t.findIndex(isEtiket)
   const orde = i > 0 ? [t[i], ...t.filter((_, j) => j !== i)] : t
-  return orde.join(' — ')
+  /* "ANGS:" + "WANNEER JY ALLES PROBEER BEHEER" is een sin, nie twee dele nie. */
+  return orde.reduce((s, d, j) => (j === 0 ? d : s + (/:$/.test(s) ? ' ' : ' — ') + d), '')
 }
 
 function woordeIn(h) { return h.paragrawe.reduce((s, p) => s + telWoorde(p.teks), 0) }

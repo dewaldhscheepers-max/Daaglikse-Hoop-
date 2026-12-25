@@ -109,5 +109,9 @@ is(voorleesTeks('In 2022 het die kanker gekom.'), 'In tweeduisend twee-en-twinti
 is(voorleesTeks('Op 7:30 is ek wakker.'), 'Op 7:30 is ek wakker.', '"Op 7:30" bly steeds nie Openbaring nie')
 is(voorleesTeks('Jakobus 5:16 en 1 Petrus 5:7'), 'Jakobus hoofstuk vyf, vers sestien en Eerste Petrus hoofstuk vyf, vers sewe', 'twee verwysings')
 
+is(voorleesTeks('Polisie (SAPD): 10111'), 'Polisie (SAPD): een nul een een een', 'hulplyn syfer vir syfer')
+is(voorleesTeks('Childline: 116'), 'Childline: een een ses', 'kort hulplyn')
+is(voorleesTeks('Daar was 116 mense.'), 'Daar was honderd en sestien mense.', 'maar 116 mense bly \'n getal')
+
 console.log(`\nluisterUitspraak: ${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)

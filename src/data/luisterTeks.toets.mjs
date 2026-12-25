@@ -186,5 +186,9 @@ eis(skoonBoek(null).hoofstukke.length === 0 && skoonBoek([{}]).hoofstukke.length
   eis(!/stuur die woord|063 699|Laai die app|Stap verder saam/.test(alles), 'die advertensie agterin is heeltemal uit, met sy opskrif')
 }
 
+eis(normaliseer('M A A N D 1 · D A G 1 – 3 1') === 'MAAND 1 · DAG 1 – 31', 'gesperde letters saamgevoeg', normaliseer('M A A N D 1 · D A G 1 – 3 1'))
+eis(normaliseer('D A A G L I K S E  H O O P') === 'DAAGLIKSE HOOP', 'die dubbele spasie bly die woordgrens', normaliseer('D A A G L I K S E  H O O P'))
+eis(normaliseer('M E I') === 'MEI' && normaliseer('Ek en jy is 1 van 2.') === 'Ek en jy is 1 van 2.', 'net gesperde hoofletters, nie gewone teks nie')
+eis(normaliseer('D A G E E N') === 'DAG EEN' && normaliseer('H O O F S T U K  T W E E') === 'HOOFSTUK TWEE', '"D A G E E N" word "DAG EEN"', normaliseer('D A G E E N'))
 console.log(`\nluisterTeks: ${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)

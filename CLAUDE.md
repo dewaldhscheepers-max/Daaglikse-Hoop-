@@ -156,8 +156,8 @@ node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin:
 node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
 node src/game/bybelEscape/engine.toets.cjs    # Bybel Escape se enjin: 15 raaisels, 120 volle lopies, stoor en herstel (uit die ZIP)
 node src/game/verslaanDieReus/engine.toets.cjs # Verslaan die Reus se enjin: 250 avonture, 110 daaglikse borde, 1 665 skote (uit die ZIP)
-node src/data/luisterTeks.toets.mjs           # oudioboeke: PDF-reëls -> skoon hoofstukke, geen bladsynommer/kopiereg/inhoud + Rustelose Gedagtes se uitleg, 78
-node src/data/luisterUitspraak.toets.mjs      # "Johannes 3:16" -> "Johannes hoofstuk drie, vers sestien", getalle, telefoonnommers, SSML, koste, 105
+node src/data/luisterTeks.toets.mjs           # oudioboeke: PDF-reëls -> skoon hoofstukke, geen bladsynommer/kopiereg/inhoud + al 28 boeke se uitlegte, 82
+node src/data/luisterUitspraak.toets.mjs      # "Johannes 3:16" -> "Johannes hoofstuk drie, vers sestien", getalle, telefoonnommers, SSML, koste + hulplyne, 108
 node src/data/luisterOnttrek.toets.mjs        # 'n EGTE PDF deur pdf.js tot dieselfde hoofstukke, 25 toetse
 node src/data/luisterboeke.toets.mjs          # wie 'n oudioboek word (geen Engels), nooit 'n halwe boek na buite, 30 toetse
 node api/_luisterboeke.toets.mjs              # die eindpunt: lys, verwerk, wysig, keur goed, aparte telling, vals Firestore, 40
@@ -3684,6 +3684,18 @@ en die speler. Die kaart wys NIKS totdat 'n boek gereed is.
   vertaling" is 'n jaar, "Sleutel 1:", telefoonnommers syfer vir syfer.
   Die kopieregblad met die SADAG-hulplyn word nie gelees nie (dit is die
   kopieregblad).
+* **Al 28 Afrikaanse boeke is deur die verwerker gegaan** (net gelees, met
+  Dewald se toestemming). Nog uitlegte wat nou toetse of reëls is: gesperde
+  letters ("H O O F S T U K 1", "D A G E E N" → "DAG EEN"); 'n etiket alleen
+  met die titel 'n entjie laer ("Hoofstuk 4" … "Wys my my vrese"); 'n titel
+  wat met 'n klein letter omloop ("… liggaam" / "ook breek"); "ANGS:" +
+  onderskrif as EEN titel; 'n teksgrootte wat net effens groter is maar op 'n
+  kwart van die reëls staan, is GEEN opskrif nie (Angs Detox); in 'n boek met
+  "Hoofstuk n"-titels bepaal HULLE grootte wat 'n hoofstuk is; 'n
+  inhoudsopgawe met "Hoofstuk n"-reëls sonder bladsynommers. **'n Hulplyn is
+  nie 'n advertensie nie** (NARSISME se laaste blad: "Polisie (SAPD): 10111")
+  — dit bly en word syfer vir syfer gelees. Totaal ≈ 2,85 miljoen karakters,
+  sowat 53 uur.
 * Die toets-PDF (`src/data/toetsdata/`) word gemaak deur
   `skrifte/maak-luister-toetspdf.py` uit `luisterToetsBoek.mjs` (teks vir die
   toets geskryf, nie uit Dewald se boeke nie). Geen egte boek is nog deur die
