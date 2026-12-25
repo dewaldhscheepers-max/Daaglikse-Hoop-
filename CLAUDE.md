@@ -155,6 +155,7 @@ node src/game/bouJouParadys/garden.toets.cjs  # en sy tuin: 12 projekte, 6 hoofs
 node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin: 540 borde, 601 roetes, wagplek en ongedaan maak (uit die ZIP)
 node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
 node src/game/bybelEscape/engine.toets.cjs    # Bybel Escape se enjin: 15 raaisels, 120 volle lopies, stoor en herstel (uit die ZIP)
+node src/game/verslaanDieReus/engine.toets.cjs # Verslaan die Reus se enjin: 250 avonture, 110 daaglikse borde, 1 665 skote (uit die ZIP)
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3528,7 +3529,7 @@ en stop by toemaak), `kykMiaPad.mjs` (vanself verder, onthou, twee keer
 verkeerd, stilte, die terug-knoppie kom nooit uit nie) en `kykMiaHelePad.mjs`
 (al 41 speletjies deur, met stil MP3's, sonder om vas te sit).
 
-## Speletjies uit 'n ZIP: Die Verlore Skaap, Bou Jou Paradys, Die Groot Ark en Bybel Escape
+## Speletjies uit 'n ZIP: Die Verlore Skaap, Bou Jou Paradys, Die Groot Ark, Bybel Escape en Verslaan die Reus
 
 Dewald, 25 Desember 2026, twee ZIP's op een dag: *"Add die speletjie. Sit dit
 bo die ander speletjies"* (**99+1 · Die Verlore Skaap**, `public/verlore-skaap/`,
@@ -3538,11 +3539,12 @@ speletjie onder die skaap speletjie"* (**Bou Jou Paradys**,
 plekke in 'n tuin), en daarna *"Add die volgende speletjie"* (**Die Groot
 Ark**, `public/groot-ark/`, red die diere twee-twee — NIE dieselfde as Bou die
 Ark nie), en **Bybel Escape** (`public/bybel-escape/`, vyf kamers met vyftien
-raaisels, geen tydhouer). Al vier is BUITE hierdie kodebasis gebou, en elkeen is 'n eie
+raaisels, geen tydhouer), en **Verslaan die Reus** (`public/verslaan-die-reus/`,
+mik met die slingervel en tref die skilde, 1 Samuel 17). Al vyf is BUITE hierdie kodebasis gebou, en elkeen is 'n eie
 blad in 'n raam van dieselfde oorsprong deur EEN komponent, `SpeletjieRaam.jsx`
-(met 'n "Terug"-balk), soos Mia. Hulle staan eerste tot vierde in
+(met 'n "Terug"-balk), soos Mia. Hulle staan eerste tot vyfde in
 `SPELETJIES` (`open-verlore-skaap`, `open-bou-jou-paradys`, `open-groot-ark`,
-`open-bybel-escape`), en al vier gidse staan in `globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
+`open-bybel-escape`, `open-verslaan-die-reus`), en al vyf gidse staan in `globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
 `public/<naam>/`, die Android-reëls, die toetse na `src/game/<naam>/` (as
 gewone skrip gelaai via `vm` — die projek is `"type": "module"`), 'n inskrywing
 in `SPELETJIES`, en 'n `SpeletjieRaam` in App.jsx met 'n laag in `oorlegLae`.
@@ -3591,6 +3593,13 @@ smal foon (≤420px) ONDER die teks staan; langs die titel het hulle die teks in
   om die merker (scale/opacity) nie. Vordering: `dh-bybel-escape-v1` en
   `dh-bybel-escape-sound-v1`. Die kamer-tekste ("Geïnspireer deur Daniël 6")
   kom uit die ZIP — Dewald moet hulle nagaan.
+* **Verslaan die Reus** net so (`engine.js` en `arena.js` as lêers; die musiek
+  reggemaak; Deel na `/go`), plus: die doek kry `willReadFrequently` en sy
+  buffer se hoogte kom uit die BREEDTE (`w*H/W` in `arena.js`); geen
+  `backdrop-filter` op die etiket of die dialoog se `::backdrop`; geen transform
+  op `:active` (net kleur); die toast met marges; en op Android knip die
+  speelveld se raam nie (`overflow: visible`, byna reguit hoeke), want 'n
+  afgeronde knip om 'n doek is 'n maskerlaag. Vordering: `dh-verslaan-reus-v1`.
 
 Toetse: die enjin-toetse hierbo (uit die ZIP's), en die blaaierlopies
 `kykSkaap.mjs` (36 metings op 390px en 'n Android-320px: heel bo, niks vooraf
@@ -3603,7 +3612,9 @@ beloning ná herlaai, My Ark, Vlak 2, vordering ná toemaak, musiek stop,
 daagliks, terug) en `kykEscape.mjs` (48 metings: vierde in die lys, die prent
 'n CSS-agtergrond, die merker op sy plek sonder transform, 'n verkeerde
 antwoord en 'n wenk, vordering ná herlaai, al 15 raaisels en 5 kamers, Deel na
-/go, die kaart en die joernaal, musiek stop, oorbegin gekanselleer, terug).
+/go, die kaart en die joernaal, musiek stop, oorbegin gekanselleer, terug) en `kykReus.mjs` (vyfde in die
+lys, die doek se buffer uit sy breedte, Mik-hulp en Skiet! tref, vlak 1 gewen,
+vordering ná herlaai, Deel na /go, Vandag, musiek stop, terug).
 
 ## Ranglyste
 

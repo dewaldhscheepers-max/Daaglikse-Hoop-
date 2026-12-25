@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="af">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#3e3428">
+<script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android')</script>
+<title>Verslaan die Reus · Daaglikse Hoop</title>
+<style>
+@font-face{font-family:DM;src:url('assets/regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url('assets/bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Fraunces;src:url('assets/title.woff') format('woff');font-weight:700;font-display:swap}
+:root{--ink:#352f23;--cream:#fff8df;--gold:#edc272;--forest:#2c5445;--title:Fraunces,Georgia,serif;--shadow:0 14px 40px #11130c55}
+*{box-sizing:border-box}
+html{min-height:100%;background:#3f382c;color-scheme:light}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 45% 0%,#8f8056 0%,#54513c 44%,#2b3630 100%);font-family:DM,system-ui,sans-serif;font-size:16px;color:var(--ink)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffe0a0;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{max-width:1100px;margin:0 auto;padding:16px 18px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff6d9;margin-bottom:13px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-icon{height:46px;width:46px;display:grid;place-items:center;flex-shrink:0;border-radius:13px;background:linear-gradient(140deg,#ffecb1,#bd8f48);box-shadow:0 3px 9px #211e2066;color:#4a4229;font-size:30px;line-height:1}
+.brand small{font-size:12px;font-weight:700;letter-spacing:.045em;color:#f0d89d}
+.brand h1{font:700 32px/1.06 var(--title);white-space:nowrap;letter-spacing:-.7px;text-shadow:0 2px 5px #1a211b60}
+.head-controls{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.medal-count{height:45px;display:flex;align-items:center;gap:5px;padding:9px 12px;border:1px solid #e3cd9566;background:#2e392cc7;color:#fff3cd;border-radius:12px;font-size:18px;font-weight:700}
+.sound-button{height:45px;width:45px;border:1px solid #e3cd9566;background:#2e392cc7;color:#fff5d4;border-radius:12px;font-size:22px}
+.tabs{display:flex;gap:8px;margin-bottom:13px}.tab{flex:1;min-height:45px;padding:10px;border:1px solid #e2c58d75;background:#2c392fb0;color:#f7ecd0;border-radius:13px;font-size:16px;font-weight:700}.tab.active{background:linear-gradient(160deg,#fff3c9,#ddb16b);color:#4c3b23;border-color:#ffdf94;box-shadow:0 4px 0 #a2743e,0 7px 18px #2b312e6b}
+.game{background:linear-gradient(150deg,#fff9e6,#eee2c4);border:2px solid #e0ca96;border-radius:24px;padding:14px;box-shadow:var(--shadow),0 6px 0 #303d328e;min-width:0}
+.game-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:11px}
+.level-label{color:#876d3f;font-size:13px;font-weight:700;letter-spacing:.035em}
+.game-head h2{font:700 31px/1.05 var(--title);letter-spacing:-.35px;color:#45412a;margin-top:3px}
+.level-picker{background:#e7ddc1;border:1px solid #cfc097;border-radius:12px;min-height:44px;padding:9px 12px;color:#69532c;font-weight:700;white-space:nowrap;font-size:15px;display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stat{border:1px solid #cdbd91;background:#e7dec2;border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 12px;min-width:0;min-height:59px}
+.stat .stat-label{font-size:13px;font-weight:700;color:#6c6141}
+.stat strong{font-size:23px;line-height:1.05;font-weight:700;color:#4c4e30;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .icon{flex-shrink:0;display:grid;place-items:center;width:34px;height:34px;background:#f3ead0;border-radius:9px;font-size:21px}
+.stat.accent{background:linear-gradient(145deg,#4f775d,#325846);border-color:#39664f}.stat.accent strong{color:#fff8da}.stat.accent .stat-label{color:#e8f1d4}.stat.accent .icon{background:#31513e;color:#fff7d8}
+.stat-copy{display:grid;gap:3px}.stat.warn{background:#ead1a9;border-color:#c49b65}
+.arena-frame{position:relative;border:3px solid #a17f48;background:#a99871;border-radius:19px;overflow:hidden;box-shadow:inset 0 2px 10px #342c20aa,0 4px 0 #d3c29d;isolation:isolate;aspect-ratio:16/9}
+#arena{display:block;width:100%;height:100%;aspect-ratio:16/9;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-4px}
+.arena-label{position:absolute;top:10px;left:10px;z-index:4;display:flex;gap:7px;align-items:center;pointer-events:none;padding:6px 10px;border:1px solid #fff5c27c;background:#342d24c4;color:#fff5d3;border-radius:100px;font-size:13px;font-weight:700;text-shadow:0 1px 2px #2e2718}
+.arena-label .mark{color:#ffd27e;font-size:13px}.power-badge{position:absolute;top:10px;right:10px;z-index:4;min-width:84px;padding:7px 9px;background:#342d24be;border:1px solid #fff5c27c;border-radius:10px;color:#fff6d7;pointer-events:none;font-size:12px;font-weight:700;text-align:center}
+.action-message{display:flex;align-items:center;justify-content:center;gap:7px;min-height:41px;padding:7px 3px;color:#516342;font-size:15px;line-height:1.2;font-weight:700;text-align:center}
+.action-message .message-icon{font-size:18px;color:#a78342}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin-top:1px}
+.tool{min-height:47px;border:1px solid #c7b88b;background:#ece3c8;color:#635333;border-radius:12px;font-weight:700;font-size:15px;padding:8px 9px}
+.tool:disabled{opacity:.47}.tool.hint-active{background:#d8e7c4;color:#32563e;border-color:#a6bf88}
+.tool:active:not(:disabled){background:#ddd2b2}
+.shoot-button{min-height:47px;border:1px solid #315d46;background:linear-gradient(145deg,#6f9867,#3b6b4d);box-shadow:0 3px 0 #224739;color:#fff7d7;border-radius:12px;font-size:17px;font-weight:700;padding:9px 10px}
+.shoot-button:disabled{opacity:.48;box-shadow:none;background:#bdbf9e;color:#5b684b;border-color:#a7ae8c}
+.help-line{font-size:13px;text-align:center;color:#806d4a;line-height:1.35;margin-top:13px}
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;background:linear-gradient(125deg,#fff3d0,#e7eacb);border:1px solid #c2c59e;border-radius:15px;padding:13px;box-shadow:0 4px 0 #b8b992;margin-top:7px}
+.result.lost{background:linear-gradient(145deg,#f4e3c8,#efddba);border-color:#d4bc8f;box-shadow:0 4px 0 #cbb38a}.result-title{font:700 26px/1.05 var(--title);color:#354e34;margin-bottom:4px}.result.lost .result-title{color:#77512a}.result-stars{font-size:26px;color:#ba8230;letter-spacing:1.5px;line-height:1.1}.result-summary{font-size:16px;font-weight:700;margin-top:5px;color:#56734b}.result.lost .result-summary{color:#7e613a}.result-copy{font-size:14px;color:#6e694d;margin-top:4px;line-height:1.4}.result-actions{display:grid;gap:8px}.primary{min-height:49px;width:100%;background:linear-gradient(150deg,#6d9767,#396a4a);color:#fff8dd;box-shadow:0 3px 0 #244835;border:1px solid #355b40;border-radius:12px;padding:10px;font-size:17px;font-weight:700}.secondary{min-height:44px;width:100%;background:#ebe1c4;color:#6c562e;border:1px solid #cfbd8a;border-radius:12px;font-size:15px;font-weight:700;padding:8px}.primary:active{background:#396a4a}.secondary:active{background:#ddd0ad}
+.bottom-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;margin-top:15px}
+.info-card{background:#2c392fbf;border:1px solid #f2e2ac55;color:#f0e8ca;border-radius:16px;padding:14px 15px;display:flex;gap:13px;align-items:center}.info-icon{display:grid;place-items:center;height:49px;width:49px;border-radius:13px;background:linear-gradient(150deg,#fde7aa,#b78f52);font-size:27px;flex-shrink:0;color:#57442a}
+.info-card h3{font-size:15px;font-weight:700;color:#f6d99c}.info-card p{font-size:14px;color:#e5e6c7;line-height:1.4;margin-top:4px}.info-card strong{font-size:19px;color:#fff4cd;line-height:1.05}
+.daily-info{display:none}
+.footer{text-align:center;color:#e6e4ccab;font-size:13px;margin-top:15px;font-weight:700;line-height:1.4}
+#toast{position:fixed;left:0;right:0;margin:0 auto;bottom:18px;background:#303e2e;color:#fff2ce;border:1px solid #ead5a275;padding:12px 16px;border-radius:13px;box-shadow:var(--shadow);font-size:15px;font-weight:700;z-index:100;max-width:90vw;width:max-content;text-align:center;pointer-events:none}
+dialog{width:min(94vw,580px);max-height:calc(100svh - 36px);background:#fff5df;color:#403829;border:1px solid #d3bd8c;border-radius:20px;padding:16px;box-shadow:0 20px 55px #101812a3;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#17231cdd}
+.dialog-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.dialog-title h2{font:700 27px/1.05 var(--title);color:#4b402b}.dialog-close{min-height:43px;min-width:43px;display:grid;place-items:center;background:#e5d7b6;border:1px solid #cab98f;border-radius:10px;font-weight:700;font-size:23px;color:#6e542e}
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.level-card{min-height:69px;border:1px solid #c4bc94;background:#ede3c8;border-radius:10px;text-align:center;display:grid;place-content:center;gap:4px;min-width:0}.level-card strong{font-size:19px;color:#5b5635}.level-card small{font-size:12px;color:#a27832;letter-spacing:-1px}.level-card.current{background:#d9e7bf;border-color:#90b174}.level-card:disabled{opacity:.5}
+.dialog-note{font-size:15px;color:#7f7051;margin:8px 0 12px;line-height:1.45}
+@media(min-width:850px){.shell{padding-top:18px;max-width:1060px}.game{padding:16px}.arena-frame{max-width:930px;margin:auto}.game-head h2{font-size:33px}.stats{gap:10px}.stat{min-height:60px}.action-message{font-size:16px}}
+@media(max-width:849px){.shell{max-width:650px;padding:10px 8px 20px}.brand h1{font-size:clamp(21px,5.8vw,28px)}.brand{gap:7px}.brand-icon{width:34px;height:34px;font-size:23px;border-radius:11px}.brand small{font-size:10px}.medal-count{height:41px;font-size:16px;padding:7px 8px}.sound-button{height:41px;width:41px;font-size:21px}.tabs{margin-bottom:11px;gap:7px}.tab{font-size:15px;min-height:42px;padding:9px}.game{border-radius:20px;padding:9px}.game-head{margin-bottom:8px}.game-head h2{font-size:26px}.level-label{font-size:12px}.level-picker{min-height:40px;font-size:13px;padding:8px}.stats{gap:5px;margin-bottom:8px}.stat{padding:8px;min-height:54px;justify-content:center}.stat .icon{display:none}.stat-copy{gap:2px;text-align:center}.stat .stat-label{font-size:12px}.stat strong{font-size:21px}.arena-frame{border-radius:14px;border-width:2px}.arena-label{top:6px;left:6px;font-size:10px;padding:4px 7px}.power-badge{top:6px;right:6px;font-size:10px;padding:5px 7px;min-width:58px}.action-message{font-size:14px;min-height:39px}.controls{gap:6px}.tool{font-size:14px;padding:8px 5px;min-height:45px}.shoot-button{font-size:15px;min-height:45px;padding:8px}.help-line{font-size:12px;margin-top:10px}.result{grid-template-columns:1fr;gap:10px;padding:12px;text-align:center}.result-title{font-size:25px}.result-stars{font-size:25px}.result-actions{grid-template-columns:1fr 1fr;gap:7px}.result-actions .primary{font-size:15px;min-height:46px}.result-actions .secondary{font-size:14px}.bottom-grid{gap:8px;margin-top:13px;grid-template-columns:1fr}.info-card{padding:12px;gap:10px}.info-icon{width:42px;height:42px;font-size:23px}.info-card h3{font-size:14px}.info-card p{font-size:13px}.footer{font-size:12px;margin-top:13px}}
+@media(max-width:365px){.shell{padding:8px 6px 16px}.brand-icon{display:none}.brand h1{font-size:22px}.brand small{font-size:10px}.medal-count{height:38px;font-size:15px;padding:6px}.sound-button{width:38px;height:38px}.head-controls{gap:4px}.game{padding:8px}.game-head h2{font-size:23px}.stat{padding:6px;min-height:48px}.stat strong{font-size:20px}.tool{font-size:13px}.shoot-button{font-size:14px}.action-message{font-size:13px}.level-grid{gap:5px}.level-card{min-height:59px}.level-card strong{font-size:17px}}
+.android .arena-frame{overflow:visible;border-radius:5px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div class="brand"><div class="brand-icon" aria-hidden="true">✦</div><div><small>DAAGLIKSE HOOP</small><h1>Verslaan die Reus</h1></div></div><div class="head-controls"><div class="medal-count" title="Sterre verdien" aria-label="Sterre verdien"><span aria-hidden="true">★</span><span id="starsTotal">0</span></div><button id="sound" class="sound-button" aria-label="Skakel klank aan" aria-pressed="false">♪</button></div></header>
+<nav class="tabs" aria-label="Speletjie-modus"><button id="campaignTab" class="tab active" aria-pressed="true">✦ Avontuur</button><button id="dailyTab" class="tab" aria-pressed="false">☀ Vandag</button></nav>
+<section class="game">
+<div class="game-head"><div><div class="level-label" id="levelLabel">VALLEI VAN ELA</div><h2 id="levelTitle">Vlak 1</h2></div><button id="levelPicker" class="level-picker">▦ Vlakke</button></div>
+<div class="stats">
+<div class="stat"><span class="icon" aria-hidden="true">🎯</span><div class="stat-copy"><span class="stat-label">SKILDE GETREF</span><strong id="hits">0/1</strong></div></div>
+<div class="stat" id="shotStat"><span class="icon" aria-hidden="true">🪨</span><div class="stat-copy"><span class="stat-label">KLIPPE OOR</span><strong id="shots">5</strong></div></div>
+<div class="stat accent"><span class="icon" aria-hidden="true">✦</span><div class="stat-copy"><span class="stat-label">PUNTE</span><strong id="score">0</strong></div></div>
+</div>
+<div class="arena-frame">
+<canvas id="arena" width="960" height="540" tabindex="0" aria-label="Mik-en-skiet speelveld. Tik op ’n skild of trek terug vanaf die slingervel en laat los."></canvas>
+<div class="arena-label"><span class="mark" aria-hidden="true">✦</span><span id="arenaTheme">Vallei van Ela</span></div>
+<div class="power-badge" id="powerBadge" hidden>KRAG 0%</div>
+</div>
+<div class="action-message" id="message" role="status" aria-live="polite"><span class="message-icon" aria-hidden="true">✦</span><span id="messageText">Tik op die skild om jou eerste skoot te neem.</span></div>
+<div class="controls" id="controls"><button class="tool" id="hintBtn">✦ Mik-hulp</button><button class="shoot-button" id="shootBtn" disabled>Skiet!</button><button class="tool" id="restartBtn">↻ Oorbegin</button></div>
+<div class="result" id="result" hidden><div><h3 class="result-title" id="resultTitle">Treffer!</h3><div class="result-stars" id="resultStars" aria-label="Drie sterre">★★★</div><div class="result-summary" id="resultScore">0 punte</div><p class="result-copy" id="resultCopy"></p></div><div class="result-actions"><button class="primary" id="resultNext">Volgende vlak</button><button class="secondary" id="resultSecondary">Deel my telling</button></div></div>
+<div class="help-line" id="helpLine">Tik 'n teiken, of trek terug vanaf die slingervel en laat los. Gebruik Mik-hulp as jy vashaak.</div>
+</section>
+<div class="bottom-grid">
+<section class="info-card" id="personalCard"><div class="info-icon" aria-hidden="true">🏆</div><div><h3>Jou avontuur</h3><strong id="personalRecord">0 vlakke voltooi</strong><p id="personalNote">Versamel sterre en ontsluit nuwe landskappe.</p></div></section>
+<section class="info-card" id="dailyCard"><div class="info-icon" aria-hidden="true">☀️</div><div><h3>Vandag se uitdaging</h3><strong id="dailyRecord">Nog geen rekord nie</strong><p>Verbeter jou eie beste telling, of deel dit met ’n vriend.</p></div></section>
+</div>
+<div class="footer">Geïnspireer deur Dawid en Goliat · 1 Samuel 17 · Daaglikse Hoop</div>
+</main>
+<dialog id="levelDialog" aria-label="Kies ’n vlak"><div class="dialog-title"><h2>Kies jou uitdaging</h2><button class="dialog-close" id="levelClose" aria-label="Maak toe">×</button></div><p class="dialog-note">Voltooi ’n vlak om die volgende een oop te sluit.</p><div id="levelGrid" class="level-grid"></div><div style="display:flex;gap:8px;margin-top:13px"><button class="secondary" id="levelPrev">Vorige</button><button class="secondary" id="levelNext">Volgende</button></div></dialog>
+<div id="toast" hidden role="status"></div>
+<audio id="music" preload="none" loop src="assets/music.mp3"></audio>
+<script src="engine.js"></script>
+<script src="arena.js"></script>
+<script>
+'use strict';
+const E=globalThis.ReusEngine,A=globalThis.ReusArena,$=id=>document.getElementById(id);
+const BACKGROUNDS=['assets/elah.webp','assets/canyon.webp','assets/oasis.webp'],SPRITES={shepherd:'assets/shepherd.webp',target:'assets/target.webp',barrier:'assets/barrier.webp',pebble:'assets/pebble.webp'};
+const THEME_NAMES=['Vallei van Ela','Woestynpas','Olyfboord'],STORE='dh-verslaan-reus-v1';
+const blank=()=>({unlocked:1,level:1,records:{},days:{},active:{},sound:false});
+let profile=blank();try{let raw=JSON.parse(localStorage.getItem(STORE));if(raw&&Number.isInteger(raw.unlocked)&&raw.unlocked>=1&&Number.isInteger(raw.level)&&raw.level>=1&&raw.level<=raw.unlocked){profile={...blank(),...raw,records:raw.records||{},days:raw.days||{},active:raw.active||{}}}}catch(err){}
+let mode='campaign',state,currentKey,currentDate,sound=!!profile.sound,arena=null,hintVector=null,lastAim=null,lastTime=0,toastTimer=null,audioContext=null,pickerPage=0,credited=false;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function dateKey(){const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit'});const d=Object.fromEntries(f.formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return d.year+'-'+d.month+'-'+d.day}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(profile))}catch(err){}}
+function saveState(){if(state&&currentKey){profile.active[currentKey]=state;save()}}
+function themeIndex(){if(!state)return 0;const lv=state.level||1;return Math.floor((lv-1)/6)%3}
+function hits(){return state.targets.filter(t=>t.hit).length}
+function shotsLeft(){return Math.max(0,state.maxShots-state.shots)}
+function say(s){$('messageText').textContent=s}
+function toast(s){clearTimeout(toastTimer);$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
+function fresh(){return mode==='daily'?E.createDaily(currentDate):E.createLevel(profile.level)}
+function load(resume=true){mode=mode==='daily'?'daily':'campaign';currentDate=dateKey();currentKey=mode==='daily'?'daily-'+currentDate:'level-'+profile.level;const base=fresh();let old=profile.active[currentKey];state=base;if(resume&&old){try{const hydrated=E.hydrate(old);if(hydrated&&hydrated.seed===base.seed&&hydrated.level===base.level&&hydrated.mode===base.mode)state=hydrated}catch(err){}}
+hintVector=null;lastAim=null;credited=false;arena?.clearAim();$('powerBadge').hidden=true;$('result').hidden=true;$('controls').hidden=false;saveState();update();if(state.status==='won')complete();else if(state.status==='lost')loss();else if(state.status==='flying')say('Die klip is op pad…');else if(mode==='campaign'&&profile.level===1&&state.shots===0){say('Tik op die skild om jou eerste skoot te neem.');}else say('Mik en tref die skilde. Trek terug of tik op ’n teiken.');arena?.render()}
+function updateHeader(){const rec=Object.values(profile.records);const ds=Object.values(profile.days);const total=[...rec,...ds].reduce((a,b)=>a+(Number(b.stars)||0),0);$('starsTotal').textContent=total;$('personalRecord').textContent=rec.length+' '+(rec.length===1?'vlak':'vlakke')+' voltooi';let best=rec.reduce((a,b)=>Math.max(a,b.score||0),0);$('personalNote').textContent=rec.length?'Beste vlaktelling: '+best+' punte.':'Versamel sterre en ontsluit nuwe landskappe.';const today=profile.days[dateKey()];$('dailyRecord').textContent=today?today.score+' punte':'Nog geen rekord nie'}
+function update(){if(!state)return;const theme=THEME_NAMES[themeIndex()];$('levelLabel').textContent=mode==='daily'?'DAAGLIKSE UITDAGING':theme.toUpperCase();$('levelTitle').textContent=mode==='daily'?'Vandag se rekord':'Vlak '+state.level;$('arenaTheme').textContent=theme;$('hits').textContent=hits()+'/'+state.targets.length;$('shots').textContent=shotsLeft();$('score').textContent=state.score;$('shotStat').classList.toggle('warn',shotsLeft()<=2);$('campaignTab').classList.toggle('active',mode==='campaign');$('dailyTab').classList.toggle('active',mode==='daily');$('campaignTab').setAttribute('aria-pressed',String(mode==='campaign'));$('dailyTab').setAttribute('aria-pressed',String(mode==='daily'));$('levelPicker').disabled=state.status==='flying';$('hintBtn').disabled=state.status!=='aiming';$('restartBtn').disabled=state.status==='flying';$('shootBtn').disabled=state.status!=='aiming'||!hintVector;$('hintBtn').classList.toggle('hint-active',!!hintVector);$('hintBtn').textContent=hintVector?'✦ Mik gereed':'✦ Mik-hulp';updateHeader()}
+function updateAudio(){const b=$('sound');b.setAttribute('aria-label',sound?'Skakel klank af':'Skakel klank aan');b.setAttribute('aria-pressed',String(sound));b.textContent=sound?'♫':'♪';b.style.opacity=sound?'1':'.82';$('music').volume=.29}
+function effect(kind){if(!sound)return;try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();audioContext.resume().catch(()=>{});const freqs=kind==='win'?[493,622,740,988]:kind==='hit'?[585,760]:kind==='miss'?[220]:[370];const n=audioContext.currentTime;freqs.forEach((f,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain(),t=n+i*.07;o.type=kind==='miss'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(kind==='shot'?f*.72:f*1.06,t+.12);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.013);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+.16)})}catch(err){}if(!document.hidden&&$('music').paused&&!!$('music').getAttribute('src'))$('music').play().catch(()=>{})}
+$('sound').onclick=()=>{sound=!sound;profile.sound=sound;save();updateAudio();if(sound){effect('tap');$('music').play().catch(()=>{})}else $('music').pause()};document.addEventListener('visibilitychange',()=>{if(document.hidden){$('music').pause();lastTime=0}});window.addEventListener('pagehide',()=>{$('music').pause();saveState()});
+function fire(vx,vy){if(!state||state.status!=='aiming')return false;let result=E.shoot(state,vx,vy);if(!result.accepted)return false;state=result.state;hintVector=null;lastAim=null;arena?.clearAim();$('powerBadge').hidden=true;saveState();update();say('Daar gaan die klip!');effect('shot');return true}
+function showHint(){if(state.status!=='aiming')return;const h=E.hint(state);if(!h){say('Probeer ’n ander miklyn of begin oor.');return}hintVector=h;arena.showHint(h);update();say('Die ligkolle wys jou miklyn. Tik Skiet! om dit te probeer.')}
+function aimChanged(a){if(!a||!a.active){$('powerBadge').hidden=true;return}if(state?.status!=='aiming')return;lastAim=a;hintVector=a.hint?{vx:a.vx,vy:a.vy}:null;$('powerBadge').hidden=false;let p=Math.round((Number(a.pullPct)||0)*(Number(a.pullPct)<=1?100:1));$('powerBadge').textContent='KRAG '+Math.max(0,Math.min(100,p))+'%';$('shootBtn').disabled=!hintVector;$('hintBtn').classList.toggle('hint-active',!!hintVector);$('hintBtn').textContent=hintVector?'✦ Mik gereed':'✦ Mik-hulp'}
+function complete(){const rate=E.stars(state),records=mode==='daily'?profile.days:profile.records,key=mode==='daily'?currentDate:String(state.level);const old=records[key];let improved=!old||state.score>old.score;if(!old)records[key]={stars:rate,score:state.score,shots:state.shots};else records[key]={stars:Math.max(old.stars||0,rate),score:Math.max(old.score||0,state.score),shots:Math.min(old.shots??state.shots,state.shots)};if(mode==='campaign')profile.unlocked=Math.max(profile.unlocked,state.level+1);saveState();$('result').hidden=false;$('controls').hidden=true;$('result').classList.remove('lost');$('resultTitle').textContent='Reus oorwin!';$('resultStars').hidden=false;$('resultStars').textContent='★'.repeat(rate)+'☆'.repeat(3-rate);$('resultStars').setAttribute('aria-label',rate+' uit 3 sterre');$('resultScore').textContent=state.score+' punte';$('resultCopy').textContent=improved?'Nuwe persoonlike rekord!':'Al die skilde is getref.';$('resultNext').textContent=mode==='daily'?'Probeer weer':'Volgende vlak';$('resultSecondary').textContent='Deel my telling';$('resultNext').onclick=()=>{if(mode==='daily'){load(false);return}profile.level=Math.min(profile.unlocked,state.level+1);save();load(true)};$('resultSecondary').onclick=()=>shareScore();say('Puik! Al die skilde is getref.');update();if(!credited){effect('win');credited=true}}
+function loss(){saveState();$('result').hidden=false;$('controls').hidden=true;$('result').classList.add('lost');$('resultTitle').textContent='Probeer weer!';$('resultStars').hidden=true;$('resultScore').textContent=hits()+' van '+state.targets.length+' skilde getref';$('resultCopy').textContent='Geen vordering gaan verlore nie. Gebruik Mik-hulp vir ’n maklike begin.';$('resultNext').textContent='Probeer weer';$('resultSecondary').textContent='Kies vlak';$('resultNext').onclick=()=>load(false);$('resultSecondary').onclick=openPicker;say('Jou klippe is klaar. Jy kry altyd ’n nuwe kans.');update()}
+function tick(ts){if(!state){requestAnimationFrame(tick);return}const dt=lastTime?Math.min(.1,(ts-lastTime)/1000):0;lastTime=ts;if(!document.hidden&&state.status==='flying'&&dt>0){const old=state, prior=hits();state=E.step(state,dt);let n=hits();if(n>prior){effect('hit');say('Mooi! ’n Skild getref!');update();saveState()}if(state.status!==old.status){saveState();if(state.status==='won')complete();else if(state.status==='lost')loss();else if(state.status==='aiming'){update();if(n===prior){effect('miss');say('Net-net! Mik weer of gebruik Mik-hulp.')}else say('Goeie treffer. Mik na die volgende skild.')}}}
+if(!document.hidden)arena?.render();requestAnimationFrame(tick)}
+function selectMode(m){if(state.status==='flying')return;if(mode===m)return;mode=m;load(true)}
+function openPicker(){if(state.status==='flying')return;pickerPage=Math.floor((profile.level-1)/20);renderPicker();if(!$('levelDialog').open)$('levelDialog').showModal()}
+function renderPicker(){let g=$('levelGrid');g.replaceChildren();const start=pickerPage*20+1;for(let i=start;i<start+20;i++){const b=document.createElement('button');b.className='level-card'+(i===profile.level?' current':'');b.disabled=i>profile.unlocked;const t=document.createElement('strong');t.textContent=i;const small=document.createElement('small');const rec=profile.records[i];small.textContent=rec?'★'.repeat(rec.stars)+'☆'.repeat(3-rec.stars):i>profile.unlocked?'🔒':'☆☆☆';b.append(t,small);b.setAttribute('aria-label','Vlak '+i+(rec?', '+rec.stars+' sterre':''));b.onclick=()=>{mode='campaign';profile.level=i;save();$('levelDialog').close();load(true)};g.append(b)}$('levelPrev').disabled=pickerPage===0;$('levelNext').disabled=start+20>profile.unlocked}
+async function shareScore(){const title=mode==='daily'?'Vandag se uitdaging ('+currentDate+')':'Vlak '+state.level;const text='🏹 Verslaan die Reus · '+title+'\n'+'★'.repeat(E.stars(state))+'☆'.repeat(3-E.stars(state))+'\n🎯 '+hits()+'/'+state.targets.length+' skilde getref · '+state.score+' punte! Kan jy my telling klop?';let data={title:'Verslaan die Reus · Daaglikse Hoop',text};data.url='https://www.dewaldscheepers.com/go';if(navigator.share){try{await navigator.share(data);return}catch(err){if(err.name==='AbortError')return}}const full=text+(data.url?'\n'+data.url:'');try{await navigator.clipboard.writeText(full);toast('Telling gekopieer!');return}catch(err){}const t=document.createElement('textarea');t.value=full;t.style.position='fixed';t.style.opacity=0;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}t.remove();toast(ok?'Telling gekopieer!':'Jou telling: '+state.score+' punte')}
+$('hintBtn').onclick=showHint;$('shootBtn').onclick=()=>{if(hintVector)fire(hintVector.vx,hintVector.vy)};$('restartBtn').onclick=()=>load(false);$('campaignTab').onclick=()=>selectMode('campaign');$('dailyTab').onclick=()=>selectMode('daily');$('levelPicker').onclick=openPicker;$('levelClose').onclick=()=>$('levelDialog').close();$('levelPrev').onclick=()=>{if(pickerPage>0){pickerPage--;renderPicker()}};$('levelNext').onclick=()=>{if((pickerPage+1)*20<profile.unlocked){pickerPage++;renderPicker()}};
+load(true);arena=A.mount($('arena'),{getState:()=>state,shoot:fire,onAim:aimChanged,images:BACKGROUNDS,sprites:SPRITES,getTheme:themeIndex});updateAudio();arena.render();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

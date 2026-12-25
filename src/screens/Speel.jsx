@@ -91,6 +91,27 @@ export const SPELETJIES = [
       </>
     ),
   },
+  /* Dewald, 25 Desember 2026: "Add die volgende speletjie." Die speletjie woon
+     in public/verslaan-die-reus/: mik met die slingervel en tref die skilde
+     (1 Samuel 17). */
+  {
+    id:      'verslaan-die-reus',
+    event:   'open-verslaan-die-reus',
+    titel:   'Verslaan die Reus',
+    beskryf: 'Tik, mik en tref die skilde met Dawid se slingervel. Kan jy vandag jou rekord verbeter?',
+    merk:    'Speel nou',
+    tint:    '#EFE6CF',
+    stroke:  '#7A5A2E',
+    ikoon: (
+      <>
+        <path d="M6 20V12"/>
+        <path d="M6 12L3 5"/>
+        <path d="M6 12l3-7"/>
+        <circle cx="16.5" cy="7.5" r="2.5"/>
+        <path d="M13 11l-4 1"/>
+      </>
+    ),
+  },
   {
     id:      'vredepad',
     event:   'open-vredepad',

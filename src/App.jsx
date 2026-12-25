@@ -209,6 +209,7 @@ export default function App() {
   const [showParadys, setShowParadys]             = useState(false)
   const [showGrootArk, setShowGrootArk]           = useState(false)
   const [showEscape, setShowEscape]               = useState(false)
+  const [showReus, setShowReus]                   = useState(false)
   const [showVolgJesus, setShowVolgJesus]         = useState(false)
   const [showLeesplanNotice, setShowLeesplanNotice] = useState(false)
   /* Die clip-id uit 'n gedeelde skakel — /reels/<id>. Dit staan hier by die
@@ -1701,6 +1702,13 @@ export default function App() {
     return () => window.removeEventListener('open-bybel-escape', onOpen)
   }, [])
 
+  // ── Verslaan die Reus, vanaf die speletjies ──
+  useEffect(() => {
+    function onOpen() { setShowReus(true) }
+    window.addEventListener('open-verslaan-die-reus', onOpen)
+    return () => window.removeEventListener('open-verslaan-die-reus', onOpen)
+  }, [])
+
   // ── Speel saam met Mia, vanaf "Vir klein kinders" ──
   useEffect(() => {
     function onOpen() { setShowMia(true) }
@@ -1935,6 +1943,7 @@ export default function App() {
     { oop: showParadys,             toe: () => setShowParadys(false) },
     { oop: showGrootArk,            toe: () => setShowGrootArk(false) },
     { oop: showEscape,              toe: () => setShowEscape(false) },
+    { oop: showReus,                toe: () => setShowReus(false) },
     { oop: showMia,                 toe: () => { if (miaTerug()) return 'bly'; setShowMia(false) } },
     { oop: showHuise,               toe: () => setShowHuise(false) },
     { oop: showJourney,             toe: () => setShowJourney(false) },
@@ -2368,6 +2377,7 @@ export default function App() {
       {/* Speletjies uit Dewald se ZIP's, elkeen in 'n raam (SpeletjieRaam.jsx). */}
       {showSkaap && <SpeletjieRaam src="/verlore-skaap/index.html" titel="99+1 · Die Verlore Skaap" onClose={() => setShowSkaap(false)} />}
       {showParadys && <SpeletjieRaam src="/bou-jou-paradys/index.html" titel="Bou Jou Paradys" grond="#183c30" kop="#12392d" onClose={() => setShowParadys(false)} />}
+      {showReus && <SpeletjieRaam src="/verslaan-die-reus/index.html" titel="Verslaan die Reus" grond="#3f382c" kop="#2e392c" onClose={() => setShowReus(false)} />}
       {showEscape && <SpeletjieRaam src="/bybel-escape/index.html" titel="Bybel Escape" grond="#171b20" kop="#111418" onClose={() => setShowEscape(false)} />}
       {showGrootArk && <SpeletjieRaam src="/groot-ark/index.html" titel="Die Groot Ark" grond="#143b47" kop="#0f3240" onClose={() => setShowGrootArk(false)} />}
       {showVrugtefees && (
