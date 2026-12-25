@@ -86,6 +86,7 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
+node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 3885 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
 node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (ook die ou /go/-vorm), 17 toetse
@@ -587,6 +588,48 @@ werklik BO-OP is nadat die LEES-knoppie gedruk is. Die opspringers word eers
 weggeklik — sonder dit slaag daardie toets om die verkeerde rede.
 
 ---
+
+## Die e-boeke as leesplanne
+
+Dewald, 25 Desember 2026, met 'n bronpakket (*Daaglikse-Hoop-Leesplanne-
+Claude.zip*): *"Ek soek al die eboeke as leesplanne. Onder leesplanne."* Daar
+het 14 planne bestaan (13 boeke + die Bybel in 365 dae); 13 het bygekom. Die
+pakket self is PRIVAAT en staan nie in die kodebasis nie — net wat
+`skrifte/bou-boekplanne.mjs` daaruit maak.
+
+* **EEN skerm vir al 13**, `BoekLeesplan.jsx`, met `src/data/boekPlanne.js` as
+  die katalogus (suiwer, met toetse). 'n Nuwe boek-plan is 'n inskrywing daar
+  plus sy lêers — geen nuwe skerm nie. Die 14 ou planne en hulle skerms is NIE
+  aangeraak nie. Die kaarte staan direk onder die Bybel in 365 dae
+  (`...BOEK_PLANNE.map(asKaart)` in LeesplanneLys.jsx), en `open-boekplan`
+  dra die plan se id in `detail`.
+* **Die teks laai in stukke van 31 dae** (`public/leesplanne/<plan>.json` is
+  net die indeks; `<plan>-<n>.json` die teks). 365 Dae van Hoop is 786 KB; 'n
+  mens laai net die maand wat sy lees. Die diensketter hou wat gelaai is
+  (`StaleWhileRevalidate`, kas `leesplanne`), dus lees 'n dag wat al oop was,
+  ook vanlyn. JSON is nie vooraf gekas nie.
+* **BID NOU lees `public/gebede.json`** — dieselfde lêer as die Bid Nou-skerm.
+  'n Tweede kopie sou wegdryf. Elke gebed begin met sy titel; `sonderTitel`
+  haal dit af, ook waar die titel `'` en die teks `’` dra (gebed 61).
+* **Die bladsy en die gelese dae is twee dinge**: `bp_<plan>_lastDay` (waar sy
+  laas was) en `bp_<plan>_completed` (wat sy gemerk het). Op enige dag begin
+  merk niks. 365 Dae van Hoop het 'n "Vandag se oordenking"-knoppie
+  (`dagVanJaar`, SA-tyd) maar geen verpligte begindatum. A−/A+ onthou
+  `bp_lettergrootte`. Die lys hoor `leesplan-vordering` en werk sy kaarte by.
+* **Die enigste opmaak in die dae is die krisislyn** `[0800 567 567](tel:…)`.
+  Die bouskrif sny die vreemde navraag agter die nommer af en WEIER om te skryf
+  as daar enige ander opmaak is; die skerm maak 'n `<a href="tel:">` daarvan,
+  nooit HTML nie.
+* **Nog nie Dewald se eie woorde nagegaan nie:** die twee narsisme-planne is
+  NUUT geskryf uit sy boeke (nie sy teks nie), 'n paar kort gebede in
+  Skinderstories en Wysheid is bygeskryf, en party Skrifverwysings is as
+  leeshulp gekies. **Die Duiwel is 'n Leuenaar** en **Verander Jou Hart** het
+  nog geen plan nie — hulle PDF's moet eers gelees word (die lewende Storage),
+  en dit vra toestemming.
+
+Blaaiertoets: `kykBoekPlanne.mjs` (54 metings: die lys, Dag 1/middel/laaste,
+groot teks, merk en hervat, die slotskerm, Bid Nou op 320px, die belskakel,
+vanlyn met die egte diensketter, en die ou planne met hulle vordering).
 
 ## VOLG JESUS is lewendig terwyl dit groei
 

@@ -55,6 +55,7 @@ import DinkNuutLeefNuut from './screens/DinkNuutLeefNuut'
 import DeursoekBreekStuur from './screens/DeursoekBreekStuur'
 import Toksies from './screens/Toksies'
 import Grense from './screens/Grense'
+import BoekLeesplan from './screens/BoekLeesplan'
 import Bybel365 from './screens/Bybel365'
 import HuiseVanHoop from './screens/HuiseVanHoop'
 import Bybel from './screens/Bybel'
@@ -197,6 +198,7 @@ export default function App() {
   const [showDeursoekBreekStuur, setShowDeursoekBreekStuur] = useState(false)
   const [showToksies,            setShowToksies]            = useState(false)
   const [showGrense,             setShowGrense]             = useState(false)
+  const [boekPlan,               setBoekPlan]               = useState(null)
   const [showBybel365,           setShowBybel365]           = useState(false)
   const [showHuise, setShowHuise]                 = useState(false)
   const [showBybel, setShowBybel]                 = useState(false)
@@ -1088,6 +1090,13 @@ export default function App() {
     return () => window.removeEventListener('open-toksies', onOpen)
   }, [])
 
+  // ── Die e-boeke as leesplanne: een skerm, die plan se id in `detail` ──
+  useEffect(() => {
+    function onOpen(e) { if (typeof e.detail === 'string') setBoekPlan(e.detail) }
+    window.addEventListener('open-boekplan', onOpen)
+    return () => window.removeEventListener('open-boekplan', onOpen)
+  }, [])
+
   // ── GRENSE leesplan ──
   useEffect(() => {
     function onOpen() { setShowGrense(true) }
@@ -1960,6 +1969,7 @@ export default function App() {
     { oop: showDeursoekBreekStuur,  toe: () => setShowDeursoekBreekStuur(false) },
     { oop: showToksies,             toe: () => setShowToksies(false) },
     { oop: showGrense,              toe: () => setShowGrense(false) },
+    { oop: !!boekPlan,              toe: () => setBoekPlan(null) },
     { oop: showBybel365,            toe: () => setShowBybel365(false) },
     { oop: wysSteun,                toe: () => { setWysSteun(false); try { sessionStorage.removeItem('steun_versoek') } catch {} } },
     { oop: showNooimy,              toe: () => setNooimy(false) },
@@ -2360,6 +2370,9 @@ export default function App() {
       )}
       {showGrense && (
         <Grense onClose={() => setShowGrense(false)} />
+      )}
+      {boekPlan && (
+        <BoekLeesplan key={boekPlan} planId={boekPlan} onClose={() => setBoekPlan(null)} />
       )}
 
       {showBybel365 && (

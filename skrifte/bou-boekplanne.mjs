@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+/* Bou die e-boeke se leesplanne uit Dewald se bronpakket.
+ *
+ *   node skrifte/bou-boekplanne.mjs <pad na planskema.json>
+ *
+ * Die pakket (Daaglikse-Hoop-Leesplanne-Claude.zip, 25 Desember 2026) is
+ * PRIVAAT en word nie in die kodebasis gesit nie — net wat hierdie skrif
+ * daaruit maak. Elke plan word TWEE soorte lêers onder public/leesplanne/:
+ *
+ *   <plan>.json      die indeks: titels, verwysings en maande, geen teks nie
+ *   <plan>-<n>.json  die teks, DEEL_GROOTTE dae per lêer
+ *
+ * Die lys dae is dus klein (365 Dae van Hoop se indeks is ~55 KB) en 'n mens
+ * laai net die maand wat sy lees, nie die hele jaar van 786 KB nie.
+ *
+ * Die skrif WEIER om te skryf as iets nie klop nie: 'n dag wat ontbreek, 'n
+ * dubbele id, 'n leë dag, of enige opmaak behalwe die een belskakel na die
+ * krisislyn. Dit is dieselfde hek as skrifte/bou-bybel365.mjs. */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { BOEK_PLANNE, DEEL_GROOTTE, skoonTeks, ongeldigeOpmaak } from '../src/data/boekPlanne.js'
+
+const bron = process.argv[2]
+if (!bron) {
+  console.error('Gebruik: node skrifte/bou-boekplanne.mjs <planskema.json>')
+  process.exit(1)
+}
+
+const skema  = JSON.parse(fs.readFileSync(bron, 'utf8'))
+const perKey = new Map(skema.plans.map(p => [p.key, p]))
+const uit    = path.resolve('public/leesplanne')
+const foute  = []
+const lêers  = new Map()
+
+for (const plan of BOEK_PLANNE) {
+  if (plan.bron !== 'plan') continue
+  const p = perKey.get(plan.skemaKey)
+  if (!p) { foute.push(`${plan.id}: '${plan.skemaKey}' nie in die pakket nie`); continue }
+
+  const dae = [...p.days].sort((a, b) => a.day - b.day)
+  if (dae.length !== plan.total) foute.push(`${plan.id}: ${dae.length} dae, verwag ${plan.total}`)
+  const ids = new Set()
+  dae.forEach((d, i) => {
+    if (d.day !== i + 1) foute.push(`${plan.id}: dag ${i + 1} ontbreek (kry ${d.day})`)
+    if (!d.id || ids.has(d.id)) foute.push(`${plan.id}: id '${d.id}' ontbreek of dubbel`)
+    ids.add(d.id)
+    if (!skoonTeks(d.body)) foute.push(`${plan.id} dag ${d.day}: leë teks`)
+    if (!String(d.title || '').trim()) foute.push(`${plan.id} dag ${d.day}: geen titel`)
+    for (const veld of ['body', 'question', 'prayer']) {
+      const sleg = ongeldigeOpmaak(d[veld])
+      if (sleg) foute.push(`${plan.id} dag ${d.day} ${veld}: opmaak ${sleg}`)
+    }
+  })
+
+  const indeks = {
+    id:     plan.id,
+    titel:  p.title,
+    totaal: dae.length,
+    deel:   DEEL_GROOTTE,
+    dae:    dae.map(d => ({
+      dag:   d.day,
+      id:    d.id,
+      titel: d.title.trim(),
+      ...(d.ref     ? { ref: d.ref.trim() } : {}),
+      ...(d.month   ? { maand: d.month } : {}),
+      ...(d.theme   ? { tema: d.theme } : {}),
+      ...(d.minutes ? { min: d.minutes } : {}),
+    })),
+  }
+  lêers.set(`${plan.id}.json`, indeks)
+
+  for (let n = 1; (n - 1) * DEEL_GROOTTE < dae.length; n++) {
+    const stuk = dae.slice((n - 1) * DEEL_GROOTTE, n * DEEL_GROOTTE).map(d => ({
+      dag:    d.day,
+      id:     d.id,
+      inhoud: skoonTeks(d.body),
+      ...(skoonTeks(d.question) ? { vraag: skoonTeks(d.question) } : {}),
+      ...(skoonTeks(d.prayer)   ? { gebed: skoonTeks(d.prayer) } : {}),
+    }))
+    lêers.set(`${plan.id}-${n}.json`, stuk)
+  }
+}
+
+if (foute.length) {
+  console.error(`Nie geskryf nie — ${foute.length} fout(e):\n  ` + foute.join('\n  '))
+  process.exit(1)
+}
+
+fs.mkdirSync(uit, { recursive: true })
+for (const naam of fs.readdirSync(uit)) fs.unlinkSync(path.join(uit, naam))
+let grepe = 0
+for (const [naam, data] of lêers) {
+  const s = JSON.stringify(data)
+  grepe += Buffer.byteLength(s)
+  fs.writeFileSync(path.join(uit, naam), s)
+}
+console.log(`${lêers.size} lêers, ${Math.round(grepe / 1024)} KB, in ${uit}`)

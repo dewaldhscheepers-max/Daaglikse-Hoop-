@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { db } from '../firebase'
 import { doc, setDoc, increment } from 'firebase/firestore'
 import { sharePlan } from '../shareUtil'
+import { BOEK_PLANNE, asKaart } from '../data/boekPlanne'
 import './LeesplanneLys.css'
 
 /* ── Ikone: dun lyn-ikone in plaas van emoji's ── */
@@ -68,6 +69,9 @@ const PLANS = [
     standKey:     'b365_stand',
     total:        365,
   },
+  /* Die e-boeke as leesplanne (25 Desember 2026). Hulle deel een skerm,
+     BoekLeesplan.jsx; sien src/data/boekPlanne.js. Nuut, dus bo. */
+  ...BOEK_PLANNE.map(asKaart),
   {
     id:           'grense',
     countKey:     'rp_counted_grense',
@@ -305,6 +309,12 @@ function readProgress(plan) {
 
 const LEEG = { completed: [], klaarDae: 0, lastDay: null, done: false }
 
+function leesAlles() {
+  const p = {}
+  PLANS.forEach(plan => { p[plan.id] = readProgress(plan) })
+  return p
+}
+
 function ctaLabel(plan, p) {
   if (!p.lastDay && p.klaarDae === 0) return 'Begin die plan'
   if (p.done) return 'Lees weer'
@@ -334,11 +344,17 @@ export default function LeesplanneLys({ onClose }) {
   const [saved, setSaved] = useState(() => {
     try { return JSON.parse(localStorage.getItem('likedPlans') || '{}') } catch { return {} }
   })
-  const [progress] = useState(() => {
-    const p = {}
-    PLANS.forEach(plan => { p[plan.id] = readProgress(plan) })
-    return p
-  })
+  const [progress, setProgress] = useState(leesAlles)
+
+  /* Die lys bly AGTER 'n oop plan gemonteer, dus moet hy hoor wanneer 'n
+     dag gelees is — anders sê die kaart "Gaan voort — dag 1" vir iemand wat
+     pas die hele plan klaargemaak het. `storage` vuur nie in dieselfde
+     oortjie nie; BoekLeesplan.jsx waai hierdie sein. */
+  useEffect(() => {
+    const op = () => setProgress(leesAlles())
+    window.addEventListener('leesplan-vordering', op)
+    return () => window.removeEventListener('leesplan-vordering', op)
+  }, [])
 
   function handleSave(e, planId) {
     e.stopPropagation()
@@ -366,7 +382,7 @@ export default function LeesplanneLys({ onClose }) {
         body: JSON.stringify({ bookId: plan.bookId }),
       }).catch(() => {})
     }
-    window.dispatchEvent(new CustomEvent(plan.event))
+    window.dispatchEvent(new CustomEvent(plan.event, plan.planId ? { detail: plan.planId } : undefined))
   }
 
   return (

@@ -1,7 +1,7 @@
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
 import { cacheNames } from 'workbox-core'
 import { registerRoute } from 'workbox-routing'
-import { CacheFirst } from 'workbox-strategies'
+import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { magKas } from './data/kasBesluit.js'
@@ -213,6 +213,25 @@ registerRoute(
   new CacheFirst({
     cacheName: 'gab-bybel',
     plugins: [new ExpirationPlugin({ maxEntries: 70, maxAgeSeconds: 180 * 24 * 60 * 60 })]
+  })
+)
+
+/* Die e-boeke se leesplanne (/leesplanne/*.json) en Bid Nou se gebede.
+
+   Dieselfde rede as die GAB: nie vooraf gekas nie (365 Dae van Hoop alleen is
+   ~800 KB), maar 'n dag wat een keer gelaai is, lees 'n mens ook sonder
+   internet. StaleWhileRevalidate en nie CacheFirst nie: 'n plan se teks KAN
+   reggemaak word, en dan moet die regstelling by die volgende oopmaak land.
+   Net 'n volledige 200 — geen Range, geen klank, geen PDF. */
+registerRoute(
+  ({ url }) => url.origin === self.location.origin &&
+    (url.pathname.startsWith('/leesplanne/') || url.pathname === '/gebede.json'),
+  new StaleWhileRevalidate({
+    cacheName: 'leesplanne',
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 180 * 24 * 60 * 60 }),
+    ],
   })
 )
 
