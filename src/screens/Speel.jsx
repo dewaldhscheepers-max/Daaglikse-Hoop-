@@ -35,6 +35,25 @@ export const SPELETJIES = [
       </>
     ),
   },
+  /* Dewald, 25 Desember 2026: "Add nou die speletjie onder die skaap
+     speletjie." Die speletjie woon in public/bou-jou-paradys/. */
+  {
+    id:      'bou-jou-paradys',
+    event:   'open-bou-jou-paradys',
+    titel:   'Bou Jou Paradys',
+    beskryf: 'Oes groepe koring, druiwe, olywe, vye en granate, verdien waterdruppels en laat jou eie tuin weer blom.',
+    merk:    'Speel nou',
+    tint:    '#EEF0D8',
+    stroke:  '#5A7A3A',
+    ikoon: (
+      <>
+        <path d="M12 21v-8"/>
+        <path d="M12 13c0-3.3-2.4-5.5-6-5.5 0 3.3 2.4 5.5 6 5.5Z"/>
+        <path d="M12 11c0-3.6 2.6-6 6.5-6 0 3.6-2.6 6-6.5 6Z"/>
+        <path d="M6 21h12"/>
+      </>
+    ),
+  },
   {
     id:      'vredepad',
     event:   'open-vredepad',

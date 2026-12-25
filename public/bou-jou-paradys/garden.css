@@ -1,0 +1,76 @@
+/* Daaglikse Hoop: geen transform op :active nie (Android se gekleurde strepe, CLAUDE.md). */
+/* Garden view — scoped, with a progressively restored landscape and two project choices. */
+.gp-root{--gp-ink:#203d31;--gp-muted:#5f6b59;--gp-cream:#fffaf0;--gp-line:#e7e7d8;--gp-green:#245944;--gp-gold:#dfae5e;color:var(--gp-ink);display:grid;gap:14px;font-size:15px;min-width:0}
+.gp-root[hidden]{display:none}
+.gp-root *, .gp-root *::before,.gp-root *::after{box-sizing:border-box}
+.gp-root h2,.gp-root h3,.gp-root p{margin:0}
+.gp-root button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+.gp-landscape{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;aspect-ratio:1.70;min-height:235px;background:#8b805d;box-shadow:0 8px 25px #162e2380}
+.gp-terrain,.gp-landscape-shade{position:absolute;inset:0;background-position:center;background-size:cover;pointer-events:none}
+.gp-terrain{z-index:-4;background-image:var(--garden-dry,linear-gradient(160deg,#b1a16a,#8f7853 48%,#635d40))}
+.gp-terrain.gp-stage-1{background-image:var(--garden-growing,var(--garden-lush))}
+.gp-terrain.gp-stage-2{background-image:var(--garden-thriving,var(--garden-lush))}
+.gp-terrain.gp-stage-3{background-image:var(--garden-lush,linear-gradient(145deg,#839e54,#42734b 55%,#253e28))}
+.gp-landscape-shade{z-index:-1;background:linear-gradient(180deg,#102e2ab0 0%,#20352c02 26%,#162c2900 54%,#102a20c4 100%)}
+.gp-scene-title{position:absolute;top:14px;left:15px;display:flex;align-items:center;gap:7px;color:#fff9e8;font-size:16px;font-weight:700;letter-spacing:.01em;text-shadow:0 1px 4px #142a22}
+.gp-garden-mark{display:grid;place-items:center;width:29px;height:29px;border:1px solid #f8e3a9a6;border-radius:50%;font-size:17px;color:#f5d07d}
+.gp-water{position:absolute;top:12px;right:13px;display:flex;gap:6px;align-items:center;background:#103829dd;border:1px solid #f6e4b95c;color:#fff8e5;border-radius:100px;padding:8px 11px;font-size:17px;line-height:1.15}
+.gp-water span{font-size:18px}.gp-water strong{font-variant-numeric:tabular-nums}
+.gp-landscape-label{position:absolute;left:16px;right:16px;bottom:14px;color:#fff9e8;display:grid;gap:3px;text-shadow:0 2px 4px #142a22;z-index:2;pointer-events:none}
+.gp-landscape-label strong{font-family:var(--title-font,Georgia,serif);font-size:clamp(20px,5vw,32px);font-weight:700;line-height:1.1}
+.gp-landscape-label>span{font-size:13px;color:#fff6e4;line-height:1.35}
+.gp-markers{position:absolute;inset:0;z-index:1;pointer-events:none}
+.gp-marker{position:absolute;display:grid;place-items:center;width:29px;height:29px;transform:translate(-50%,-50%);border:2px solid #fff1b2;box-shadow:0 2px 7px #142a227a,0 0 0 3px #1d4b354f;background:#f7f2db;border-radius:50%}
+.gp-marker span{font-size:17px;line-height:1;filter:drop-shadow(0 1px 0 #fff8)}
+.gp-marker-new{animation:gp-marker-in .7s cubic-bezier(.12,.7,.35,1.5) both;box-shadow:0 2px 7px #142a227a,0 0 0 4px #f6d18376,0 0 20px #fffbbf}
+@keyframes gp-marker-in{from{opacity:0;transform:translate(-50%,-50%) scale(.45)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.gp-progress{border-radius:18px;background:var(--gp-cream);padding:15px 17px;box-shadow:0 3px 15px #192f2412}
+.gp-progress-head{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:15px;font-weight:700}
+.gp-progress-head strong{color:var(--gp-green);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.gp-progress-track{height:9px;background:#e1e8d8;overflow:hidden;border-radius:100px}
+.gp-progress-track>div{height:100%;border-radius:100px;background:linear-gradient(90deg,#75a15b,#36795b);transition:width .4s ease}
+.gp-milestones{display:flex;align-items:center;justify-content:space-between;padding-top:9px;gap:5px}
+.gp-milestones span{display:grid;place-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;color:#778370;background:#eceee2;border:1px solid #dfe4d5}
+.gp-milestones .gp-current{background:#f3dfaa;border-color:#d8b96f;color:#6b511e}
+.gp-milestones .gp-done{background:var(--gp-green);color:white;border-color:var(--gp-green)}
+.gp-projects,.gp-collection{background:var(--gp-cream);border-radius:22px;padding:15px;box-shadow:0 3px 15px #192f2412}
+.gp-projects-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.gp-root h2{font-family:var(--title-font,Georgia,serif);font-size:21px;line-height:1.14;letter-spacing:-.018em}
+.gp-projects-heading p{font-size:13px;color:var(--gp-muted);margin-top:5px;line-height:1.4}
+.gp-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gp-project-card{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--gp-line);border-radius:16px;background:#fffef8;min-width:0;box-shadow:0 2px 5px #1b39280a}
+.gp-project-copy{display:flex;gap:10px;min-width:0;align-items:flex-start;flex:1}
+.gp-project-icon{display:grid;place-content:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;border:1px solid #e8e5da;background:linear-gradient(145deg,#edf1de,#faf2d5);font-size:28px;box-shadow:inset 0 1px 0 #fff}
+.gp-project-copy h3{font-size:17px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.gp-project-copy p{font-size:13px;color:var(--gp-muted);line-height:1.35;margin:4px 0 6px}
+.gp-verse{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.015em;color:#587455;line-height:1.35}
+.gp-build-button{border:1px solid #dce6d7;border-radius:12px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;background:#eaf1e4;color:#2d5d42;font-size:13px!important;font-weight:700!important;padding:11px 12px;box-shadow:0 1px 0 #d9e4d4;transition:filter .13s ease}
+.gp-build-button .gp-cost{white-space:nowrap;font-variant-numeric:tabular-nums}
+.gp-build-button.gp-ready{background:linear-gradient(180deg,#367659,#28563f);border-color:#2d5842;color:#fffaf0;box-shadow:0 3px 0 #1b392a}
+.gp-build-button:active{box-shadow:none;filter:brightness(.95)}.gp-build-button:focus-visible{outline:3px solid #c39b47;outline-offset:2px}
+.gp-collection h2{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:18px}
+.gp-collection h2>span{font:700 12px/1.3 system-ui,sans-serif;color:var(--gp-muted);background:#e9eddc;border-radius:10px;padding:4px 8px}
+.gp-collection-grid{display:flex;flex-wrap:wrap;gap:6px}
+.gp-collection-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;font-size:12px;font-weight:700;line-height:1.4;padding:7px 10px;background:#edf2e5;border:1px solid #e0e8d7;border-radius:10px;color:#36563e}
+.gp-collection-chip>span:first-child{font-size:17px}
+.gp-check{font-size:11px;color:#377652}
+.gp-finish{text-align:center;background:var(--gp-cream);padding:24px 21px;border-radius:22px;display:grid;gap:12px;justify-items:center}
+.gp-finish-mark{font-size:34px;color:#b58b44}.gp-finish p{color:var(--gp-muted);font-size:15px;line-height:1.45;max-width:330px}
+.gp-finish .gp-build-button{justify-content:center;max-width:280px}
+@media(max-width:520px){
+ .gp-root{gap:11px}
+ .gp-landscape{aspect-ratio:1.45;min-height:230px;border-radius:20px}
+ .gp-project-grid{grid-template-columns:1fr;gap:9px}
+ .gp-project-card{gap:9px}
+ .gp-project-copy h3{font-size:16px}
+ .gp-projects,.gp-collection{padding:13px}
+ .gp-marker{width:26px;height:26px}
+ .gp-marker span{font-size:14px}
+}
+@media(min-width:720px){.gp-landscape{min-height:300px;aspect-ratio:2.12}.gp-project-copy{gap:12px}.gp-project-icon{width:56px;height:56px;flex-basis:56px;font-size:32px}.gp-project-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){.gp-root *, .gp-root *::before,.gp-root *::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+.gp-landscape{width:100%;min-width:0;max-width:100%}@media(max-width:365px){.gp-landscape{min-height:195px;aspect-ratio:1.45}.gp-root{min-width:0}}
+
+/* Daaglikse Hoop: op Android verskyn 'n nuwe merker sonder 'n transform/opacity-animasie. */
+.android .gp-marker-new{animation:none}

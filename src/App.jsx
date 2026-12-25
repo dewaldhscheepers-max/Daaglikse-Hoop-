@@ -61,7 +61,7 @@ import Bybel from './screens/Bybel'
 import BouDieArk from './screens/BouDieArk'
 import Vrugtefees from './screens/Vrugtefees'
 import KleinHoopMia, { miaTerug } from './screens/KleinHoopMia'
-import VerloreSkaap from './screens/VerloreSkaap'
+import SpeletjieRaam from './screens/SpeletjieRaam'
 import VolgJesusLewe from './screens/VolgJesusLewe'
 import {
   kodeUitAdres, stoorNooi, leesNooi,
@@ -206,6 +206,7 @@ export default function App() {
   const [showMia, setShowMia]                     = useState(false)
   const sluitMia = useCallback(() => setShowMia(false), [])
   const [showSkaap, setShowSkaap]                 = useState(false)
+  const [showParadys, setShowParadys]             = useState(false)
   const [showVolgJesus, setShowVolgJesus]         = useState(false)
   const [showLeesplanNotice, setShowLeesplanNotice] = useState(false)
   /* Die clip-id uit 'n gedeelde skakel — /reels/<id>. Dit staan hier by die
@@ -1677,6 +1678,13 @@ export default function App() {
     return () => window.removeEventListener('open-verlore-skaap', onOpen)
   }, [])
 
+  // ── Bou Jou Paradys, vanaf die speletjies ──
+  useEffect(() => {
+    function onOpen() { setShowParadys(true) }
+    window.addEventListener('open-bou-jou-paradys', onOpen)
+    return () => window.removeEventListener('open-bou-jou-paradys', onOpen)
+  }, [])
+
   // ── Speel saam met Mia, vanaf "Vir klein kinders" ──
   useEffect(() => {
     function onOpen() { setShowMia(true) }
@@ -1908,6 +1916,7 @@ export default function App() {
     /* Die speletjie het sy eie skerms: 'n terug-druk gaan EERS daarin terug
        (`miaTerug`), en net op sy tuisblad maak ons die venster toe. */
     { oop: showSkaap,               toe: () => setShowSkaap(false) },
+    { oop: showParadys,             toe: () => setShowParadys(false) },
     { oop: showMia,                 toe: () => { if (miaTerug()) return 'bly'; setShowMia(false) } },
     { oop: showHuise,               toe: () => setShowHuise(false) },
     { oop: showJourney,             toe: () => setShowJourney(false) },
@@ -2338,7 +2347,9 @@ export default function App() {
       )}
 
       {showMia && <KleinHoopMia onClose={sluitMia} />}
-      {showSkaap && <VerloreSkaap onClose={() => setShowSkaap(false)} />}
+      {/* Speletjies uit Dewald se ZIP's, elkeen in 'n raam (SpeletjieRaam.jsx). */}
+      {showSkaap && <SpeletjieRaam src="/verlore-skaap/index.html" titel="99+1 · Die Verlore Skaap" onClose={() => setShowSkaap(false)} />}
+      {showParadys && <SpeletjieRaam src="/bou-jou-paradys/index.html" titel="Bou Jou Paradys" grond="#183c30" kop="#12392d" onClose={() => setShowParadys(false)} />}
       {showVrugtefees && (
         <Vrugtefees onClose={() => setShowVrugtefees(false)} />
       )}

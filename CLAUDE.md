@@ -150,6 +150,8 @@ node src/data/steunMeet.toets.mjs              # die skenk-blad se telling: witl
 node src/data/skenkStatus.toets.mjs            # wie reeds gee + die skedule (25ste-maandeinde, 1ste-4de), 66 toetse
 node src/data/noodDeel.toets.mjs              # die nood-deel van 14 Des 2026 (WhatsApp af): net daardie dag, een keer per foon, nooit n ou boodskap, 25 toetse — AF sedert die middag
 node src/game/verloreSkaap/engine.toets.cjs   # 99+1 Die Verlore Skaap se enjin: 1 400 vlakke, draai, roete, wenke (uit die ZIP)
+node src/game/bouJouParadys/engine.toets.cjs  # Bou Jou Paradys se oes-enjin: 546 legkaarte met wenk-oplossings, 12 316 skuiwe (uit die ZIP)
+node src/game/bouJouParadys/garden.toets.cjs  # en sy tuin: 12 projekte, 6 hoofstukke, 73 waterdruppels (uit die ZIP)
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3523,14 +3525,25 @@ en stop by toemaak), `kykMiaPad.mjs` (vanself verder, onthou, twee keer
 verkeerd, stilte, die terug-knoppie kom nooit uit nie) en `kykMiaHelePad.mjs`
 (al 41 speletjies deur, met stil MP3's, sonder om vas te sit).
 
-## 99+1 · Die Verlore Skaap (/verlore-skaap/)
+## Speletjies uit 'n ZIP: Die Verlore Skaap en Bou Jou Paradys
 
-Dewald, 25 Desember 2026: *"Add die speletjie. Sit dit bo die ander
-speletjies."* 'n Legkaart (draai die paadjies sodat die herder die skaap kry,
-Lukas 15) wat BUITE hierdie kodebasis gebou is. Dieselfde vorm as Mia: 'n eie
-blad onder `public/verlore-skaap/` in 'n raam van dieselfde oorsprong
-(`VerloreSkaap.jsx`, met 'n "Terug"-balk), eerste in `SPELETJIES`
-(`open-verlore-skaap`), `verlore-skaap/**` in `globIgnores`.
+Dewald, 25 Desember 2026, twee ZIP's op een dag: *"Add die speletjie. Sit dit
+bo die ander speletjies"* (**99+1 · Die Verlore Skaap**, `public/verlore-skaap/`,
+draai die paadjies sodat die herder die skaap kry, Lukas 15) en *"Add nou die
+speletjie onder die skaap speletjie"* (**Bou Jou Paradys**,
+`public/bou-jou-paradys/`, oes groepe gewasse, verdien water, herstel 12
+plekke in 'n tuin). Albei is BUITE hierdie kodebasis gebou, en albei is 'n eie
+blad in 'n raam van dieselfde oorsprong deur EEN komponent, `SpeletjieRaam.jsx`
+(met 'n "Terug"-balk), soos Mia. Hulle staan eerste en tweede in `SPELETJIES`
+(`open-verlore-skaap`, `open-bou-jou-paradys`), en albei gidse staan in
+`globIgnores`. 'n Volgende ZIP-speletjie volg dieselfde vyf stappe: bron na
+`public/<naam>/`, die Android-reëls, die toetse na `src/game/<naam>/` (as
+gewone skrip gelaai via `vm` — die projek is `"type": "module"`), 'n inskrywing
+in `SPELETJIES`, en 'n `SpeletjieRaam` in App.jsx met 'n laag in `oorlegLae`.
+
+Met vyf speletjies gaan die teëls op die e-boekblad se speletjies-kaart op 'n
+smal foon (≤420px) ONDER die teks staan; langs die titel het hulle die teks in
+'n smal kolom gedruk.
 
 * Die ZIP het 'n EEN-lêer `index.html` met alles as base64 (941 KB). Ons bedien
   eerder die BRON (`game.html` → `index.html`, met `assets/` en `engine.js` as
@@ -3545,11 +3558,22 @@ blad onder `public/verlore-skaap/` in 'n raam van dieselfde oorsprong
   bly die animasie.
 * Vordering: `dh-sheep-v1` in localStorage (dieselfde oorsprong as die app).
   Die daaglikse uitdaging volg Africa/Johannesburg.
+* **Bou Jou Paradys** het dieselfde behandeling gekry (die bron, `garden.css`
+  en `garden.js` as lêers; die musiek-toets op `data:` reggemaak), plus: geen
+  `backdrop-filter` op die wen-paneel nie (net 'n donkerder grond), die toast
+  met marges gesentreer, geen transform op `:active` nie, en op Android
+  (`html.android`, gestel in `index.html`) geen transform/opacity-animasies op
+  die teëls, die "+5"-syfers, die nuwe tuinmerker of die tuinprent nie. 'n Oes
+  wys dan 'n kort helderte en die bord teken net oor. Vordering:
+  `dh-paradys-v1`. 'n Beloning word net een keer per vlak/dag betaal — die
+  blaaierlopie herlaai die raam en eis dit.
 
-Toetse: `node src/game/verloreSkaap/engine.toets.cjs` (1 400 vlakke, uit die
-ZIP) en die blaaierlopie `kykSkaap.mjs` (36 metings op 390px en 'n Android-
-320px: heel bo, niks vooraf gelaai, vlak 1 met sterre, vordering ná toemaak,
-musiek stop, daagliks, terug).
+Toetse: die enjin-toetse hierbo (uit die ZIP's), en die blaaierlopies
+`kykSkaap.mjs` (36 metings op 390px en 'n Android-320px: heel bo, niks vooraf
+gelaai, vlak 1 met sterre, vordering ná toemaak, musiek stop, daagliks, terug)
+en `kykParadys.mjs` (34 metings: direk onder die skaap, vlak 1 met water, geen
+tweede betaling ná herlaai, 'n projek gebou en die koste afgetrek, vordering
+ná toemaak, musiek stop, daagliks, terug).
 
 ## Ranglyste
 

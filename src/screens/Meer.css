@@ -597,6 +597,14 @@
   margin-top: 4px;
 }
 
+/* Vyf speletjies (25 Desember 2026): op 'n smal foon druk vyf teëls langs die
+   titel die teks in 'n smal kolom. Dan gaan die teëls ONDER die teks staan. */
+@media (max-width: 420px) {
+  .speel-promo-row { flex-wrap: wrap; }
+  .speel-promo-left { flex-basis: 100%; }
+  .speel-promo-teels { margin: 2px 0 6px; }
+}
+
 .speel-promo-btn {
   position: relative;
   display: block;
