@@ -135,20 +135,41 @@ const VERWYSING = /(?<![\p{L}\d])((?:[123]|I{1,3})\.?\s?)?(\p{Lu}[\p{L}]{1,15}\.
 const TE_KORT = new Set(['op', 'ef', 'dan', 'job', 'mal', 'hand', 'sag', 'jak', 'rig', 'fil', 'kol', 'mat', 'mark', 'luk', 'rom', 'gal', 'heb', 'jes', 'jer', 'hos', 'num', 'lev', 'gen', 'eks', 'spr', 'pred'])
 
 export function skrifUitgeskryf(teks) {
-  return String(teks).replace(VERWYSING, (heel, nr, boek, hoofstuk, verse, plek, alles) => {
+  /* Met die hand deur die teks, nie met .replace() nie: in "Maar 2 Korintiërs
+     10:5" pas "Maar 2" eers op die patroon. Dit is nie 'n boek nie, en dan moet
+     die soek by die "2" weer begin — anders is "2 Korintiërs" reeds verby. */
+  const bron = String(teks)
+  const re = new RegExp(VERWYSING.source, 'gu')
+  let uit = '', laaste = 0, m
+  while ((m = re.exec(bron))) {
+    const vervang = verwysingGesê(...m)
+    if (vervang === null) {
+      /* Nie 'n verwysing nie: probeer weer by die eerste syfer ná die boek. */
+      const syfer = m[0].search(/\s\d/)
+      re.lastIndex = m.index + (syfer > 0 ? syfer + 1 : 1)
+      continue
+    }
+    uit += bron.slice(laaste, m.index) + vervang
+    laaste = m.index + m[0].length
+  }
+  return uit + bron.slice(laaste)
+}
+
+function verwysingGesê(heel, nr, boek, hoofstuk, verse) {
+  {
     const geskryf = `${nr ? nr.trim() + ' ' : ''}${boek}`
     const kode = boekKodePresies(geskryf.replace(/\.$/, ''))
-    if (!kode) return heel
+    if (!kode) return null
     const woord = boek.replace(/\.$/, '').toLowerCase()
     /* 'n Afkorting wat ook 'n gewone woord kan wees, moet 'n punt dra of
        deur 'n vers gevolg word — en "Op" moet 'n punt dra. */
     if (TE_KORT.has(woord) && woord.length <= 4 && BOEKE[kode].toLowerCase() !== woord) {
-      if (woord === 'op' && !boek.endsWith('.')) return heel
-      if (!verse && !boek.endsWith('.')) return heel
+      if (woord === 'op' && !boek.endsWith('.')) return null
+      if (!verse && !boek.endsWith('.')) return null
     }
     const naam = boekGesê(geskryf, kode)
     const h = +hoofstuk
-    if (!h) return heel
+    if (!h) return null
     const isPsalm = kode === 'PSA'
     if (!verse) return isPsalm ? `${naam} ${getalWoorde(h)}` : `${naam} hoofstuk ${getalWoorde(h)}`
     /* Oor twee hoofstukke: "6:25-7:2". */
@@ -157,7 +178,7 @@ export function skrifUitgeskryf(teks) {
       return `${naam} ${isPsalm ? '' : 'hoofstuk '}${getalWoorde(h)}, vers ${getalWoorde(+oor[1])} tot ${isPsalm ? 'Psalm' : 'hoofstuk'} ${getalWoorde(+oor[2])}, vers ${getalWoorde(+oor[3])}`
     }
     return `${naam} ${isPsalm ? '' : 'hoofstuk '}${getalWoorde(h)}, ${verseGesê(verse)}`
-  })
+  }
 }
 
 /* ── Afkortings ── */
@@ -185,8 +206,23 @@ const AFKORTINGS = [
 const MAANDE = 'Januarie|Februarie|Maart|April|Mei|Junie|Julie|Augustus|September|Oktober|November|Desember'
 const JAAR_VOOR = new RegExp(`(?:\\b(?:in|sedert|teen|van|tot|jaar|somer|winter|lente|herfs)|\\b(?:${MAANDE}))\\s+$`, 'i')
 
+/* 'n Nommer met spasies hou sy eie groepe; sonder spasies soos 'n mens dit
+   sê: 082 123 4567, 0800 567 567. */
+function groepe(nommer) {
+  const dele = nommer.split(/[ \u00A0-]+/)
+  if (dele.length > 1) return dele
+  const n = dele[0]
+  if (n.startsWith('0800') || n.startsWith('0860') || n.startsWith('0861')) return [n.slice(0, 4), n.slice(4, 7), n.slice(7)].filter(Boolean)
+  return [n.slice(0, 3), n.slice(3, 6), n.slice(6)].filter(Boolean)
+}
+
 export function getalleUitgeskryf(teks) {
   let s = String(teks)
+  /* Telefoonnommers syfer vir syfer, in hulle groepe: "0800 567 567" →
+     "nul agt nul nul, vyf ses sewe, vyf ses sewe". "Agthonderd" sou 'n mens
+     nie kan skakel nie. */
+  s = s.replace(/(?<![\d,.])0\d{2,3}(?:[ \u00A0-]?\d{3}){1,2}[ \u00A0-]?\d{1,4}(?![\d,])/g, nommer =>
+    groepe(nommer).map(g => g.split('').map(c => EEN[+c]).join(' ')).join(', '))
   /* Rande: "R50", "R1 200" → "vyftig rand". */
   s = s.replace(/\bR\s?(\d{1,3}(?:[ \u00A0]\d{3})*|\d+)(?:,(\d{2}))?\b/g, (_, r, c) => {
     const rand = getalWoorde(+r.replace(/\s/g, ''))
@@ -209,11 +245,17 @@ export function getalleUitgeskryf(teks) {
   s = s.replace(/(?<![\d,.:])(\d{1,3}(?:[ \u00A0]\d{3})+)(?![\d,.:]|\s\d)/g, (heel, g) => g.startsWith('0') ? heel : getalWoorde(+g.replace(/\s/g, '')))
   /* Gewone heelgetalle tot ses syfers. Langer (telefoonnommers, reekse) bly
      staan: om hulle verkeerd te groepeer is erger as om hulle te laat. */
-  s = s.replace(/(?<![\d,:/\p{L}])(?<!\d\.)(\d{1,6})(?![\d,:/\p{L}])(?!\.\d)/gu, (heel, g, plek, alles) => {
+  /* 'n Dubbelpunt ná die getal is reg ("Sleutel 1: Praat met Iemand"); net
+     "1:5" (vers, tyd) word gelos. */
+  s = s.replace(/(?<![\d,:/\p{L}])(?<!\d\.)(\d{1,6})(?![\d,/\p{L}])(?!:\d)(?!\.\d)/gu, (heel, g, plek, alles) => {
     const n = +g
     if (g.length > 1 && g.startsWith('0')) return heel
     /* Deel van 'n telefoonnommer wat met spasies geskryf is. */
     if (/\b0\d{1,3}\s(?:\d+\s)*$/.test(alles.slice(Math.max(0, plek - 14), plek))) return heel
+    /* "Die 1953-vertaling", "(1953)", "in 1953." is 'n jaar; "1500 mense" is
+       'n hoeveelheid — 'n woord direk daarna maak dit 'n getal. */
+    const na = alles.slice(plek + g.length, plek + g.length + 2)
+    if (n >= 1100 && n < 2000 && g.length === 4 && !/^\s\p{L}/u.test(na)) return jaarWoorde(n)
     if (n >= 1100 && n < 2100 && g.length === 4 && JAAR_VOOR.test(alles.slice(Math.max(0, plek - 20), plek))) return jaarWoorde(n)
     if (n >= 2000 && n < 2100 && g.length === 4) return jaarWoorde(n)
     return getalWoorde(n)

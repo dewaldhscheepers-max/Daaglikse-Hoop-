@@ -109,7 +109,7 @@ eis('vreemde id: 400', (await roep({ doen: 'verwerk', id: '../books/x' })).kode 
   const r = await roep({ doen: 'verwerk', id: 'rustelose' })
   const rek = r.data.rekord
   eis('verwerk: kontrole', r.kode === 200 && rek && rek.status === 'kontrole', r.data)
-  eis('verwerk: vier hoofstukke met titels', rek.hoofstukke.length === 4 && rek.hoofstukke[1].titel === 'Hoofstuk 1. Die gedagtes in die nag', rek.hoofstukke)
+  eis('verwerk: vier hoofstukke met titels', rek.hoofstukke.length === 4 && rek.hoofstukke[1].titel === 'Hoofstuk 1 — Die gedagtes in die nag', rek.hoofstukke)
   eis('verwerk: wat uitgehaal is, word gestoor', rek.verwyder.kopiereg > 0 && rek.voorbeelde.kopiereg.length > 0)
   eis('verwerk: karakters vir die koste', rek.karakters > 3000, rek.karakters)
   eis('verwerk: die teks per hoofstuk in luisterTeks', db.has('luisterTeks/rustelose__1') && db.has('luisterTeks/rustelose__4') && !db.has('luisterTeks/rustelose__5'))

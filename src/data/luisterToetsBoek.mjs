@@ -14,19 +14,19 @@ const HOOFSTUKKE = [
     'Hierdie boek is geskryf vir die mens wat snags wakker lê. Jy is nie alleen nie, en jou gedagtes is nie die laaste woord oor jou lewe nie.',
     'Lees stadig. Lees een hoofstuk op \'n slag, en gee jouself tyd om stil te word voordat jy verder gaan. Die boek kan ook op www.dewaldscheepers.com gelees word, maar die woorde bly dieselfde.',
   ] },
-  { kop: ['Hoofstuk 1', 'Die gedagtes in die nag'], titel: 'Hoofstuk 1. Die gedagtes in die nag', paras: [
+  { kop: ['Hoofstuk 1', 'Die gedagtes in die nag'], titel: 'Hoofstuk 1 — Die gedagtes in die nag', paras: [
     'Dit begin altyd klein. \'n Gedagte oor môre, \'n vraag oor iets wat jy gesê het, \'n vrees wat geen naam het nie. Voor jy weet, is dit twee-uur in die oggend en jou hart klop asof jy gehardloop het.',
     'Die Bybel ken hierdie oomblik. Dawid skryf in Psalm 23:1 dat die Here sy herder is, en hy skryf dit nie as iemand wat nooit bang was nie. Hy het 3 keer op een nag gebid en elke keer weer begin. Wat hy ontdek het, kan jy ook ontdek. Dit sal verander hoe jy na jouself kyk wanneer die nag lank is en die oggend nie wil kom nie, en dit sal jou leer dat rus nie iets is wat jy verdien nie maar iets wat jy ontvang.',
     'Jou gedagtes is nie jy nie. Hulle is besoekers, en jy hoef nie vir elkeen tee te maak nie.',
   ], skeiding: 2, extra: [
     'Ons sal in die volgende hoofstuk kyk na wat Jesus self oor bekommernis gesê het, en waarom Hy dit so eenvoudig gestel het dat \'n kind dit kan verstaan.',
   ], gebed: 'Here, ek gee my gedagtes vir U. Neem hulle vannag en gee my rus. Amen.' },
-  { kop: ['Hoofstuk 2', 'Moenie bekommerd wees nie'], titel: 'Hoofstuk 2. Moenie bekommerd wees nie', paras: [
+  { kop: ['Hoofstuk 2', 'Moenie bekommerd wees nie'], titel: 'Hoofstuk 2 — Moenie bekommerd wees nie', paras: [
     'In Matteus 6:25-34 sê Jesus vir sy dissipels dat hulle nie bekommerd moet wees oor wat hulle sal eet of aantrek nie. Hy wys na die voëls en die blomme, en Hy vra \'n eenvoudige vraag: wie van julle kan deur hom te bekommer een uur by sy lewe voeg?',
     'Bekommernis voel soos verantwoordelikheid. Dit voel asof ons iets doen. Maar dit dra niks nie; dit maak net die vrag swaarder vir die een wat dit reeds dra. Die Vader weet wat jy nodig het nog voordat jy dit vra, en Hy is nie moeg vir jou vrae nie.',
     'Probeer vanaand iets klein. Skryf drie dinge neer wat jou pla, en skryf langs elkeen: dit is in U hand.',
   ], gebed: 'Vader, U weet wat ek nodig het. Help my om dit te glo. Amen.' },
-  { kop: ['Hoofstuk 3', 'Rus is \'n geskenk'], titel: 'Hoofstuk 3. Rus is \'n geskenk', paras: [
+  { kop: ['Hoofstuk 3', 'Rus is \'n geskenk'], titel: 'Hoofstuk 3 — Rus is \'n geskenk', paras: [
     'Jesus sê in Matteus 11:28 vir almal wat vermoeid en belas is dat hulle na Hom toe moet kom, en Hy sal hulle rus gee. Let op die woord gee. Rus word nie verdien nie. Dit word ontvang, soos \'n kind wat aan die slaap raak op sy pa se skoot omdat hy weet hy is veilig.',
     'Wanneer jy vannag wakker word, hoef jy nie te veg nie. Sê net sy naam. Hy is reeds daar.',
   ], gebed: 'Here Jesus, ek kom na U toe. Ek is moeg. Gee my u rus. Amen.' },

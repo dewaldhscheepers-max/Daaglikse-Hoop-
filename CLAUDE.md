@@ -156,8 +156,8 @@ node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin:
 node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
 node src/game/bybelEscape/engine.toets.cjs    # Bybel Escape se enjin: 15 raaisels, 120 volle lopies, stoor en herstel (uit die ZIP)
 node src/game/verslaanDieReus/engine.toets.cjs # Verslaan die Reus se enjin: 250 avonture, 110 daaglikse borde, 1 665 skote (uit die ZIP)
-node src/data/luisterTeks.toets.mjs           # oudioboeke: PDF-reëls -> skoon hoofstukke, geen bladsynommer/kopiereg/inhoud, 70 toetse
-node src/data/luisterUitspraak.toets.mjs      # "Johannes 3:16" -> "Johannes hoofstuk drie, vers sestien", getalle, SSML, koste, 96
+node src/data/luisterTeks.toets.mjs           # oudioboeke: PDF-reëls -> skoon hoofstukke, geen bladsynommer/kopiereg/inhoud + Rustelose Gedagtes se uitleg, 78
+node src/data/luisterUitspraak.toets.mjs      # "Johannes 3:16" -> "Johannes hoofstuk drie, vers sestien", getalle, telefoonnommers, SSML, koste, 105
 node src/data/luisterOnttrek.toets.mjs        # 'n EGTE PDF deur pdf.js tot dieselfde hoofstukke, 25 toetse
 node src/data/luisterboeke.toets.mjs          # wie 'n oudioboek word (geen Engels), nooit 'n halwe boek na buite, 30 toetse
 node api/_luisterboeke.toets.mjs              # die eindpunt: lys, verwerk, wysig, keur goed, aparte telling, vals Firestore, 40
@@ -3665,8 +3665,25 @@ en die speler. Die kaart wys NIKS totdat 'n boek gereed is.
   gekas nie — die admin sit in die hoof-bondel). Een kaart per boek, aandag bo,
   een groot knoppie per stap. 'n Hoofstuk regmaak: paragrawe met 'n leë reël
   tussen, `# ` vir 'n opskrif.
-* **Betaalde boeke** staan gemerk in die admin. Of hulle gratis oudioboeke
-  word, is Dewald se besluit — nog nie gevra nie.
+* **Betaalde boeke word ook oudioboeke** — Dewald, 25 Desember 2026: *"Ja
+  alles."* Die merkie "Betaalde boek" in die admin is net inligting.
+* **Die eerste egte boek: Rustelose Gedagtes** (510 foon-bladsye). Dit het vyf
+  dinge gewys wat die toets-PDF nie kon nie, en hulle is almal nou toetse:
+  opskrifte wat KLEINER is as die teks (12 teen 19, gesentreer — "Hoofstuk 1",
+  "Vandag se gebed"); 'n opskrif wat soms bo-aan 'n bladsy val is nie 'n
+  lopende kop nie (`alleTel`: 'n kop staan ≥80% van die keer aan die rand); 'n
+  titel oor twee reëls ("Hoofstuk 1 — Die Nag Wat Nooit Ophou Nie", die etiket
+  voor); 'n Bybelvers wat in die PDF self in die etiket se klein letter bo Dag
+  3–5 sit (`aanhalings`: 'n aanhaling hoort nie in 'n titel nie — Dewald moet
+  daardie bladsye in sy PDF nagaan); en 'n advertensie agterin word op
+  PARAGRAAF-vlak uitgehaal, nie per reël nie — "stuur boodskappe na duisende
+  mense op WhatsApp" in "Oor die outeur" is 'n sin, nie 'n advertensie nie.
+  Woord vir woord vergelyk: niks van die boek self ontbreek nie, net die
+  titelblad, kopiereg, inhoudsopgawe, bladsynommers en die advertensie.
+  Uitspraak: "Maar 2 Korintiërs" (die soek begin weer by die syfer), "1953-
+  vertaling" is 'n jaar, "Sleutel 1:", telefoonnommers syfer vir syfer.
+  Die kopieregblad met die SADAG-hulplyn word nie gelees nie (dit is die
+  kopieregblad).
 * Die toets-PDF (`src/data/toetsdata/`) word gemaak deur
   `skrifte/maak-luister-toetspdf.py` uit `luisterToetsBoek.mjs` (teks vir die
   toets geskryf, nie uit Dewald se boeke nie). Geen egte boek is nog deur die

@@ -60,8 +60,8 @@ is(getalleUitgeskryf('Dit kos R1 200,50.'), 'Dit kos duisend tweehonderd rand vy
 is(getalleUitgeskryf('50% van mense'), 'vyftig persent van mense')
 is(getalleUitgeskryf('om 7:30 en om 6:00'), 'om sewe-dertig en om ses-uur')
 is(getalleUitgeskryf('2,5 kilometer'), 'twee komma vyf kilometer')
-is(getalleUitgeskryf('Bel 0821234567'), 'Bel 0821234567', 'telefoonnommer bly')
-is(getalleUitgeskryf('Bel 082 123 4567'), 'Bel 082 123 4567', 'telefoonnommer met spasies bly')
+is(getalleUitgeskryf('Bel 0821234567'), 'Bel nul agt twee, een twee drie, vier vyf ses sewe', 'telefoonnommer syfer vir syfer, in groepe')
+is(getalleUitgeskryf('Bel 082 123 4567'), 'Bel nul agt twee, een twee drie, vier vyf ses sewe', 'telefoonnommer met spasies hou sy groepe')
 
 /* Alles saam */
 is(voorleesTeks('Lees bv. Joh. 3:16 & Ps 23 vir 7 dae.'), 'Lees byvoorbeeld Johannes hoofstuk drie, vers sestien en Psalm drie-en-twintig vir sewe dae.')
@@ -97,6 +97,17 @@ const k = kosteVir(1_000_000, { dollarPerMiljoen: 16, randPerDollar: 18.5 })
 is(k.dollar, 16, 'koste $'); is(k.rand, 296, 'koste R')
 is(kosteVir(400_000, { gratisOor: 500_000 }).rand, 0, 'binne die gratis vlak')
 eis(karaktersVirBoek([hoofstuk]) > 30, 'karakters vir die boek')
+
+/* Uit Rustelose Gedagtes self, 25 Desember 2026 — die egte boek het dit gewys. */
+is(voorleesTeks('Maar 2 Korintiërs 10:5 sê:'), 'Maar Tweede Korintiërs hoofstuk tien, vers vyf sê:', '"Maar" voor die nommer breek nie die verwysing nie')
+is(voorleesTeks('Die 1953-vertaling sê dit so.'), 'Die negentienhonderd drie-en-vyftig-vertaling sê dit so.', '1953 is \'n jaar')
+is(voorleesTeks('— Spreuke 23:7 (1953-vertaling)'), '— Spreuke hoofstuk drie-en-twintig, vers sewe (negentienhonderd drie-en-vyftig-vertaling)', 'vers en jaar saam')
+is(voorleesTeks('Sleutel 1: Praat met Iemand'), 'Sleutel een: Praat met Iemand', 'getal voor \'n dubbelpunt')
+is(voorleesTeks('Bel die hulplyn: 0800 567 567.'), 'Bel die hulplyn: nul agt nul nul, vyf ses sewe, vyf ses sewe.', 'telefoonnommer syfer vir syfer')
+is(voorleesTeks('stuur dit na 063 699 8098.'), 'stuur dit na nul ses drie, ses nege nege, agt nul nege agt.', 'selfoonnommer')
+is(voorleesTeks('In 2022 het die kanker gekom.'), 'In tweeduisend twee-en-twintig het die kanker gekom.', '2022')
+is(voorleesTeks('Op 7:30 is ek wakker.'), 'Op 7:30 is ek wakker.', '"Op 7:30" bly steeds nie Openbaring nie')
+is(voorleesTeks('Jakobus 5:16 en 1 Petrus 5:7'), 'Jakobus hoofstuk vyf, vers sestien en Eerste Petrus hoofstuk vyf, vers sewe', 'twee verwysings')
 
 console.log(`\nluisterUitspraak: ${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)

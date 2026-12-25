@@ -142,5 +142,49 @@ eis(r.hoofstukke.every(h => h.woorde > 0), 'elke hoofstuk het woorde')
 /* Leë of vreemde inset breek niks. */
 eis(skoonBoek(null).hoofstukke.length === 0 && skoonBoek([{}]).hoofstukke.length === 0, 'leë inset')
 
+/* ── Die uitleg van Rustelose Gedagtes (25 Desember 2026) ──
+   Die opskrifte is KLEINER as die teks (12 teen 19), gesentreer; die titel
+   daaronder net effens groter (21) en oor twee reëls; "Vandag se gebed" staan
+   soms bo-aan 'n bladsy; en Dag 3 se vers sit in die etiket se klein letter. */
+{
+  const B = 420, LIG = 19
+  const sent = (teks, y, h, w) => ({ teks, x: (B - w) / 2, y, h, w })
+  const lyf = (teks, y, w = 340) => ({ teks, x: 37, y, h: LIG, w })
+  const nr = i => ({ teks: String(i + 1), x: 205, y: 558, h: 9, w: 10 })
+  const bl = []
+  const bladsy = reels => { bl.push({ breedte: B, hoogte: 595, reels: [...reels, nr(bl.length)] }) }
+  bladsy([sent('Rustelose', 148, 26, 142), sent('Gedagtes', 180, 26, 135), sent('DEWALD SCHEEPERS', 288, 13, 162)])
+  bladsy([sent('Vir Nadia — en vir my kinders.', 236, 13, 204)])
+  const TITELS = [['Die Nag Wat Nooit Ophou', 'Nie'], ['Die Vyf Wortels van \'n', 'Rustelose Gedagte'], ['Jou Brein is Nie Jou Vyand', 'Nie']]
+  const WOORD = ['een', 'twee', 'drie']
+  for (let h = 1; h <= 3; h++) {
+    const [t1, t2] = TITELS[h - 1], w = WOORD[h - 1]
+    bladsy([sent('Hoofstuk ' + h, 37, 12, 74), sent(t1, 57, 21, 306), sent(t2, 84, 21, 120), sent('◆', 117, 13, 10),
+      lyf(`Daar is dae wat jou lewe in ${w} skeur.`, 147, 300), lyf(`My broer het op dag ${w} buite gewerk.`, 187, 320)])
+    bladsy([sent('Vandag se gebed', 37, 12, 114), lyf(`Here, ek gee my gedagtes van dag ${w} vir U. Amen.`, 59, 300), lyf(`Nog 'n paragraaf oor ${w}.`, 99, 200)])
+    bladsy([lyf(`Teks wat dag ${w} afsluit.`, 37, 260), sent('Vandag se gebed', 81, 12, 114), lyf(`Here, help my met ${w}. Amen.`, 103, 200)])
+  }
+  bladsy([sent('Sleutel 2: Bewaak Jou Hart "Wees veral versigtig', 37, 12, 329), sent('met wat in jou hart omgaan, want dit bepaal jou', 53, 12, 324),
+    sent('hele lewe."', 69, 12, 73), sent('Dag 3', 89, 21, 68), sent('◆', 122, 13, 10), lyf('— Spreuke 4:23', 152, 154), lyf('Jou hart is nie \'n openbare park nie.', 218, 330)])
+  for (const w of ['Hy', 'Sy', 'Ons']) bladsy([lyf(`${w} lees verder in die stilte.`, 37, 300)])
+  bladsy([sent('OOR DIE OUTEUR', 37, 12, 124), sent('Dewald Scheepers', 57, 21, 214), lyf('Hy stuur boodskappe uit na duisende mense op WhatsApp,', 120, 330),
+    lyf('Facebook en die app.', 150, 200), sent('Stap verder saam', 200, 12, 117)])
+  bladsy([lyf('Ontvang elke dag ’n gratis stemnota: stuur die woord', 37, 330), lyf('HOOP per WhatsApp na 063 699 8098.', 67, 300), lyf('Laai die app hier af:', 107, 200)])
+  const r = skoonBoek(bl, { titel: 'Rustelose Gedagtes' })
+  const titels = r.hoofstukke.map(h => h.titel)
+  eis(titels[0] === 'Rustelose Gedagtes' && r.hoofstukke[0].paragrawe[0].teks.startsWith('Vir Nadia'), 'opdrag is die eerste snit, met die boek se naam', titels)
+  eis(titels.includes('Hoofstuk 1 — Die Nag Wat Nooit Ophou Nie'), 'klein etiket + groot titel oor twee reëls = een titel', titels)
+  const gebede = r.hoofstukke.flatMap(h => h.paragrawe).filter(p => p.kop && p.teks === 'Vandag se gebed').length
+  eis(gebede === 6, '"Vandag se gebed" bly ELKE keer, ook bo-aan \'n bladsy', gebede)
+  eis(r.verwyder.kop === 0, 'geen opskrif as lopende kop uitgehaal nie', r.voorbeelde.kop)
+  const dag3 = r.hoofstukke.find(h => h.titel.startsWith('Dag 3'))
+  eis(dag3 && dag3.titel === 'Dag 3 — Sleutel 2: Bewaak Jou Hart', 'die vers is uit die titel', dag3 && dag3.titel)
+  eis(dag3 && dag3.paragrawe[0].teks === '"Wees veral versigtig met wat in jou hart omgaan, want dit bepaal jou hele lewe."', 'en is die dag se eerste paragraaf', dag3 && dag3.paragrawe[0])
+  const outeur = r.hoofstukke.find(h => h.titel.startsWith('OOR DIE OUTEUR'))
+  eis(outeur && outeur.paragrawe.some(p => p.teks.includes('WhatsApp, Facebook en die app.')), '"Oor die outeur" is \'n eie hoofstuk; die sin oor WhatsApp bly heel', outeur)
+  const alles = r.hoofstukke.flatMap(h => [h.titel, ...h.paragrawe.map(p => p.teks)]).join(' ')
+  eis(!/stuur die woord|063 699|Laai die app|Stap verder saam/.test(alles), 'die advertensie agterin is heeltemal uit, met sy opskrif')
+}
+
 console.log(`\nluisterTeks: ${goed} goed, ${sleg} sleg`)
 process.exit(sleg ? 1 : 0)
