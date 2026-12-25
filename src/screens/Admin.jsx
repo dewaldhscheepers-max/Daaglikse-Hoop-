@@ -1,6 +1,9 @@
-import { useState, useEffect, useRef, Fragment } from 'react'
+import { useState, useEffect, useRef, Fragment, lazy, Suspense } from 'react'
 import KinderAdmin from './KinderAdmin'
 import RadioAdmin from './RadioAdmin'
+/* Lui: die admin sit in die hoof-bondel, en die oudioboek-oortjie (met sy
+   teksverwerker) mag die app vir niemand groter maak nie. */
+const LuisterAdmin = lazy(() => import('./LuisterAdmin'))
 import SteunSyfers from './SteunSyfers'
 import ReelsAdmin from './ReelsAdmin'
 import SorgAdmin from './SorgAdmin'
@@ -48,7 +51,7 @@ function leesGeheim() {
 }
 
 const OORTJIE_SLEUTEL = 'admin_oortjie'
-const OORTJIES = ['notes', 'books', 'kinders', 'notif', 'email', 'english', 'video', 'getuienis', 'sorg', 'radio']
+const OORTJIES = ['notes', 'books', 'kinders', 'notif', 'email', 'english', 'video', 'getuienis', 'sorg', 'radio', 'luisterboeke']
 
 /* Wat uit localStorage kom, word nagegaan. 'n Onbekende waarde sou elke
    oortjie leeg laat en soos 'n stukkende admin lyk. */
@@ -797,7 +800,10 @@ export default function Admin({ onClose }) {
           reject,
           async () => {
             const url = await getDownloadURL(task.snapshot.ref)
-            await setDoc(doc(db, 'books', book.id), a4 ? { pdfUrlA4: url } : { pdfUrl: url }, { merge: true })
+            /* `pdfOpgelaai`: die foon-PDF kry dieselfde naam by elke oplaai, dus
+               kan die skakel dieselfde bly. Die oudioboeke (luisterboeke.js)
+               moet weet dat dit 'n NUWE PDF is. */
+            await setDoc(doc(db, 'books', book.id), a4 ? { pdfUrlA4: url } : { pdfUrl: url, pdfOpgelaai: Date.now() }, { merge: true })
             vergeetBoeke()
             resolve()
           }
@@ -1194,6 +1200,9 @@ export default function Admin({ onClose }) {
           </button>
           <button className={`admin-tab ${activeTab === 'radio' ? 'active' : ''}`} onClick={() => setActiveTab('radio')}>
             📻 Radio
+          </button>
+          <button className={`admin-tab ${activeTab === 'luisterboeke' ? 'active' : ''}`} onClick={() => setActiveTab('luisterboeke')}>
+            🎧 Oudioboeke
           </button>
         </div>
 
@@ -2183,6 +2192,7 @@ export default function Admin({ onClose }) {
           {activeTab === 'reels'   && <ReelsAdmin geheim={geheim} />}
           {activeTab === 'sorg'    && <SorgAdmin geheim={geheim} />}
           {activeTab === 'radio'   && <RadioAdmin geheim={geheim} />}
+          {activeTab === 'luisterboeke' && <Suspense fallback={<p className="admin-hint">Laai…</p>}><LuisterAdmin geheim={geheim} /></Suspense>}
 
           {activeTab === 'english' && (
             <div className="admin-section">

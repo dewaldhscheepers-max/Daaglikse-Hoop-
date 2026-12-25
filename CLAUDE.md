@@ -156,6 +156,11 @@ node src/game/grootArk/engine.toets.cjs       # Die Groot Ark se reddings-enjin:
 node src/game/grootArk/collection.toets.cjs   # en sy versameling: 8 spesies, mylpale, 251 profiele (uit die ZIP)
 node src/game/bybelEscape/engine.toets.cjs    # Bybel Escape se enjin: 15 raaisels, 120 volle lopies, stoor en herstel (uit die ZIP)
 node src/game/verslaanDieReus/engine.toets.cjs # Verslaan die Reus se enjin: 250 avonture, 110 daaglikse borde, 1 665 skote (uit die ZIP)
+node src/data/luisterTeks.toets.mjs           # oudioboeke: PDF-reëls -> skoon hoofstukke, geen bladsynommer/kopiereg/inhoud, 70 toetse
+node src/data/luisterUitspraak.toets.mjs      # "Johannes 3:16" -> "Johannes hoofstuk drie, vers sestien", getalle, SSML, koste, 96
+node src/data/luisterOnttrek.toets.mjs        # 'n EGTE PDF deur pdf.js tot dieselfde hoofstukke, 25 toetse
+node src/data/luisterboeke.toets.mjs          # wie 'n oudioboek word (geen Engels), nooit 'n halwe boek na buite, 30 toetse
+node api/_luisterboeke.toets.mjs              # die eindpunt: lys, verwerk, wysig, keur goed, aparte telling, vals Firestore, 40
 ```
 
 Blaaiertoetse loop met Playwright teen Chromium op
@@ -3615,6 +3620,61 @@ antwoord en 'n wenk, vordering ná herlaai, al 15 raaisels en 5 kamers, Deel na
 /go, die kaart en die joernaal, musiek stop, oorbegin gekanselleer, terug) en `kykReus.mjs` (vyfde in die
 lys, die doek se buffer uit sy breedte, Mik-hulp en Skiet! tref, vlak 1 gewen,
 vordering ná herlaai, Deel na /go, Vandag, musiek stop, terug).
+
+## 🎧 Oudioboeke (word nog gebou)
+
+Dewald, 25 Desember 2026: elke Afrikaanse e-boek word 'n oudioboek, met 'n
+egte Suid-Afrikaanse neurale stem (Azure `af-ZA-AdriNeural` of
+`af-ZA-WillemNeural`) — nooit die foon se stem nie, nooit 'n Engelse stem nie.
+Die vorige poging het bladsynommers en kopiereg voorgelees: *"Dit mag nie weer
+gebeur nie."*
+
+**Fase 2 is gebou** (teks, admin, toetse). Wat NOG NIE bestaan nie: die
+stemvoorbeelde, die werkstroom wat klank maak (wag vir Dewald se Azure-sleutel,
+deur `request_credential`, en sy bevestiging van die werklike prys), die kaart
+**🎧 AUDIO BOEKE** op die e-boekblad (direk onder Speletjies, bo die boeklys)
+en die speler. Die kaart wys NIKS totdat 'n boek gereed is.
+
+* **Die teks** — `luisterOnttrek.js` (pdf.js → reëls MET posisies, in die
+  blaaier of op die bediener), `luisterTeks.js` (die skoonmaak, suiwer: koppe en
+  voete wat op 3+ bladsye aan die RAND herhaal, bladsynommers, die kopieregblad,
+  die inhoudsopgawe, die titelblad, los adresse, advertensies agterin,
+  versierings; afgebreekte woorde en sinne oor 'n bladsy heelgemaak; hoofstukke
+  uit die opskrifte). NIKS word stil weggegooi nie: `verwyder` en `voorbeelde`
+  wys die admin presies wat uit is, en `vlae` sê waar dit onseker is ('n
+  geskandeerde PDF, te veel uitgehaal, vreemde tekens = ernstig).
+* **Die uitspraak** — `luisterUitspraak.js`: Bybelverwysings word uitgeskryf
+  (net PRESIESE boekname, `boekKodePresies` — "Op 7:30" bly 'n tyd), getalle,
+  rangtelwoorde, rande, afkortings; SSML in stukke van ~4 500 karakters op
+  paragraafgrense (Azure se tien-minute-perk).
+* **Die vloei** — `luisterboeke.js`: wag → verwerk → kontrole → (Dewald keur
+  goed + kies die stem) → goedgekeur → genereer → gereed. `openbaar()` gee
+  NOOIT 'n halwe boek nie (elke hoofstuk moet 'n `audio/luisterboeke/`-lêer en
+  'n lengte hê). 'n Nuwe PDF (`pdfOpgelaai`, want die foon-PDF hou sy naam) word
+  weer verwerk terwyl die OU klank (`lewendig`) bly speel.
+* **Die eindpunt** — `api/luisterboeke.mjs` (300s, 1 GB): GET oop en
+  rand-gekas (net gereede boeke, witlys); admin: lys, verwerk, teks, wysig,
+  keurGoed, terug, hermaak, tellers. Versamelings `luisterboeke` en
+  `luisterTeks` — toe vir kliënte. Geen Engelse boek nie, geen inkleurboek nie.
+* **Die telling is APART van die e-boekteller** — Dewald: *"Moenie dieselfde
+  boekwaardes dubbel tel nie."* `tellers/luisterboeke` (tien skerwe): `luister`
+  en `boek_<id>`, een keer per toestel per boek ná vyf minute se egte luister.
+  Die bediener tel net vir 'n boek wat hy self as gereed lees; die kliënt kies
+  nooit 'n veldnaam nie.
+* **Admin → 🎧 Oudioboeke** (`LuisterAdmin.jsx`, LUI gelaai en nie vooraf
+  gekas nie — die admin sit in die hoof-bondel). Een kaart per boek, aandag bo,
+  een groot knoppie per stap. 'n Hoofstuk regmaak: paragrawe met 'n leë reël
+  tussen, `# ` vir 'n opskrif.
+* **Betaalde boeke** staan gemerk in die admin. Of hulle gratis oudioboeke
+  word, is Dewald se besluit — nog nie gevra nie.
+* Die toets-PDF (`src/data/toetsdata/`) word gemaak deur
+  `skrifte/maak-luister-toetspdf.py` uit `luisterToetsBoek.mjs` (teks vir die
+  toets geskryf, nie uit Dewald se boeke nie). Geen egte boek is nog deur die
+  verwerker gegaan nie — dit vra 'n lees van die lewendige Storage, en dit vra
+  eers toestemming.
+
+Blaaiertoets: `kykLuisterAdmin.mjs` (die blaaier roep die EGTE eindpunt in Node
+met 'n vals Firestore en die toets-PDF — `lb/valsGoogle.mjs`).
 
 ## Ranglyste
 

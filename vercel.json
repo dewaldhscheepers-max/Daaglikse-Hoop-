@@ -37,6 +37,10 @@
     },
     "api/sorg-videos.mjs": {
       "maxDuration": 60
+    },
+    "api/luisterboeke.mjs": {
+      "maxDuration": 300,
+      "memory": 1024
     }
   },
   "routes": [

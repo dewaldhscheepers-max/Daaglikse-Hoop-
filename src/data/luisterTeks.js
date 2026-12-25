@@ -1,0 +1,483 @@
+/* ── Oudioboeke: 'n PDF se teks → skoon hoofstukke om voor te lees ──
+ *
+ * Dewald, 25 Desember 2026: *"Die vorige implementering was 'n mislukking
+ * omdat die stem bladsynommers, kopieregkennisgewings en onnodige teks
+ * voorgelees het. Dit mag nie weer gebeur nie."* En: *"Moenie die boek
+ * verkort, opsom of herskryf nie."*
+ *
+ * Hierdie lêer is SUIWER: bladsye in, hoofstukke uit. Die PDF word elders
+ * gelees (`luisterOnttrek.js`, met pdf.js — in die admin se blaaier of op 'n
+ * bediener); hier is net die besluite, sodat elkeen 'n toets het.
+ *
+ * Die inset is 'n lys bladsye, elk met sy reëls soos die PDF hulle teken:
+ *
+ *   { breedte, hoogte, reels: [{ teks, x, y, h, w }] }
+ *
+ * `y` is die reël se BOKANT van bo af gemeet, `h` die lettergrootte en `w`
+ * die breedte. Uit die POSISIE kom alles wat 'n plat teks nie weet nie: wat 'n
+ * bladsykop of -voet is, waar 'n paragraaf eindig, en wat 'n opskrif is.
+ *
+ * Twee dinge staan hier bo alles:
+ *
+ *   1. NIKS word stil weggegooi nie. Elke reël wat uitgaan, word getel en die
+ *      eerste paar van elke soort word bewaar (`verwyder`, `voorbeelde`), sodat
+ *      Dewald in die admin kan sien WAT uit is voordat hy goedkeur.
+ *   2. Waar die verwerking onseker is, sê dit so (`vlae`). 'n Boek met 'n
+ *      ernstige vlag word nie aanbeveel vir goedkeuring nie — 'n gebrekkige
+ *      oudioboek is erger as een wat 'n dag later kom.
+ */
+
+/* ── Een reël se teks gelyk maak ── */
+const LIGATURE = { '\uFB00': 'ff', '\uFB01': 'fi', '\uFB02': 'fl', '\uFB03': 'ffi', '\uFB04': 'ffl', '\uFB05': 'st', '\uFB06': 'st' }
+
+export function normaliseer(teks) {
+  return String(teks == null ? '' : teks)
+    .normalize('NFC')
+    .replace(/[\uFB00-\uFB06]/g, l => LIGATURE[l] || l)
+    .replace(/\u00AD/g, '')                       // sagte koppelteken
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')   // onsigbare tekens
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\t]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function telWoorde(teks) {
+  const m = String(teks || '').match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)
+  return m ? m.length : 0
+}
+
+/* ── Die soorte reëls wat uitgaan ──
+   Elke soort het 'n naam wat in die admin as gewone Afrikaans verskyn. */
+export const SOORTE = {
+  bladsynommer: 'Bladsynommers',
+  kop:          'Herhalende bladsykoppe en -voete',
+  kopiereg:     'Kopiereg- en publikasie-inligting',
+  inhoud:       'Inhoudsopgawe',
+  skakel:       'Webwerf- en e-posadresse op hulle eie',
+  advertensie:  'Advertensies agter in die boek',
+  versiering:   'Versierings en simbole',
+  titelblad:    'Die titelblad',
+}
+
+/* Net 'n bladsynommer: "12", "- 12 -", "Bladsy 12", "bl. 12", "xii". */
+const NOMMER = /^[-–—(\[]?\s*(?:(?:bladsy|bl\.?|page|p\.)\s*)?(\d{1,4}|[ivxlc]{1,7})\s*[-–—)\]]?$/i
+
+export function isBladsynommer(teks) { return NOMMER.test(normaliseer(teks)) }
+
+const KOPIEREG = /©|\(c\)\s*\d{4}|\bkopiereg|\bcopyright|alle regte voorbehou|all rights reserved|\bisbn\b|gedruk (?:deur|in)\b|printed in|uitgegee deur|uitgewer[s]?\s*:|eerste (?:uitgawe|druk)|\bdruk(?:ker|kers)?\s*:|bandontwerp|omslagontwerp|uitleg en ontwerp|tipografie|verveelvoudig|gereproduseer|reproduced|elektroniese of meganiese/i
+const KOPIEREG_STERK = /©|\bisbn\b|\(c\)\s*\d{4}|alle regte voorbehou|all rights reserved/i
+
+export function isKopiereg(teks) { return KOPIEREG.test(teks) }
+
+/* 'n Inhoudsopgawe-reël eindig met 'n bladsynommer, dikwels ná puntjies. */
+const INHOUD_REEL = /\S.{1,}?(?:\.{2,}|…+|\s)\s*\d{1,4}$/
+const INHOUD_KOP = /^(?:inhoud|inhoudsopgawe|contents|table of contents)$/i
+
+/* Op sy eie: 'n adres, 'n e-pos, 'n @handvatsel. In 'n sin bly dit staan. */
+const SKAKEL = /^(?:(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+|@[\w.]{3,}|[\w-]+(?:\.[\w-]+)*\.(?:com|co\.za|org(?:\.za)?|net|za|africa)(?:\/\S*)?)$/i
+
+const ADVERTENSIE = /\b(?:besoek|volg)\s+(?:ons|my)\b|\bwww\.|laai .{0,30}\baf\b|\bbestel\b|aanlyn winkel|\bfacebook\b|\binstagram\b|\byoutube\b|\bwhatsapp\b|\btiktok\b|gratis e-?boek|teken in vir/i
+
+/* Geen letter en geen syfer nie: * * *, ❖, ~~~, ———. */
+export function isVersiering(teks) {
+  const t = normaliseer(teks)
+  return t.length > 0 && !/[\p{L}\p{N}]/u.test(t)
+}
+
+/* Woorde wat 'n hoofstuk begin, op 'n eie reël. */
+/* Net as die reël met die woord en die getal BEGIN en dan eindig, of 'n
+   skeidingsteken volg ("Dag 3: Hy is getrou"). "Dag 3 het ons gestap." aan
+   die einde van 'n paragraaf is nie 'n opskrif nie. */
+const HOOFSTUK_WOORD = /^(?:hoofstuk|deel|dag|week|les|afdeling|chapter)\s+(?:\d{1,4}|[ivxlc]{1,7}|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|elf|twaalf|dertien|veertien|vyftien|sestien|sewentien|agttien|negentien|twintig)(?:\s*$|\s*[:.\-–—]\s*\S.*$)/i
+/* Koppe wat 'n HOOFSTUK kan begin (as hulle in 'n groter letter staan). */
+const BEKENDE_HOOFSTUK = /^(?:voorwoord|inleiding|opdrag|woord vooraf|aan die leser|slotwoord|nawoord|epiloog|proloog|ten slotte|dankbetuigings?|erkennings?|oor die skrywer)$/i
+/* Koppe BINNE 'n hoofstuk: 'n gebed, 'n vraag om oor na te dink. */
+const BEKENDE_KOPPE = /^(?:voorwoord|inleiding|opdrag|woord vooraf|aan die leser|slotwoord|nawoord|epiloog|proloog|ten slotte|dankbetuigings?|erkennings?|oor die skrywer|gebed|slotgebed|bid saam|dink hieroor na|vrae om oor na te dink|toepassing|om te onthou)$/i
+
+function mediaan(getalle) {
+  const a = getalle.filter(n => Number.isFinite(n) && n > 0).sort((x, y) => x - y)
+  if (!a.length) return 0
+  const m = Math.floor(a.length / 2)
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2
+}
+
+/* Die liggaam se lettergrootte: die mediaan per KARAKTER, nie per reël nie —
+   een kort reël in 'n groot letter mag nie soveel tel soos 'n paragraaf nie. */
+function liggaamGrootte(bladsye) {
+  const tel = new Map()
+  for (const b of bladsye) for (const r of b.reels) {
+    const h = Math.round((r.h || 0) * 2) / 2
+    if (h > 0) tel.set(h, (tel.get(h) || 0) + r.teks.length)
+  }
+  let beste = 0, meeste = -1
+  for (const [h, n] of tel) if (n > meeste) { meeste = n; beste = h }
+  return beste || 10
+}
+
+/* Die sleutel van 'n reël vir "herhaal dit op baie bladsye?" */
+function kopSleutel(teks) { return normaliseer(teks).toLowerCase().replace(/\d+/g, '#').replace(/[^\p{L}#]+/gu, ' ').trim() }
+
+/* Is hierdie reël aan die rand van die bladsy? Een van die eerste of laaste
+   twee, in die regte helfte, EN in die kantlyn (die boonste of onderste 10%)
+   of met 'n gaping van die teks geskei. Sonder die laaste helfte is elke reël
+   op 'n kort bladsy "aan die rand", en 'n formule wat op elke bladsy herhaal
+   ("Lees: Psalm 23") sou as 'n lopende kop uitgaan. */
+function randIndekse(reels, hoogte) {
+  const n = reels.length
+  const s = new Set()
+  const H = hoogte || 800
+  const gaping = (a, b) => Math.abs((b && b.y) - (a && a.y))
+  for (let i = 0; i < Math.min(2, n); i++) {
+    const r = reels[i]
+    if (r.y > H / 2) continue
+    const volgende = reels[i + 1]
+    if (r.y < H * 0.1 || (volgende && gaping(r, volgende) > 2.2 * Math.max(r.h || 10, 8))) s.add(i)
+  }
+  for (let i = Math.max(0, n - 2); i < n; i++) {
+    const r = reels[i]
+    if (r.y < H / 2) continue
+    const vorige = reels[i - 1]
+    if (r.y > H * 0.9 || (vorige && gaping(vorige, r) > 2.2 * Math.max(vorige.h || 10, 8))) s.add(i)
+  }
+  return s
+}
+
+/* ── Die hoofwerk ── */
+export function skoonBoek(bladsyeIn, { titel = '' } = {}) {
+  const bladsye = (Array.isArray(bladsyeIn) ? bladsyeIn : []).map((b, bi) => ({
+    nr: bi,
+    breedte: Number(b && b.breedte) || 600,
+    hoogte: Number(b && b.hoogte) || 800,
+    reels: ((b && b.reels) || [])
+      .map(r => ({ teks: normaliseer(r && r.teks), x: Number(r && r.x) || 0, y: Number(r && r.y) || 0, h: Number(r && r.h) || 0, w: Number(r && r.w) || 0 }))
+      .filter(r => r.teks),
+  }))
+
+  const verwyder = Object.fromEntries(Object.keys(SOORTE).map(k => [k, 0]))
+  const voorbeelde = Object.fromEntries(Object.keys(SOORTE).map(k => [k, []]))
+  const vlae = []
+  let woordeOorspronklik = 0
+  for (const b of bladsye) for (const r of b.reels) woordeOorspronklik += telWoorde(r.teks)
+
+  const uit = (r, soort) => {
+    r.weg = soort
+    verwyder[soort]++
+    if (voorbeelde[soort].length < 6 && !voorbeelde[soort].includes(r.teks)) voorbeelde[soort].push(r.teks)
+  }
+
+  const liggaam = liggaamGrootte(bladsye)
+  const n = bladsye.length
+
+  /* 1. Herhalende koppe en voete. 'n Sleutel wat op drie of meer bladsye aan
+     die RAND staan, is 'n lopende kop. Met 'n syfer daarin ("Hoofstuk 3 · 47")
+     moet die getal saam met die BLADSY loop — anders is dit "Dag 12", 'n egte
+     opskrif wat net toevallig op elke bladsy bo staan. En 'n kop in 'n GROTER
+     letter as die liggaam is 'n opskrif, nie 'n lopende kop nie. */
+  const randTel = new Map()
+  for (const b of bladsye) {
+    const rand = randIndekse(b.reels, b.hoogte)
+    const gesien = new Set()
+    b.reels.forEach((r, i) => {
+      if (!rand.has(i) || isBladsynommer(r.teks)) return
+      const s = kopSleutel(r.teks)
+      if (!s || gesien.has(s)) return
+      gesien.add(s)
+      const getal = (r.teks.match(/\d+/) || [])[0]
+      if (!randTel.has(s)) randTel.set(s, [])
+      randTel.get(s).push({ bladsy: b.nr, getal: getal == null ? null : Number(getal), h: r.h })
+    })
+  }
+  const lopend = new Set()
+  for (const [s, voorkom] of randTel) {
+    if (voorkom.length < 3) continue
+    if (mediaan(voorkom.map(v => v.h)) > liggaam * 1.15) continue
+    const metGetal = voorkom.filter(v => v.getal != null)
+    if (metGetal.length) {
+      /* Die getal moet saam met die bladsy loop: getal − bladsy byna konstant. */
+      const verskil = metGetal.map(v => v.getal - v.bladsy)
+      const m = mediaan(verskil.map(v => v + 100000)) - 100000
+      const pas = verskil.filter(v => Math.abs(v - m) <= 1).length
+      if (pas / metGetal.length < 0.8) continue
+    }
+    lopend.add(s)
+  }
+
+  for (const b of bladsye) {
+    const rand = randIndekse(b.reels, b.hoogte)
+    b.reels.forEach((r, i) => {
+      if (!rand.has(i)) return
+      if (isBladsynommer(r.teks)) return uit(r, 'bladsynommer')
+      if (lopend.has(kopSleutel(r.teks))) return uit(r, 'kop')
+    })
+  }
+
+  /* 2. Die kopieregblad (voor of agter in die boek) en losse sterk merke. */
+  b_lus: for (const b of bladsye) {
+    const voorOfAgter = b.nr < 8 || b.nr >= n - 4
+    const lewendig = b.reels.filter(r => !r.weg)
+    const treffers = lewendig.filter(r => isKopiereg(r.teks))
+    if (voorOfAgter && treffers.length >= 2) {
+      for (const r of lewendig) uit(r, 'kopiereg')
+      continue b_lus
+    }
+    for (const r of lewendig) {
+      if (voorOfAgter ? isKopiereg(r.teks) : KOPIEREG_STERK.test(r.teks)) uit(r, 'kopiereg')
+    }
+  }
+
+  /* 3. Die inhoudsopgawe: voorin, met 'n kop of met baie reëls wat op 'n
+     bladsynommer eindig. Opeenvolgende bladsye wat ook so lyk, gaan saam. */
+  let inInhoud = false
+  for (const b of bladsye) {
+    if (b.nr > Math.max(12, n * 0.15)) break
+    const lewendig = b.reels.filter(r => !r.weg)
+    if (!lewendig.length) continue
+    const kop = lewendig.slice(0, 3).some(r => INHOUD_KOP.test(r.teks))
+    const nommerReels = lewendig.filter(r => INHOUD_REEL.test(r.teks) && telWoorde(r.teks) >= 2)
+    /* Met puntjies is dit 'n inhoudsopgawe; sonder puntjies moet die
+       bladsynommers ook OPLOOP, anders is dit net 'n lys wat op getalle eindig. */
+    const puntjies = nommerReels.filter(r => /(?:\.{2,}|…)\s*\d{1,4}$/.test(r.teks)).length
+    const getalle = nommerReels.map(r => Number(r.teks.match(/(\d{1,4})$/)[1]))
+    const oploop = getalle.every((g, i) => i === 0 || g >= getalle[i - 1])
+    const lyk = nommerReels.length >= 4 && nommerReels.length / lewendig.length >= 0.4 && (puntjies >= nommerReels.length / 2 || oploop)
+    if (kop || (inInhoud && lyk) || (lyk && nommerReels.length / lewendig.length >= 0.6 && puntjies >= nommerReels.length / 2)) {
+      inInhoud = true
+      for (const r of lewendig) uit(r, 'inhoud')
+    } else inInhoud = false
+  }
+
+  /* 4. Die titelblad: die boek se titel alleen bo-aan een van die eerste
+     bladsye, met amper niks anders nie. */
+  if (titel) {
+    const t = kopSleutel(titel)
+    for (const b of bladsye.slice(0, 4)) {
+      const lewendig = b.reels.filter(r => !r.weg)
+      const woorde = lewendig.reduce((s, r) => s + telWoorde(r.teks), 0)
+      /* Die titel self kan reeds as 'n "lopende kop" uit wees — dit is
+         dieselfde woorde as die kop bo elke bladsy. */
+      if (b.reels.some(r => kopSleutel(r.teks) === t) && woorde <= telWoorde(titel) + 25) {
+        for (const r of lewendig) uit(r, 'titelblad')
+      }
+    }
+  }
+
+  /* 5. Adresse op hulle eie, advertensies agterin, en versierings. */
+  for (const b of bladsye) {
+    const agter = b.nr >= n - 5 && n > 10
+    for (const r of b.reels) {
+      if (r.weg) continue
+      if (SKAKEL.test(r.teks)) uit(r, 'skakel')
+      else if (agter && ADVERTENSIE.test(r.teks)) uit(r, 'advertensie')
+      else if (isVersiering(r.teks)) { uit(r, 'versiering'); r.breuk = true }
+    }
+  }
+
+  /* 6. Opskrifte. Groter as die liggaam, of "Hoofstuk 3", of 'n bekende kop
+     ("Voorwoord") op 'n eie kort reël. */
+  const isOpskrif = r => {
+    const t = r.teks
+    if (t.length > 90 || telWoorde(t) === 0) return false
+    if (r.h >= liggaam * 1.25) return true
+    if (t.length <= 60 && (HOOFSTUK_WOORD.test(t) || BEKENDE_KOPPE.test(t)) && !/[,;]$/.test(t) && telWoorde(t) <= 9) return true
+    return false
+  }
+
+  /* 7. Reëls → paragrawe, oor bladsye heen. */
+  const breedtes = []
+  for (const b of bladsye) for (const r of b.reels) if (!r.weg && Math.abs(r.h - liggaam) <= liggaam * 0.15 && r.w > 0) breedtes.push(r.w)
+  const tipieseBreedte = mediaan(breedtes) || 0
+  const linkerRand = mediaan(bladsye.flatMap(b => b.reels.filter(r => !r.weg).map(r => r.x))) || 0
+
+  const blokke = []            // { soort: 'kop'|'para', teks, h }
+  let para = null
+  const sluitPara = () => { if (para && para.teks.trim()) blokke.push(para); para = null }
+  const eindigSin = t => /[.!?:;"”’»)]$/.test(t)
+
+  let laasteVanBladsy = null
+  for (const b of bladsye) {
+    let vorige = null
+    for (const r of b.reels) {
+      if (r.weg) { if (r.breuk) sluitPara(); continue }
+      if (isOpskrif(r)) {
+        sluitPara()
+        const laaste = blokke[blokke.length - 1]
+        /* "HOOFSTUK 1" en "Die begin" op twee reëls is EEN opskrif. */
+        if (laaste && laaste.soort === 'kop' && laaste.oop && laaste.bladsy === b.nr) {
+          laaste.teks += '. ' + r.teks
+        } else blokke.push({ soort: 'kop', teks: r.teks, h: r.h, bladsy: b.nr, oop: true })
+        vorige = r
+        continue
+      }
+      const laasteBlok = blokke[blokke.length - 1]
+      if (laasteBlok && laasteBlok.soort === 'kop') laasteBlok.oop = false
+
+      let nuwe = !para
+      if (para && vorige) {
+        const gaping = r.y - vorige.y
+        const reelHoogte = Math.max(vorige.h || liggaam, r.h || liggaam)
+        if (gaping > reelHoogte * 1.75) nuwe = true
+        else if (eindigSin(para.teks) && tipieseBreedte && vorige.w && vorige.w < tipieseBreedte * 0.8) nuwe = true
+        else if (eindigSin(para.teks) && r.x > linkerRand + liggaam * 1.2) nuwe = true
+        else if (Math.abs((r.h || liggaam) - (vorige.h || liggaam)) > liggaam * 0.2) nuwe = true
+      } else if (para && !vorige) {
+        /* Eerste reël van 'n nuwe bladsy: die sin loop deur as die vorige
+           paragraaf nie klaar was nie, of as hierdie een klein begin. */
+        /* Uitgevul: 'n vol reël is presies die kolom se breedte. Net dan loop
+           die paragraaf beslis oor die bladsy. */
+        const vol = laasteVanBladsy && tipieseBreedte && laasteVanBladsy.w >= tipieseBreedte * 0.99
+        nuwe = eindigSin(para.teks) && !/^[\p{Ll}]/u.test(r.teks) && !vol
+      }
+      if (nuwe) { sluitPara(); para = { soort: 'para', teks: r.teks } }
+      else para.teks = las(para.teks, r.teks)
+      vorige = r
+      laasteVanBladsy = r
+    }
+  }
+  sluitPara()
+
+  /* 8. Blokke → hoofstukke. Die HOOFSTUK-opskrifte is die grootste vlak wat
+     meer as een keer voorkom, plus enige "Hoofstuk n"/"Dag n". Kleiner
+     opskrifte bly binne die hoofstuk as 'n kop met 'n pouse. */
+  const koppe = blokke.filter(b => b.soort === 'kop')
+  const grootste = koppe.length ? Math.max(...koppe.map(k => k.h || 0)) : 0
+  const isHoofstukKop = k => {
+    const eerste = k.teks.split('. ')[0]
+    if (HOOFSTUK_WOORD.test(eerste) || HOOFSTUK_WOORD.test(k.teks)) return true
+    if (BEKENDE_HOOFSTUK.test(eerste) && k.h >= liggaam * 1.15) return true
+    return !!(k.h && k.h >= grootste * 0.9 && k.h >= liggaam * 1.25)
+  }
+
+  let hoofstukke = []
+  let huidige = null
+  for (const blok of blokke) {
+    if (blok.soort === 'kop' && isHoofstukKop(blok)) {
+      huidige = { titel: skoonTitel(blok.teks), paragrawe: [] }
+      hoofstukke.push(huidige)
+      continue
+    }
+    if (!huidige) { huidige = { titel: 'Inleiding', paragrawe: [], voor: true }; hoofstukke.push(huidige) }
+    if (blok.soort === 'kop') huidige.paragrawe.push({ kop: true, teks: skoonTitel(blok.teks) })
+    else huidige.paragrawe.push({ teks: blok.teks })
+  }
+
+  /* 'n "Inleiding" van 'n paar woorde voor die eerste hoofstuk is gewoonlik
+     die boek se naam of 'n opdrag-reël; dit gaan by die eerste hoofstuk in
+     eerder as om 'n eie snit van vyf sekondes te wees. */
+  if (hoofstukke.length > 1 && hoofstukke[0].voor && woordeIn(hoofstukke[0]) < 30) {
+    hoofstukke[1].paragrawe = [...hoofstukke[0].paragrawe, ...hoofstukke[1].paragrawe]
+    hoofstukke.shift()
+  }
+  /* 'n Hoofstuk wat net 'n opskrif is (geen inhoud), gaan op in die volgende. */
+  hoofstukke = hoofstukke.filter((h, i, al) => {
+    if (h.paragrawe.length || i === al.length - 1) return true
+    al[i + 1].titel = h.titel + '. ' + al[i + 1].titel
+    return false
+  })
+
+  const woordeTotaal = hoofstukke.reduce((s, h) => s + woordeIn(h) + telWoorde(h.titel), 0)
+
+  /* Geen hoofstukke gevind nie: verdeel in dele van sowat 2 500 woorde by 'n
+     paragraafgrens, sodat 'n mens kan aanhou waar sy was. */
+  if (hoofstukke.length <= 1 && woordeTotaal > 4000) {
+    const alles = hoofstukke.flatMap(h => h.paragrawe)
+    hoofstukke = []
+    let deel = null
+    for (const p of alles) {
+      if (!deel || woordeIn(deel) >= 2500) { deel = { titel: `Deel ${hoofstukke.length + 1}`, paragrawe: [] }; hoofstukke.push(deel) }
+      deel.paragrawe.push(p)
+    }
+    vlae.push({ soort: 'geen-hoofstukke', erns: false, boodskap: `Geen hoofstukke gevind nie. Die boek is in ${hoofstukke.length} dele van sowat 2 500 woorde verdeel.` })
+  }
+
+  hoofstukke = hoofstukke.map((h, i) => ({
+    nr: i + 1,
+    titel: h.titel,
+    paragrawe: h.paragrawe,
+    woorde: woordeIn(h),
+  }))
+
+  /* 9. Die vlae: waar die verwerking onseker is. */
+  const behou = hoofstukke.reduce((s, h) => s + h.woorde + telWoorde(h.titel), 0)
+  if (woordeOorspronklik < 300) {
+    vlae.push({ soort: 'geen-teks', erns: true, boodskap: 'Die PDF het amper geen teks nie. Dit is dalk \'n geskandeerde boek (net prente van bladsye). Dit kan nie so voorgelees word nie.' })
+  }
+  const wegWoorde = woordeOorspronklik - behou
+  const persentWeg = woordeOorspronklik ? wegWoorde / woordeOorspronklik : 0
+  if (woordeOorspronklik >= 300 && persentWeg > 0.12) {
+    vlae.push({ soort: 'baie-verwyder', erns: true, boodskap: `${Math.round(persentWeg * 100)}% van die woorde is uitgehaal. Dit is meer as wat 'n mens verwag — kyk na "Wat is uitgehaal" voordat jy goedkeur.` })
+  }
+  const alleTeks = hoofstukke.map(h => h.titel + ' ' + h.paragrawe.map(p => p.teks).join(' ')).join(' ')
+  const vreemd = (alleTeks.match(/[\uFFFD\uE000-\uF8FF]/g) || []).length
+  if (alleTeks.length && vreemd / alleTeks.length > 0.002) {
+    vlae.push({ soort: 'vreemde-tekens', erns: true, boodskap: 'Die teks het vreemde tekens in. Die PDF se lettertipe kon nie reg gelees word nie, en die stem sal gemors lees.' })
+  }
+  for (const h of hoofstukke) {
+    const eerste = h.paragrawe.find(p => !p.kop)
+    if (eerste && /^[\p{Ll}]/u.test(eerste.teks)) {
+      vlae.push({ soort: 'klein-letter', erns: false, hoofstuk: h.nr, boodskap: `Hoofstuk ${h.nr} ("${kort(h.titel)}") begin met 'n klein letter. Dalk ontbreek die begin.` })
+    }
+    if (h.woorde < 40 && hoofstukke.length > 1) {
+      vlae.push({ soort: 'kort-hoofstuk', erns: false, hoofstuk: h.nr, boodskap: `Hoofstuk ${h.nr} ("${kort(h.titel)}") het net ${h.woorde} woorde. Is dit reg?` })
+    }
+    if (h.woorde > 15000) {
+      vlae.push({ soort: 'lang-hoofstuk', erns: false, hoofstuk: h.nr, boodskap: `Hoofstuk ${h.nr} ("${kort(h.titel)}") het ${h.woorde.toLocaleString('af-ZA')} woorde. Dalk is twee hoofstukke saamgevoeg.` })
+    }
+  }
+
+  return {
+    hoofstukke,
+    verwyder,
+    voorbeelde,
+    vlae,
+    woorde: { oorspronklik: woordeOorspronklik, behou },
+    behouPersent: woordeOorspronklik ? Math.round((behou / woordeOorspronklik) * 1000) / 10 : 0,
+    karakters: karaktersIn(hoofstukke),
+    ernstig: vlae.some(v => v.erns),
+  }
+}
+
+/* Twee reëls aanmekaar. "ver-" + "ander" is "verander"; "Noord-" + "Kaap"
+   bly "Noord-Kaap"; "e-" + "boek" bly "e-boek". */
+export function las(a, b) {
+  const m = a.match(/([\p{L}]+)-$/u)
+  if (m && !/--$/.test(a)) {
+    if (/^[\p{Ll}]/u.test(b) && m[1].length > 2) return a.slice(0, -1) + b
+    return a + b
+  }
+  return a + ' ' + b
+}
+
+/* "HOOFSTUK 3. DIE STORM" → "Hoofstuk 3. Die storm"? Nee: die titel word
+   NIE herskryf nie. Net spasies en 'n slotpunt word reggemaak — die stem lees
+   hoofletters in elk geval gewoon. */
+export function skoonTitel(t) { return normaliseer(t).replace(/[.:\s]+$/, '') }
+
+function woordeIn(h) { return h.paragrawe.reduce((s, p) => s + telWoorde(p.teks), 0) }
+function kort(t) { const s = String(t || ''); return s.length > 40 ? s.slice(0, 38) + '…' : s }
+
+/* Die karakters wat die stemdiens sal lees — die getal waarop die koste
+   bereken word. */
+export function karaktersIn(hoofstukke) {
+  return (hoofstukke || []).reduce((s, h) => s + String(h.titel || '').length + 2 + (h.paragrawe || []).reduce((t, p) => t + String(p.teks || '').length + 1, 0), 0)
+}
+
+/* ── Vir die admin: is die verwerking deur, en wat is die regte status? ── */
+export const STATUSSE = {
+  wag:        'Wag vir verwerking',
+  verwerk:    'Word verwerk',
+  kontrole:   'Kwaliteitskontrole benodig',
+  goedgekeur: 'Goedgekeur — wag vir die stem',
+  genereer:   'Klank word gemaak',
+  gereed:     'Gereed',
+  misluk:     'Misluk',
+}
+
+/* 'n Weergawe-sleutel vir 'n PDF: dieselfde adres is dieselfde boek. Laai
+   Dewald 'n nuwe PDF op (nuwe naam in Storage), is dit 'n nuwe weergawe en
+   word die boek weer verwerk — nooit twee keer vir dieselfde PDF nie. */
+export function weergaweVan(pdfUrl) {
+  const s = String(pdfUrl || '')
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) }
+  return (h >>> 0).toString(36)
+}
