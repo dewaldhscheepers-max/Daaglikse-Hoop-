@@ -86,7 +86,7 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
-node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 3885 toetse
+node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 3985 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
 node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (ook die ou /go/-vorm), 17 toetse
@@ -593,7 +593,9 @@ weggeklik — sonder dit slaag daardie toets om die verkeerde rede.
 
 Dewald, 25 Desember 2026, met 'n bronpakket (*Daaglikse-Hoop-Leesplanne-
 Claude.zip*): *"Ek soek al die eboeke as leesplanne. Onder leesplanne."* Daar
-het 14 planne bestaan (13 boeke + die Bybel in 365 dae); 13 het bygekom. Die
+het 14 planne bestaan (13 boeke + die Bybel in 365 dae); 14 het bygekom —
+die pakket se 12 plus Bid Nou, en Verander Jou Hart (26 Desember 2026, uit
+sy PDF gebou met Dewald se toestemming). Die
 pakket self is PRIVAAT en staan nie in die kodebasis nie — net wat
 `skrifte/bou-boekplanne.mjs` daaruit maak.
 
@@ -624,6 +626,14 @@ pakket self is PRIVAAT en staan nie in die kodebasis nie — net wat
   NUUT geskryf uit sy boeke (nie sy teks nie), 'n paar kort gebede in
   Skinderstories en Wysheid is bygeskryf, en party Skrifverwysings is as
   leeshulp gekies.
+* **Verander Jou Hart kom uit sy PDF**, nie uit die pakket nie: een hoofstuk
+  per dag (5). `pdftotext -bbox-layout` gee die paragrawe as blokke; die
+  bouskrif neem die plan as 'n EKSTRA lêer
+  (`node skrifte/bou-boekplanne.mjs <planskema.json> <verander_plan.json>`).
+  Sy opskrifte is in gewone kas, dus dra elke dag `koppe` (die paragrawe wat
+  opskrifte is) en `paragrawe(teks, koppe)` merk hulle. Die PDF se
+  privaat-Unicode-kolpunte is `•` geword. Die bouskrif weier 'n kop wat nie
+  presies 'n paragraaf is nie.
 * **Die Duiwel is 'n Leuenaar is UIT die app** (Dewald, 26 Desember 2026:
   *"Moenie die duiwel is 'n leuenaar se plan opsit nie... Haal daai eboek
   sommer heeltemal uit"*). Geen plan nie, en `UITGEHAAL` in `books.js` hou

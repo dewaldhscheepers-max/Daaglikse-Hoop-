@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 /* Bou die e-boeke se leesplanne uit Dewald se bronpakket.
  *
- *   node skrifte/bou-boekplanne.mjs <pad na planskema.json>
+ *   node skrifte/bou-boekplanne.mjs <pad na planskema.json> [ekstra-plan.json …]
+ *
+ * 'n EKSTRA plan is een plan in dieselfde vorm as die pakket s'n
+ * ({key, title, days}), gebou uit 'n e-boek se PDF wat nie in die pakket was
+ * nie (Verander Jou Hart, 26 Desember 2026). Sy dae mag `koppe` dra: die
+ * paragrawe wat opskrifte is, want die PDF se opskrifte is nie in hoofletters
+ * nie en `isKop` sou hulle as gewone paragrawe lees.
  *
  * Die pakket (Daaglikse-Hoop-Leesplanne-Claude.zip, 25 Desember 2026) is
  * PRIVAAT en word nie in die kodebasis gesit nie — net wat hierdie skrif
@@ -28,6 +34,7 @@ if (!bron) {
 }
 
 const skema  = JSON.parse(fs.readFileSync(bron, 'utf8'))
+for (const ekstra of process.argv.slice(3)) skema.plans.push(JSON.parse(fs.readFileSync(ekstra, 'utf8')))
 const perKey = new Map(skema.plans.map(p => [p.key, p]))
 const uit    = path.resolve('public/leesplanne')
 const foute  = []
@@ -47,6 +54,8 @@ for (const plan of BOEK_PLANNE) {
     ids.add(d.id)
     if (!skoonTeks(d.body)) foute.push(`${plan.id} dag ${d.day}: leë teks`)
     if (!String(d.title || '').trim()) foute.push(`${plan.id} dag ${d.day}: geen titel`)
+    const paras = new Set(skoonTeks(d.body).split(/\n{2,}/).map(x => x.trim()))
+    for (const k of d.koppe || []) if (!paras.has(k)) foute.push(`${plan.id} dag ${d.day}: kop '${k}' is nie 'n paragraaf nie`)
     for (const veld of ['body', 'question', 'prayer']) {
       const sleg = ongeldigeOpmaak(d[veld])
       if (sleg) foute.push(`${plan.id} dag ${d.day} ${veld}: opmaak ${sleg}`)
@@ -77,6 +86,7 @@ for (const plan of BOEK_PLANNE) {
       inhoud: skoonTeks(d.body),
       ...(skoonTeks(d.question) ? { vraag: skoonTeks(d.question) } : {}),
       ...(skoonTeks(d.prayer)   ? { gebed: skoonTeks(d.prayer) } : {}),
+      ...(d.koppe?.length       ? { koppe: d.koppe } : {}),
     }))
     lêers.set(`${plan.id}-${n}.json`, stuk)
   }

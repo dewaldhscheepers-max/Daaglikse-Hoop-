@@ -111,6 +111,13 @@ export const BOEK_PLANNE = [
     icon: 'heart', tint: '#F8E8EC', stroke: '#9E5E76',
     boekId: 'jesus-se-hart-1780640777588',
   },
+  {
+    id: 'verander-jou-hart', skemaKey: 'verander', bron: 'plan', total: 5,
+    titel: 'Verander Jou Hart',
+    desc: 'Vyf dae oor innerlike genesing, vergifnis en liefde wat bly — een hoofstuk per dag.',
+    icon: 'heart', tint: '#F3E8F8', stroke: '#8A5E9E',
+    boekId: 'verander-jou-hart',
+  },
 ]
 
 export function kryPlan(id) {
@@ -206,12 +213,15 @@ export function isKop(para) {
   return letters.length >= 3 && letters === letters.toUpperCase() && !/[.!?]$/.test(p.replace(/[”"’']$/, ''))
 }
 
-export function paragrawe(teks) {
+/* `koppe`: paragrawe wat die dag self as opskrifte merk (Verander Jou Hart se
+   opskrifte is in gewone kas, dus kan `isKop` hulle nie raai nie). */
+export function paragrawe(teks, koppe) {
+  const eie = new Set(Array.isArray(koppe) ? koppe : [])
   return skoonTeks(teks)
     .split(/\n{2,}/)
     .map(p => p.trim())
     .filter(Boolean)
-    .map(p => ({ kop: isKop(p), stukke: stukke(p) }))
+    .map(p => ({ kop: eie.has(p) || isKop(p), stukke: stukke(p) }))
 }
 
 /* ── BID NOU ──

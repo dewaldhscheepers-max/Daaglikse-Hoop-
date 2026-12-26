@@ -80,8 +80,8 @@ function vandagSA() {
 
 const MAANDE = ['Januarie', 'Februarie', 'Maart', 'April', 'Mei', 'Junie', 'Julie', 'Augustus', 'September', 'Oktober', 'November', 'Desember']
 
-function Teks({ teks, grootte }) {
-  return paragrawe(teks).map((p, i) => (
+function Teks({ teks, grootte, koppe }) {
+  return paragrawe(teks, koppe).map((p, i) => (
     <p key={i} className={p.kop ? 'bp-kop' : undefined} style={p.kop ? undefined : { fontSize: grootte }}>
       {p.stukke.map((s, j) => s.tel
         ? <a key={j} className="bp-tel" href={s.tel}>{s.teks}</a>
@@ -298,7 +298,7 @@ export default function BoekLeesplan({ planId, onClose }) {
               <>
                 {dag.inhoud && (
                   <section className="dvv-section">
-                    <div className="dvv-section-body bp-teks"><Teks teks={dag.inhoud} grootte={px} /></div>
+                    <div className="dvv-section-body bp-teks"><Teks teks={dag.inhoud} grootte={px} koppe={dag.koppe} /></div>
                   </section>
                 )}
                 {dag.vraag && (

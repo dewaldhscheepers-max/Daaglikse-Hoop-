@@ -22,8 +22,12 @@ function is(naam, kry, wag) {
 const waar = (n, k) => is(n, !!k, true)
 
 /* ── Die katalogus ── */
-is('13 planne', BOEK_PLANNE.length, 13)
-is('geen dubbele id', new Set(BOEK_PLANNE.map(p => p.id)).size, 13)
+is('14 planne', BOEK_PLANNE.length, 14)
+is('geen dubbele id', new Set(BOEK_PLANNE.map(p => p.id)).size, 14)
+is('Die Duiwel is n Leuenaar het GEEN plan nie (Dewald, 26 Des 2026)', BOEK_PLANNE.some(p => /duiwel/.test(p.id + p.boekId)), false)
+is('Verander Jou Hart: 5 dae', kryPlan('verander-jou-hart').total, 5)
+is('paragrawe: eie koppe', paragrawe('Gewone opskrif\n\nTeks hier.', ['Gewone opskrif']).map(p => p.kop), [true, false])
+is('paragrawe: sonder koppe bly soos altyd', paragrawe('Gewone opskrif\n\nTeks hier.').map(p => p.kop), [false, false])
 is('kryPlan', kryPlan('jesus-se-hart').total, 5)
 is('kryPlan onbekend', kryPlan('bestaan-nie'), null)
 is('sleutels', sleutels('x'), { completedKey: 'bp_x_completed', lastDayKey: 'bp_x_lastDay', countKey: 'rp_counted_bp_x' })
@@ -140,6 +144,12 @@ if (!existsSync(DIR)) {
         for (const veld of ['inhoud', 'vraag', 'gebed'])
           is(`${p.id} dag ${d.dag} ${veld}: geen vreemde opmaak`, ongeldigeOpmaak(d[veld]), null)
         waar(`${p.id} dag ${d.dag}: geen navraag agter die belskakel`, !/\(tel:[^)]*\?/.test(d.inhoud))
+        if (d.koppe) {
+          const pp = paragrawe(d.inhoud, d.koppe)
+          for (const k of d.koppe)
+            waar(`${p.id} dag ${d.dag}: kop '${k.slice(0, 30)}' is 'n opskrif`, pp.some(x => x.kop && x.stukke.map(s => s.teks).join('') === k))
+          waar(`${p.id} dag ${d.dag}: geen PDF-glief (privaat Unicode)`, !/[\uf000-\uf8ff]/.test(d.inhoud))
+        }
       }
     }
     is(`${p.id}: unieke dag-id's`, ids.size, p.total)
