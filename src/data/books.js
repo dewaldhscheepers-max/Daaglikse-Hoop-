@@ -1,4 +1,16 @@
 // Book catalogue — update pdfUrl values once PDFs are uploaded to Firebase Storage
+
+/* Boeke wat UIT die app gehaal is. Dewald, 26 Desember 2026: "Haal daai eboek
+   sommer heeltemal uit" (Die Duiwel is 'n Leuenaar).
+
+   Om die inskrywing hieronder te skrap, is nie genoeg nie: die boek se
+   Firestore-dokument (books/<id>, met sy titel en PDF) bestaan steeds, en elke
+   blad wat opgelaaide boeke lees, sou hom dan as 'n NUWE opgelaaide boek wys.
+   Hierdie stel hou hom van die e-boekblad, die "nuwe e-boek"-opspringer en
+   die admin af. Die dokument en die PDF in Storage is NIE aangeraak nie, en
+   wie die boek reeds gekoop het, kry hom steeds deur sy ou aflaaiskakel. */
+export const UITGEHAAL = new Set(['die-duiwel-is-n-leuenaar'])
+
 export const BOOKS = [
   // ── Paid books ──────────────────────────────────────────────
   {
@@ -27,15 +39,6 @@ export const BOOKS = [
     free: false,
     color: '#E8EDF8',
     emoji: '⚔️'
-  },
-  {
-    id: 'die-duiwel-is-n-leuenaar',
-    title: "Die Duiwel is 'n Leuenaar",
-    desc: "Ontmasker die vyand se strategie en kry jou vrede terug.",
-    price: 100,
-    free: false,
-    color: '#F8EDE8',
-    emoji: '🔥'
   },
   {
     id: 'wanneer-mense-jou-seermaak',

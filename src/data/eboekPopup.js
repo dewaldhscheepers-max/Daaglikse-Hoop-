@@ -42,6 +42,7 @@
 import { sorteerNuutsteBo } from './eboekeVolgorde.js'
 import { isEngels } from './engelsBoeke.js'
 import { isInkleur } from './inkleurBoeke.js'
+import { UITGEHAAL } from './books.js'
 
 /* Dieselfde verstek as die e-boekblad s'n (sien `BOOKS` in Meer.jsx). Sonder
    hulle wys die opspringer 'n leë kring: `EbookPopup` teken `book.color` en
@@ -65,6 +66,8 @@ export function kanWys(boek) {
   if (isEngels(boek)) return false
   /* En nooit 'n kinder-INKLEURBOEK nie — hy woon by die kinderboeke. */
   if (isInkleur(boek)) return false
+  /* En nooit 'n boek wat uit die app gehaal is nie (books.js se UITGEHAAL). */
+  if (UITGEHAAL.has(boek.id)) return false
   if (!String(boek.title || '').trim()) return false
   return !!String(boek.pdfUrl || '').trim()
 }

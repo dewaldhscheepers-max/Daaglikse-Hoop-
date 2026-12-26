@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { BOOKS as STATIC_BOOKS } from '../data/books'
+import { BOOKS as STATIC_BOOKS, UITGEHAAL } from '../data/books'
 import { db } from '../firebase'
 import VolgJesusKaart from '../components/VolgJesusKaart'
 import Bybel365Kaart from '../components/Bybel365Kaart'
@@ -334,7 +334,7 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
            dubbel wys, op twee blaaie, vir dieselfde leser. Sien engelsBoeke.js. */
         /* Net so die kinder-INKLEURBOEKE: hulle woon op die kinderboekblad.
            Sien inkleurBoeke.js. */
-        .filter(([id, d]) => !STATIC_IDS.has(id) && d.title && !isEngels(d) && !isInkleur(d))
+        .filter(([id, d]) => !STATIC_IDS.has(id) && !UITGEHAAL.has(id) && d.title && !isEngels(d) && !isInkleur(d))
         .map(([id, d]) => {
           const isRG = id === 'rustelose-gedagtes' || (d.title || '').toLowerCase().includes('rustelose')
           return { id, color: '#EDE8F8', emoji: '📚', ...d, ...(isRG ? { badge: 'NUUT', isRG: true } : {}) }

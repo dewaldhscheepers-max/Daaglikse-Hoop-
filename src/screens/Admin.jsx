@@ -11,7 +11,7 @@ import { collection, query, orderBy, getDocs, getDoc, setDoc, deleteDoc, doc, on
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
 import { videoBronUit } from '../data/videoBron'
 import { subscribeToNotifications, isSamsungBrowser } from '../firebase'
-import { BOOKS as STATIC_BOOKS } from '../data/books'
+import { BOOKS as STATIC_BOOKS, UITGEHAAL } from '../data/books'
 import { isEngels } from '../data/engelsBoeke'
 import { isInkleur } from '../data/inkleurBoeke'
 import { bouEposHtml, fotoReel } from '../data/eposOpmaak'
@@ -1388,7 +1388,7 @@ export default function Admin({ onClose }) {
             const allBooks = [
               ...STATIC_BOOKS.map(b => ({ ...b, ...(bookOverrides[b.id] || {}) })),
               ...Object.entries(bookOverrides)
-                .filter(([id, d]) => !staticIds.has(id) && d.title)
+                .filter(([id, d]) => !staticIds.has(id) && !UITGEHAAL.has(id) && d.title)
                 .map(([id, d]) => ({ id, color: '#EDE8F8', emoji: '📚', price: 0, free: false, ...d }))
             ]
             const titelVan = id => (allBooks.find(b => b.id === id) || {}).title || id

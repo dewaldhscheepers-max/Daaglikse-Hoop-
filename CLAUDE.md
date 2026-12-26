@@ -623,9 +623,14 @@ pakket self is PRIVAAT en staan nie in die kodebasis nie — net wat
 * **Nog nie Dewald se eie woorde nagegaan nie:** die twee narsisme-planne is
   NUUT geskryf uit sy boeke (nie sy teks nie), 'n paar kort gebede in
   Skinderstories en Wysheid is bygeskryf, en party Skrifverwysings is as
-  leeshulp gekies. **Die Duiwel is 'n Leuenaar** en **Verander Jou Hart** het
-  nog geen plan nie — hulle PDF's moet eers gelees word (die lewende Storage),
-  en dit vra toestemming.
+  leeshulp gekies.
+* **Die Duiwel is 'n Leuenaar is UIT die app** (Dewald, 26 Desember 2026:
+  *"Moenie die duiwel is 'n leuenaar se plan opsit nie... Haal daai eboek
+  sommer heeltemal uit"*). Geen plan nie, en `UITGEHAAL` in `books.js` hou
+  hom van die e-boekblad, die "nuwe e-boek"-opspringer en die admin af. Net
+  die inskrywing skrap is NIE genoeg nie: sy Firestore-dokument bestaan nog en
+  sou as 'n nuwe opgelaaide boek terugkom. Die dokument, die PDF en Vredepad
+  se beloningslys (moenie aan raak nie) is nie aangeraak nie.
 
 Blaaiertoets: `kykBoekPlanne.mjs` (54 metings: die lys, Dag 1/middel/laaste,
 groot teks, merk en hervat, die slotskerm, Bid Nou op 320px, die belskakel,

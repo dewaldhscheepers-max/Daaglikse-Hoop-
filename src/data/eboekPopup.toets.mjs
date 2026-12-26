@@ -162,5 +162,17 @@ console.log('\n── n Kinder-INKLEURBOEK wys nooit in die opspringer nie ─�
   is('dieselfde boek sonder soort wys wel', kanWys({ title: 'Hoppie Boek 1', pdfUrl: 'https://x/p.pdf' }), true)
 }
 
+console.log('\n── n UITGEHAALDE boek (Die Duiwel is n Leuenaar) wys nooit nie ──\n')
+{
+  const { BOOKS, UITGEHAAL } = await import('./books.js')
+  const DUIWEL = { id: 'die-duiwel-is-n-leuenaar', title: "Die Duiwel is 'n Leuenaar", pdfUrl: 'https://x/d.pdf' }
+  is('nie meer in die katalogus nie', BOOKS.some(b => b.id === DUIWEL.id), false)
+  is('in UITGEHAAL', UITGEHAAL.has(DUIWEL.id), true)
+  is('kanWys weier hom, ook met n PDF', kanWys(DUIWEL), false)
+  is('sy Firestore-dokument word nie as n NUWE boek gekies nie',
+     kiesBoek({ ingebou: [], opgelaai: [DUIWEL, SKINDER], gesien: [] }).title, 'Skinderstories')
+  is('alleen: niks', kiesBoek({ ingebou: [], opgelaai: [DUIWEL], gesien: [] }), null)
+}
+
 console.log(`\n${reg} reg, ${val} vals\n`)
 process.exit(val ? 1 : 0)
