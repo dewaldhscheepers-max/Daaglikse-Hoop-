@@ -158,7 +158,9 @@ async function shareText(text){const payload={title:'Die Groot Ark · Daaglikse 
 function shareCollection(s){const sum=s||C.summary(profile);shareText('🐾 My Groot Ark: '+sum.total+' diere gered, '+sum.unique+'/8 diersoorte ontdek! Kom red die diere saam met my.')}
 function shareResult(){const label=mode==='daily'?'Vandag se Groot Ark-uitdaging ('+currentDate+')':'Die Groot Ark · Vlak '+state.level;shareText('⚓ '+label+'\n'+'★'.repeat(E.stars(state))+'☆'.repeat(3-E.stars(state))+'\n🐾 '+countRescued()+' diere veilig gered! Kan jy ook?')}
 $('playTab').onclick=()=>switchView('play');$('arkTab').onclick=$('openArk').onclick=$('viewArkBtn').onclick=()=>switchView('collection');$('nextBtn').onclick=next;$('dailyBtn').onclick=()=>{if(busy)return;mode=mode==='daily'?'campaign':'daily';load()};$('hintBtn').onclick=()=>showHint(false);$('undoBtn').onclick=undo;$('restartBtn').onclick=restart;$('helpBtn').onclick=()=>{showHint(false);toast('Tik ’n dier as sy pyl na ’n oop pad wys. Bring diere twee-twee na die ark. As die wagplek vol is, red ’n maat. Gebruik Terug indien jy vasval.');};$('shareResult').onclick=shareResult;
-updateAudio();load();
+// Daaglikse Hoop (Dewald, 26 Des 2026: "moet onthou waar die speler laaste was"): 'n gewonne vlak skuif dadelik verder, en die modus/skerm word onthou.
+const waarVoor=profile.waar||{};if(waarVoor.mode==='daily'&&!profile.days[dateKey()])mode='daily';{const k='level-'+profile.level,o=profile.active[k];if(o&&o.status==='won'&&profile.records[String(profile.level)]){delete profile.active[k];profile.level++;save()}}function onthouWaar(){profile.waar={mode,view};save()}{const l0=load,s0=switchView;load=function(r){l0(r);onthouWaar()};switchView=function(v){s0(v);onthouWaar()}}
+updateAudio();load();if(waarVoor.view==='collection')switchView('collection');
 </script>
 </body>
 </html>

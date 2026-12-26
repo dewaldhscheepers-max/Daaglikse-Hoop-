@@ -3623,6 +3623,17 @@ smal foon (≤420px) ONDER die teks staan; langs die titel het hulle die teks in
   transform-animasie op sy canvas (`ANDROID` in `index.html`) — op ander toestelle
   bly die animasie.
 * Vordering: `dh-sheep-v1` in localStorage (dieselfde oorsprong as die app).
+* **Gaan voort waar die speler was** (Dewald, 26 Desember 2026: *"Al die nuwe
+  speletjies moet onthou waar die speler laaste was. Moet nou elke keer oor
+  begin"*). Elke skuif is altyd gestoor, maar in Paradys, Groot Ark en die Reus
+  het die vlak eers by "Volgende" geskuif. Wie ná 'n wen toegemaak het, kry
+  weer die OU vlak met sy wen-paneel, en dit voel soos oorbegin. Nou skuif
+  'n gewonne vlak by die volgende oopmaak dadelik verder. Die beloning is
+  reeds by die wen betaal, dus word niks dubbel getel nie. Die modus
+  (daagliks, net as vandag s'n nog oop is) en die skerm (tuin/My Ark) word as
+  `waar` in die profiel onthou. Die skaap het `data.mode`. Die blok staan net
+  voor elke speletjie se eerste `load()`. Bybel Escape gaan reeds voort by die
+  eerste onvoltooide kamer. Blaaiertoets: `kykOnthou.mjs` (val op die ou kode).
   Die daaglikse uitdaging volg Africa/Johannesburg.
 * **Bou Jou Paradys** het dieselfde behandeling gekry (die bron, `garden.css`
   en `garden.js` as lêers; die musiek-toets op `data:` reggemaak), plus: geen

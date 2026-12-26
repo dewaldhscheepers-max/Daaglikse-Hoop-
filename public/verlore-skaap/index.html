@@ -171,7 +171,7 @@ if(t.kind!=='path'){let ob=document.createElement('span');ob.className='object';
 if(t.kind==='start'||t.kind==='goal'){let a=document.createElement('span');a.className='marker';a.textContent=t.kind==='start'?'Herder':'Skaap';b.append(a)}
 if(t.kind==='path')b.addEventListener('click',()=>rotate(i));board.append(b);buttons.push(b);}
 updateBoard();}
-function setMode(nextMode){if(!locked)persist();mode=nextMode;loadPuzzle(true)}
+function setMode(nextMode){if(!locked)persist();mode=nextMode;data.mode=mode;save();loadPuzzle(true)}
 function loadPuzzle(resume=true){token++;locked=false;winRoute=[];board.className='board';$('success').hidden=true;highlight=-1;
 let n=mode==='daily'?7:level;let seed=mode==='daily'?'dh-daily-'+dateKey():undefined;puzzle=E.generate(n,seed);moves=0;let old=resume?data.active[pKey()]:null;
 if(old&&Array.isArray(old.masks)&&old.masks.length===puzzle.tiles.length&&Number.isInteger(old.moves)){let good=old.masks.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=15&&(puzzle.tiles[i].kind==='path'?Number.isFinite(E.rotationsTo(puzzle.tiles[i].mask,m)):m===puzzle.tiles[i].mask));if(good){puzzle.tiles.forEach((t,i)=>t.mask=old.masks[i]);moves=Math.max(0,old.moves)}}
@@ -212,6 +212,8 @@ function renderPicker(){let max=Math.max(data.unlocked,1),start=page*10+1,g=$('l
 $('levels').onclick=()=>{const open=$('picker').classList.toggle('open');$('levels').setAttribute('aria-expanded',open);if(open){page=Math.floor((level-1)/10);renderPicker()}};
 $('prevpage').onclick=()=>{page=Math.max(0,page-1);renderPicker()};$('nextpage').onclick=()=>{page++;renderPicker()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)$('music').pause();else if(soundOn&&!!$('music').getAttribute('src'))$('music').play().catch(()=>{})});
+// Daaglikse Hoop (Dewald, 26 Des 2026: "moet onthou waar die speler laaste was"): 'n gewonne vlak skuif dadelik verder, en die modus/skerm word onthou.
+if(data.mode==='daily'&&!data.days[dateKey()])mode='daily';
 loadPuzzle(true);
 </script>
 </body>
