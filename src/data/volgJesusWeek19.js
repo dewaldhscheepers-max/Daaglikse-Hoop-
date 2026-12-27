@@ -347,9 +347,14 @@ export const WEEK19_DEELSIN =
 
 /* ── Die brug na Week 20 ──
  *
- * `null` totdat Dewald Week 20 stuur. 'n Brug wat 'n titel VOORSPEL, is 'n
- * belofte wat ons nie kan hou nie. Sien CLAUDE.md se "Om 'n WEEK by te voeg". */
-export const WEEK19_VOLGENDE = null
+ * Dewald het Week 20 op 27 Desember 2026 gestuur. Die titel is Week 20 se
+ * egte titel (die toets eis dit), en die lyf is sy eie "BEGIN VAN DIE WEEK". */
+export const WEEK19_VOLGENDE = {
+  week: 20,
+  titel: 'Twaalf jaar en niks het beter geword nie',
+  lyf: 'Wanneer jy lank swaarkry, kan dit moeilik word om aan te hou hoop. '
+     + 'Hierdie week leer ons meer oor Jesus se hart deur die verhaal van ’n vrou wat twaalf jaar lank gely het.',
+}
 
 export function blokkeVirDag19(n) {
   const dag = WEEK19_DAE.find(d => d.n === n)

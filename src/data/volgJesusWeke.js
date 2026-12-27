@@ -1083,4 +1083,55 @@ export const WEKE = {
       'Moenie belowe dat Jesus altyd ons hulpbronne op dieselfde manier sal vermenigvuldig nie.\n\nMoenie sê die brood het spesifiek “in die dissipels se hande” vermenigvuldig nie. Johannes sê dit nie.\n\nHou die groep by wat die teks wel wys:\n\nDie behoefte is groot.\nWat beskikbaar is, lyk klein.\nJesus weet wat Hy gaan doen.\nJesus voorsien.\nDie mense eet genoeg.\nDaar bly twaalf mandjies oor.',
     pastoraleRisiko: 'laag',
   },
+  20: {
+    weeknommer: 20,
+    titel: 'Twaalf jaar en niks het beter geword nie',
+    doel:
+      'Om Jesus se liefde te vertrou, selfs wanneer ons al lank swaarkry en ons omstandighede nog nie verander het nie.',
+    weekKern:
+      'VIR JESUS IS JY NIE NET NOG ’N PROBLEEM IN ’N SKARE NIE.',
+    openingskerm:
+      'Wanneer jy lank swaarkry, kan dit moeilik word om aan te hou hoop. '
+      + 'Hierdie week leer ons meer oor Jesus se hart deur die verhaal van ’n vrou wat twaalf jaar lank gely het.',
+    primereSkrif: 'Markus 5:25–34',
+    ondersteunendeSkrif: '',
+    videoId: '',
+    stemboodskapUrl: '',
+    /* Sien Week 5 tot 19 se noot. Dewald: "Daar is geen stemnota, klankspeler,
+       speelknoppie of tydsduur in Week 20 nie." */
+    geskreweBoodskap: true,
+    kernwaarheid:
+      'VIR JESUS IS JY NIE NET NOG ’N PROBLEEM IN ’N SKARE NIE.',
+    eenSin:
+      'Jou omstandighede bepaal nie hoeveel God jou liefhet nie.',
+    privaatRefleksie:
+      'Het die dinge waarmee ek al lank sukkel, verander hoe ek oor God se liefde vir my dink?',
+    gehoorsaamheidStap:
+      'Bring dit waarmee jy sukkel weer in gebed na God toe. Moenie bang wees om ook iemand wat jy vertrou, vir hulp te vra nie.',
+    gebed:
+      'Vader, U weet waarmee elkeen van ons sukkel en hoe lank ons reeds wag. Gee ons nuwe moed en help ons om U liefde te vertrou, selfs wanneer ons omstandighede moeilik is. Leer ons ook om raak te sien wanneer ander mense ons ondersteuning nodig het. Amen.',
+    wallpaper: '',
+    wallpaperDag1: '',
+    moreTeaser:
+      'Môre: Wanneer jy moeg word om te hoop',
+    dag1Titel: 'Twaalf jaar en niks het beter geword nie',
+    dag2Titel: 'Wanneer jy moeg word om te hoop',
+    dag3Titel: 'Wanneer ander antwoorde kry en jy nog wag',
+    dag4Titel: 'Jy is steeds God se kind',
+    dag5Titel: 'Hou aan om na Jesus toe te kom',
+    groepVraag1:
+      'Wat tref jou die meeste van die manier waarop Jesus hierdie vrou behandel?',
+    groepVraag2:
+      'Waarom kan dit moeilik wees om God se liefde te vertrou wanneer ons lank swaarkry?',
+    groepVraag3:
+      'Wat leer die woord “Dogter” ons oor Jesus se hart?',
+    groepVraag4:
+      'Hoe kan ons iemand ondersteun wat moedeloos geword het?',
+    /* Dewald se "VIR DIE GROEPLEIER": HOOFPUNT, en BELANGRIK. */
+    fasiliteerderHoofpunt:
+      'Week 20 gaan oor Jesus se hart vir mense wat lank swaarkry.\n\nHelp die groep om die volgende drie waarhede te verstaan:\n\nJesus sien elke mens tussen die skare raak.\nHy neem die vrou se nood ernstig op en behandel haar met liefde en respek.\nHy spreek haar as “Dogter” aan.',
+    fasiliteerderGrens:
+      'Moenie hierdie verhaal gebruik om mense te leer dat almal wat genoeg geloof het, onmiddellik genees sal word nie.\n\nMoet ook nie mense laat dink dat hulle lank swaarkry omdat hulle nie genoeg geloof het nie.\n\nDie vrou se toestand het haar volgens die wet onrein gemaak. Dit beteken nie dat haar siekte die gevolg van haar eie sonde was nie.\n\nDie doel van hierdie week is dat mense Jesus se hart beter sal leer ken en Sy liefde sal bly vertrou, selfs wanneer hulle nog swaarkry.',
+    pastoraleRisiko: 'medium',
+  },
 }
