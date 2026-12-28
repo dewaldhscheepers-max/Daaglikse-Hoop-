@@ -21,6 +21,8 @@ import { reekseUit, stelReeksGelyk } from '../data/reekse'
    ses uur wag voordat die app dit kan adverteer nie. */
 import { vergeetBoeke } from '../data/eboekLys'
 import { lengteVan } from '../utils/klankLengte'
+import { klankNaam } from '../data/klankAflaai'
+import { isInheemseApp, laaiPdfAf } from '../data/inheemsBrug'
 
 function plaaslikeDatum() {
   const d = new Date()
@@ -115,6 +117,8 @@ export default function Admin({ onClose }) {
   const [klankBesig,  setKlankBesig]  = useState(null)
   const [klankPers,   setKlankPers]   = useState(0)
   const [klankKlaar,  setKlankKlaar]  = useState(null)
+  const [aflaaiBesig, setAflaaiBesig] = useState(null)
+  const [aflaaiOop,   setAflaaiOop]   = useState(null)   // nota-id: wys die oop-skakel
   const klankInputRef = useRef(null)
 
   /* Die vers by 'n BESTAANDE nota — sien beginVers/stoorVers. */
@@ -1073,6 +1077,42 @@ export default function Admin({ onClose }) {
     setKlankBesig(null); setKlankTarget(null)
   }
 
+  /* ⬇ Laai die stemboodskap af — om te redigeer en met 🎙 ↻ terug te sit.
+   * In die app: die foon self laai na Downloads (geen CORS nie). In 'n
+   * blaaier: haal die lêer as 'n blob en stoor hom onder die nota se TITEL.
+   * Laat Storage dit nie toe nie (CORS), verskyn 'n SKAKEL onder die nota wat
+   * die klank in 'n nuwe oortjie oopmaak (daar is ⋮ → Aflaai). 'n Skakel en
+   * nie `window.open` nie: ná die mislukte haal is die tik se toestemming weg
+   * en die blaaier blokkeer 'n nuwe venster. Nooit 'n knoppie wat niks doen nie. */
+  async function laaiKlankAf(note) {
+    if (!note?.audioUrl) { alert('Hierdie nota het geen klanklêer nie.'); return }
+    const naam = klankNaam(note)
+    setAflaaiBesig(note.id); setAflaaiOop(null)
+    try {
+      if (isInheemseApp()) {
+        const r = await laaiPdfAf(note.audioUrl, naam)
+        if (r.ok) { alert(r.gestoor ? `Gestoor in ${r.plek}:\n${naam}` : 'Afgelaai.'); return }
+      } else {
+        const ac = new AbortController()
+        const klok = setTimeout(() => ac.abort(), 60000)
+        try {
+          const res = await fetch(note.audioUrl, { signal: ac.signal })
+          if (!res.ok) throw new Error(String(res.status))
+          const blob = await res.blob()
+          const adres = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = adres; a.download = naam; a.style.display = 'none'
+          document.body.appendChild(a); a.click(); a.remove()
+          setTimeout(() => URL.revokeObjectURL(adres), 60000)
+          return
+        } finally { clearTimeout(klok) }
+      }
+    } catch (err) { console.warn('Klank-aflaai:', err) }
+    finally { setAflaaiBesig(null) }
+    // Terugval: 'n skakel na die lêer self.
+    setAflaaiOop(note.id)
+  }
+
   // ── Upload wallpaper for a voice note ──
   function triggerWpUpload(note) { setWpTarget(note); wpInputRef.current?.click() }
 
@@ -1291,7 +1331,7 @@ export default function Admin({ onClose }) {
                 {notesLoading ? <div className="admin-loading">Laai notas...</div>
                   : notes.map(note => (
                     <div key={note.id}>
-                    <div className="admin-note-row">
+                    <div className="admin-note-row admin-nota-ry">
                       <div className="admin-note-info">
                         <div className="admin-note-title">{note.title}</div>
                         <div className="admin-note-meta">
@@ -1306,7 +1346,7 @@ export default function Admin({ onClose }) {
                           <button className="admin-delete-no" onClick={() => setDeleteConfirm(null)}>Nee</button>
                         </div>
                       ) : (
-                        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        <div className="admin-nota-knoppies">
                           {/* Die vers BY 'n nota wat reeds opgelaai is. Dit was
                               nie moontlik nie: `handleSave` eis 'n oudiolêer,
                               dus was 'n vers wat by die oplaai vergeet is, vir
@@ -1339,10 +1379,28 @@ export default function Admin({ onClose }) {
                             {klankBesig === note.id ? `🎙 ${klankPers}%`
                              : klankKlaar === note.id ? '✅' : '🎙 ↻'}
                           </button>
+                          <button
+                            className="admin-pdf-btn"
+                            onClick={() => laaiKlankAf(note)}
+                            disabled={aflaaiBesig === note.id}
+                            title="Laai die stemboodskap af"
+                          >
+                            {aflaaiBesig === note.id ? '⬇ …' : '⬇'}
+                          </button>
                           <button className="admin-delete-btn" onClick={() => setDeleteConfirm(note.id)}>🗑</button>
                         </div>
                       )}
                     </div>
+
+                    {aflaaiOop === note.id && (
+                      <div className="admin-aflaai-oop">
+                        <a href={note.audioUrl} target="_blank" rel="noopener noreferrer" download={klankNaam(note)}
+                          onClick={() => setTimeout(() => setAflaaiOop(null), 500)}>
+                          ⬇ Tik hier om die klank oop te maak
+                        </a>
+                        <span>Druk dan ⋮ (of hou die speler in) → <b>Aflaai</b>.</span>
+                      </div>
+                    )}
 
                     {versTarget === note.id && (
                       <div className="admin-vers-blok">

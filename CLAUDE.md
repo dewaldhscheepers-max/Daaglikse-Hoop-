@@ -125,6 +125,7 @@ node api/_wallpaper.toets.mjs                 # die wallpaper-proxy se hekke, 34
 node api/_telSorg.toets.mjs                   # die Sorg-trechter se drie getalle, 29 toetse
 node src/data/kasBesluit.toets.mjs            # wat die diensketter mag kas, 71 toetse
 node src/data/herlaaiBesluit.toets.mjs        # wanneer 'n nuwe weergawe mag land — nooit by 'n EERSTE installasie, 22
+node src/data/klankAflaai.toets.mjs           # die ⬇ by elke nota in die admin: lêernaam uit die titel, 12 toetse
 node src/data/youtubeId.toets.mjs             # die video-skakel wat geplak word, 39 toetse
 node src/data/videoBron.toets.mjs             # Bid Saam se videogebed: YouTube OF TikTok, 18 toetse
 node src/data/tiktokId.toets.mjs              # die TikTok-skakel wat geplak word, 101 toetse
@@ -349,6 +350,15 @@ gedeelde `/hoop/<id>`-skakel. Die 🎙 ↻-knoppie by elke nota (`vervangKlank` 
   anders hoor wie dit gestoor het, die foutiewe opname.
 
 Blaaiertoets: `kykKlankVervang.mjs` (vals `firebase/storage` in `vals/`).
+
+**⬇ laai 'n nota se klank AF** (Dewald, 28 Desember 2026: om ou reeks-opnames
+te redigeer en terug te sit). Die lêer kry die nota se datum en TITEL as naam
+(`klankNaam` in `src/data/klankAflaai.js`) en die uitbreiding uit die
+Storage-pad. In die app laai die foon self na Downloads (`laaiPdfAf`); in 'n
+blaaier word dit as blob gehaal. Mag die blaaier nie (Storage se CORS), kom
+daar 'n SKAKEL onder die nota — nie `window.open` nie, want ná die mislukte
+haal blokkeer die blaaier 'n nuwe venster. Die redigeerde lêer gaan terug met
+🎙 ↻, nie met 🗑 en 'n nuwe nota nie. Blaaiertoets: `kykKlankAflaai.mjs`.
 
 ### Die speelbalkie onderaan
 

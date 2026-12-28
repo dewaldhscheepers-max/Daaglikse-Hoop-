@@ -627,3 +627,17 @@
 .ag-fout { color: #9b2c2c; }
 .ag-boodskap { color: #2f6b3a; font-weight: 600; }
 .ag-weg { margin-top: 12px; }
+
+/* ⬇ — die terugval wanneer die blaaier die klank nie self mag haal nie. */
+.admin-aflaai-oop { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: #FFF6E0; border: 1px solid #E8C873; font-size: 14px; line-height: 1.45; color: #3A2A00; }
+.admin-aflaai-oop a { display: block; font-weight: 700; color: #7A4F00; margin-bottom: 4px; }
+
+/* Die notas-lys: vyf knoppies langs 'n titel het die titel tot "Gejaagd…"
+   gesny, en dan kry 'n mens nie die ou reeks se notas nie. Die titel kry die
+   hele breedte en mag breek; die knoppies staan in 'n ry daaronder. */
+.admin-nota-ry { flex-wrap: wrap; row-gap: 8px; }
+.admin-nota-ry .admin-note-info { flex: 1 1 100%; }
+.admin-nota-ry .admin-note-title,
+.admin-nota-ry .admin-note-meta { white-space: normal; overflow: visible; text-overflow: clip; }
+.admin-nota-knoppies { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.admin-nota-ry .admin-delete-confirm { margin-left: 0; }
