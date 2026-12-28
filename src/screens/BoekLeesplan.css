@@ -102,3 +102,60 @@
   font-size: 14px;
   text-decoration: underline;
 }
+
+/* ── Jesus en die oorlog om jou geestesgesondheid: die uitleg wat Dewald se
+   pakket per paragraaf merk. Net kleur, rande en spasie — geen transform,
+   geen filter. */
+.bp-subtitel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.bp-aanhaling {
+  border-left: 3px solid #3F7A72;
+  padding-left: 14px;
+  font-style: italic;
+  color: var(--text);
+}
+.bp-kern {
+  font-weight: 700;
+  color: var(--text);
+}
+.bp-bid-saam { background: #EEF4F2; margin-top: 12px; }
+
+.bp-nood,
+.bp-krisis {
+  border: 2px solid #B4483C;
+  background: #FBEDEA;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  color: #5A1F18;
+}
+.bp-nood p,
+.bp-krisis p { margin: 0 0 6px; line-height: 1.6; }
+.bp-nood p:last-child,
+.bp-krisis p:last-child { margin-bottom: 0; }
+.bp-nood .bp-tel,
+.bp-krisis .bp-tel { color: #8E2A1F; font-size: 1.1em; }
+.bp-krisis { margin: 0 16px 14px; font-size: 15px; }
+.dvv-day-body .bp-krisis { margin: 0 0 14px; }
+.bp-krisis-kop {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.bp-vir-jou { margin: 0 16px 14px; }
+
+.bp-erkenning {
+  margin: 20px 16px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-align: center;
+}

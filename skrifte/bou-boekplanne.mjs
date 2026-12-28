@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Bou die e-boeke se leesplanne uit Dewald se bronpakket.
  *
- *   node skrifte/bou-boekplanne.mjs <pad na planskema.json> [ekstra-plan.json …]
+ *   node skrifte/bou-boekplanne.mjs <pad na planskema.json> [ekstra-plan.json | pakket.json | aanvulling.json …]
  *
  * 'n EKSTRA plan is een plan in dieselfde vorm as die pakket s'n
  * ({key, title, days}), gebou uit 'n e-boek se PDF wat nie in die pakket was
@@ -25,7 +25,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { BOEK_PLANNE, DEEL_GROOTTE, skoonTeks, ongeldigeOpmaak } from '../src/data/boekPlanne.js'
+import { BOEK_PLANNE, DEEL_GROOTTE, STYLE, skoonTeks, ongeldigeOpmaak, verdeelGebed } from '../src/data/boekPlanne.js'
 
 const bron = process.argv[2]
 if (!bron) {
@@ -34,8 +34,21 @@ if (!bron) {
 }
 
 const skema  = JSON.parse(fs.readFileSync(bron, 'utf8'))
-for (const ekstra of process.argv.slice(3)) skema.plans.push(JSON.parse(fs.readFileSync(ekstra, 'utf8')))
+/* 'n Ekstra lêer is een van drie dinge: 'n pakket met `plans` (die 23 dae van
+   Jesus en die oorlog om jou geestesgesondheid, 28 Desember 2026), een plan
+   met `days`, of 'n AANVULLING by 'n plan (`key` + `paragraphStyles`/
+   `support`/`introduction`/`closing`) — die uitleg wat nie in die dae staan nie. */
+const aanvul = new Map()
+for (const ekstra of process.argv.slice(3)) {
+  const j = JSON.parse(fs.readFileSync(ekstra, 'utf8').replace(/^\uFEFF/, ''))
+  if (Array.isArray(j.plans)) skema.plans.push(...j.plans)
+  else if (Array.isArray(j.days)) skema.plans.push(j)
+  else if (j.key) aanvul.set(j.key, j)
+  else { console.error(`${ekstra}: geen plans, days of key nie`); process.exit(1) }
+}
 const perKey = new Map(skema.plans.map(p => [p.key, p]))
+const TEL_ADRES = /^tel:(\+?\d{6,15})(?:\?.*)?$/
+const skoonLys = l => (Array.isArray(l) ? l : []).map(skoonTeks).filter(Boolean)
 const uit    = path.resolve('public/leesplanne')
 const foute  = []
 const lêers  = new Map()
@@ -62,9 +75,41 @@ for (const plan of BOEK_PLANNE) {
     }
   })
 
+  const a = aanvul.get(plan.skemaKey) || null
+  let ekstraIndeks = {}
+  if (a) {
+    const stye = a.paragraphStyles || {}
+    for (const id of Object.keys(stye)) if (!ids.has(id)) foute.push(`${plan.id}: styl vir onbekende dag '${id}'`)
+    dae.forEach(d => {
+      const n = skoonTeks(d.body).split(/\n{2,}/).length
+      for (const [i, st] of Object.entries(stye[d.id] || {})) {
+        if (!STYLE.includes(st)) foute.push(`${plan.id} dag ${d.day}: onbekende styl '${st}'`)
+        if (!(Number(i) >= 0 && Number(i) < n)) foute.push(`${plan.id} dag ${d.day}: styl op paragraaf ${i}, maar daar is ${n}`)
+      }
+      const g = verdeelGebed(d.prayer)
+      if (!g.bidSaam) foute.push(`${plan.id} dag ${d.day}: geen los reël BID SAAM in die gebed nie`)
+    })
+    const k = a.support || null
+    const tel = k && String(k.href || '').match(TEL_ADRES)
+    if (k && !tel) foute.push(`${plan.id}: krisislyn se skakel is nie 'n tel:-adres nie`)
+    for (const t of [...(a.introduction || []), ...(a.closing || []), a.attribution, k?.message, k?.label, k?.phone]) {
+      const sleg = ongeldigeOpmaak(t)
+      if (sleg) foute.push(`${plan.id} aanvulling: opmaak ${sleg}`)
+    }
+    ekstraIndeks = {
+      ...(a.subtitle ? { subtitel: skoonTeks(a.subtitle) } : {}),
+      ...(p.method ? { metode: skoonTeks(p.method) } : {}),
+      ...(skoonLys(a.introduction).length ? { inleiding: skoonLys(a.introduction) } : {}),
+      ...(skoonLys(a.closing).length ? { slot: skoonLys(a.closing) } : {}),
+      ...(a.attribution ? { erkenning: skoonTeks(a.attribution) } : {}),
+      ...(tel ? { krisis: { boodskap: skoonTeks(k.message), etiket: skoonTeks(k.label), nommer: skoonTeks(k.phone), tel: `tel:${tel[1]}` } } : {}),
+    }
+  }
+
   const indeks = {
     id:     plan.id,
     titel:  p.title,
+    ...ekstraIndeks,
     totaal: dae.length,
     deel:   DEEL_GROOTTE,
     dae:    dae.map(d => ({
@@ -85,8 +130,10 @@ for (const plan of BOEK_PLANNE) {
       id:     d.id,
       inhoud: skoonTeks(d.body),
       ...(skoonTeks(d.question) ? { vraag: skoonTeks(d.question) } : {}),
-      ...(skoonTeks(d.prayer)   ? { gebed: skoonTeks(d.prayer) } : {}),
+      ...(a ? (({ gebed, bidSaam }) => ({ gebed, bidSaam }))(verdeelGebed(d.prayer))
+            : skoonTeks(d.prayer) ? { gebed: skoonTeks(d.prayer) } : {}),
       ...(d.koppe?.length       ? { koppe: d.koppe } : {}),
+      ...(a?.paragraphStyles?.[d.id] ? { stye: a.paragraphStyles[d.id] } : {}),
     }))
     lêers.set(`${plan.id}-${n}.json`, stuk)
   }

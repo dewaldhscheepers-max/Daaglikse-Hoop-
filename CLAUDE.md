@@ -87,7 +87,7 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
-node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 3985 toetse
+node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4179 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
 node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (ook die ou /go/-vorm), 17 toetse
@@ -642,6 +642,22 @@ pakket self is PRIVAAT en staan nie in die kodebasis nie — net wat
   die inskrywing skrap is NIE genoeg nie: sy Firestore-dokument bestaan nog en
   sou as 'n nuwe opgelaaide boek terugkom. Die dokument, die PDF en Vredepad
   se beloningslys (moenie aan raak nie) is nie aangeraak nie.
+
+* **Jesus en die oorlog om jou geestesgesondheid** (28 Desember 2026, 'n
+  tweede pakket, *Daaglikse-Hoop-Leesplan-23-Dae-Claude.zip*, ook PRIVAAT):
+  23 dae, BO-AAN die boek-planne. Die pakket dra 'n AANVULLING
+  (`aanvullings.json`) wat die bouskrif as ekstra lêer neem — die volle bou is
+  nou `node skrifte/bou-boekplanne.mjs <eerste planskema> <verander_plan.json>
+  <23-dae planskema> <aanvullings.json>`; die skrif vee die gids skoon, dus
+  moet AL die bronne saam. Met 'n aanvulling dra elke dag `stye` (per
+  paragraaf: heading/quote/emphasis/urgent/helpline — dan word NIKS met
+  `isKop` geraai nie) en die gebed in twee (`gebed` = "My gebed vir jou",
+  `bidSaam` = "Bid saam", gesny by die los reël BID SAAM); die indeks dra
+  "Vir jou", "Ná die 23 dae" (op Dag 23), die Skriferkenning en die
+  krisislyn. "Hulp in 'n krisis" staan op die oorsig en bo-aan Dag 7, 19 en
+  23 (`krisisDae`), en Dag 23 se `urgent` + `helpline` is EEN noodblok binne
+  die dagstuk. Die erkenning is die 1983-vertaling se — Dewald moet besluit
+  of dit saam met die GAB-besluit hierbo pas. Blaaiertoets: `kykGees.mjs`.
 
 Blaaiertoets: `kykBoekPlanne.mjs` (54 metings: die lys, Dag 1/middel/laaste,
 groot teks, merk en hervat, die slotskerm, Bid Nou op 320px, die belskakel,

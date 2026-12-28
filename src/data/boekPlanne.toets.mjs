@@ -11,6 +11,7 @@ import {
   BOEK_PLANNE, DEEL_GROOTTE, kryPlan, sleutels, asKaart, deelVan, deelPad,
   skoonTeks, ongeldigeOpmaak, stukke, isKop, paragrawe, sonderTitel,
   gebedeAsPlan, voortgaanDag, dagVanJaar, grootteVan, GROOTTES,
+  blokke, verdeelGebed,
 } from './boekPlanne.js'
 
 let reg = 0, val = 0
@@ -22,8 +23,12 @@ function is(naam, kry, wag) {
 const waar = (n, k) => is(n, !!k, true)
 
 /* ── Die katalogus ── */
-is('14 planne', BOEK_PLANNE.length, 14)
-is('geen dubbele id', new Set(BOEK_PLANNE.map(p => p.id)).size, 14)
+is('15 planne', BOEK_PLANNE.length, 15)
+is('geen dubbele id', new Set(BOEK_PLANNE.map(p => p.id)).size, 15)
+is('Geestesgesondheid staan BO (die nuutste boek, 28 Des 2026)', BOEK_PLANNE[0].id, 'geestesgesondheid')
+is('Geestesgesondheid: 23 dae', kryPlan('geestesgesondheid').total, 23)
+is('Geestesgesondheid: krisishulp bo-aan Dag 7, 19 en 23', kryPlan('geestesgesondheid').krisisDae, [7, 19, 23])
+is('Geestesgesondheid se kaart', asKaart(kryPlan('geestesgesondheid')).meta, '23 dae · gratis')
 is('Die Duiwel is n Leuenaar het GEEN plan nie (Dewald, 26 Des 2026)', BOEK_PLANNE.some(p => /duiwel/.test(p.id + p.boekId)), false)
 is('Verander Jou Hart: 5 dae', kryPlan('verander-jou-hart').total, 5)
 is('paragrawe: eie koppe', paragrawe('Gewone opskrif\n\nTeks hier.', ['Gewone opskrif']).map(p => p.kop), [true, false])
@@ -77,6 +82,21 @@ is('nie kop: gewone kort reël', isKop('Ek is bang'), false)
 is('nie kop: AMEN.', isKop('AMEN.'), false)
 is('nie kop: twee reëls', isKop('EEN\nTWEE'), false)
 is('paragrawe', paragrawe('Gebed\n\nHere, help my.').map(p => p.kop), [true, false])
+
+/* ── Stye en die gebed in twee (Geestesgesondheid) ── */
+{
+  const pp = paragrawe('Opskrif\n\nAanhaling\n\nKern\n\nDRINGEND\n\nLyn [0800 567 567](tel:+27800567567)\n\nGEWOON IN HOOFLETTERS',
+    null, { 0: 'heading', 1: 'quote', 2: 'emphasis', 3: 'urgent', 4: 'helpline', 9: 'quote' })
+  is('stye: styl per paragraaf', pp.map(p => p.styl), ['heading', 'quote', 'emphasis', 'urgent', 'helpline', null])
+  is('stye: net heading is kop — niks word geraai nie', pp.map(p => p.kop), [true, false, false, false, false, false])
+  const b = blokke(pp)
+  is('blokke: urgent + helpline is EEN noodblok', b.map(x => x.soort), ['para', 'para', 'para', 'nood', 'para'])
+  is('blokke: die noodblok dra die belskakel', b[3].dele[1].stukke[1].tel, 'tel:+27800567567')
+  is('stye: onbekende styl is gewone teks', paragrawe('a', null, { 0: 'boos' })[0].styl, null)
+  is('verdeelGebed', verdeelGebed('Vader, ek bid vir jou.\n\nAmen.\n\nBID SAAM\n\nVader, help my.'),
+    { gebed: 'Vader, ek bid vir jou.\n\nAmen.', bidSaam: 'Vader, help my.' })
+  is('verdeelGebed sonder BID SAAM', verdeelGebed('Vader.'), { gebed: 'Vader.', bidSaam: '' })
+}
 
 /* ── BID NOU ── */
 is('titel af', sonderTitel('Ek is bang', 'Ek is bang Hemelse Vader'), 'Hemelse Vader')
@@ -154,6 +174,28 @@ if (!existsSync(DIR)) {
     }
     is(`${p.id}: unieke dag-id's`, ids.size, p.total)
   }
+  /* Geestesgesondheid: die uitleg uit die pakket se aanvullings. */
+  {
+    const ix = JSON.parse(readFileSync(new URL('geestesgesondheid.json', DIR), 'utf8'))
+    const dae = JSON.parse(readFileSync(new URL('geestesgesondheid-1.json', DIR), 'utf8'))
+    is('GG: krisislyn se nommer', ix.krisis?.nommer, '0800 567 567')
+    is('GG: krisislyn se skakel (sonder navraag)', ix.krisis?.tel, 'tel:+27800567567')
+    waar('GG: krisisboodskap', /seermaak/.test(ix.krisis?.boodskap || ''))
+    is('GG: Vir jou — 5 paragrawe', ix.inleiding?.length, 5)
+    is('GG: Ná die 23 dae eindig op “Vader.”', ix.slot?.at(-1), '“Vader.”')
+    waar('GG: Skriferkenning', /1983/.test(ix.erkenning || ''))
+    is('GG: dag-id\'s', dae.map(d => d.id), Array.from({ length: 23 }, (_, i) => `geestesgesondheid-${String(i + 1).padStart(3, '0')}`))
+    waar('GG: elke dag het My gebed vir jou EN Bid saam', dae.every(d => d.gebed && d.bidSaam && !/BID SAAM/.test(d.gebed + d.bidSaam)))
+    waar('GG: elke dag het stye', dae.every(d => d.stye && Object.keys(d.stye).length))
+    waar('GG: elke dag het Dink hieroor', dae.every(d => d.vraag))
+    waar('GG: elke styl val op \'n bestaande paragraaf', dae.every(d => Object.keys(d.stye).every(i => +i < d.inhoud.split(/\n{2,}/).length)))
+    const d23 = blokke(paragrawe(dae[22].inhoud, null, dae[22].stye))
+    const nood = d23.filter(x => x.soort === 'nood')
+    is('GG Dag 23: een noodblok binne die dagstuk', nood.length, 1)
+    is('GG Dag 23: die noodblok bel 0800 567 567', nood[0]?.dele.flatMap(p => p.stukke).find(s => s.tel)?.teks, '0800 567 567')
+    is('GG: geen ander dag het \'n belskakel nie', dae.filter(d => /\(tel:/.test(d.inhoud)).map(d => d.dag), [23])
+  }
+
   const ekstra = [...lêers].filter(n => !verwag.has(n))
   is('geen vreemde lêers in public/leesplanne/', ekstra, [])
 }

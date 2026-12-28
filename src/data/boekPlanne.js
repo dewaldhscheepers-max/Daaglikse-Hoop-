@@ -21,6 +21,16 @@ export const DEEL_GROOTTE = 31
    globale "e-boeke gegee"-getal optel — geen telling per boek of per mens. */
 export const BOEK_PLANNE = [
   {
+    id: 'geestesgesondheid', skemaKey: 'geestesgesondheid', bron: 'plan', total: 23,
+    titel: 'Jesus en die oorlog om jou geestesgesondheid',
+    desc: 'Wat doen jy as jy klaar gebid het, maar jou gedagtes steeds maal? Lees hoe Jesus met mense in nood omgegaan het en probeer elke dag een praktiese stap.',
+    icon: 'mind', tint: '#E6F0EE', stroke: '#3F7A72',
+    boekId: 'jesus-en-die-oorlog-om-jou-geestesgesondheid-1798438725857',
+    /* "Hulp in 'n krisis" bo-aan hierdie dae (Dag 7 indringende gedagtes,
+       Dag 19 depressie, Dag 23 selfdoodgedagtes), en altyd op die oorsig. */
+    krisisDae: [7, 19, 23],
+  },
+  {
     id: 'hierdie-is-jou-boodskap', skemaKey: 'hierdie', bron: 'plan', total: 12,
     titel: 'Hierdie is jou boodskap',
     desc: 'Twaalf boodskappe uit die Bybel oor wag, verraad, geloof en die moed om weer te begin.',
@@ -214,14 +224,50 @@ export function isKop(para) {
 }
 
 /* `koppe`: paragrawe wat die dag self as opskrifte merk (Verander Jou Hart se
-   opskrifte is in gewone kas, dus kan `isKop` hulle nie raai nie). */
-export function paragrawe(teks, koppe) {
+   opskrifte is in gewone kas, dus kan `isKop` hulle nie raai nie).
+
+   `stye`: { <paragraafnommer vanaf 0>: 'heading' | 'quote' | 'emphasis' |
+   'urgent' | 'helpline' } — Jesus en die oorlog om jou geestesgesondheid
+   (28 Desember 2026) merk elke paragraaf self. Dra 'n dag `stye`, word NIKS
+   geraai nie: 'n paragraaf sonder 'n styl is gewone teks. */
+export const STYLE = ['heading', 'quote', 'emphasis', 'urgent', 'helpline']
+
+export function paragrawe(teks, koppe, stye) {
   const eie = new Set(Array.isArray(koppe) ? koppe : [])
+  const metStye = stye && typeof stye === 'object'
   return skoonTeks(teks)
     .split(/\n{2,}/)
     .map(p => p.trim())
     .filter(Boolean)
-    .map(p => ({ kop: eie.has(p) || isKop(p), stukke: stukke(p) }))
+    .map((p, i) => {
+      if (metStye) {
+        const styl = STYLE.includes(stye[i]) ? stye[i] : null
+        return { kop: styl === 'heading', styl, stukke: stukke(p) }
+      }
+      return { kop: eie.has(p) || isKop(p), stukke: stukke(p) }
+    })
+}
+
+/* Die krisisblok in 'n dag: 'urgent' + 'helpline' wat langs mekaar staan,
+   word EEN blok. Gee 'n lys van { soort: 'para', p } | { soort: 'nood', dele }. */
+export function blokke(paras) {
+  const uit = []
+  for (const p of paras) {
+    const nood = p.styl === 'urgent' || p.styl === 'helpline'
+    const laaste = uit[uit.length - 1]
+    if (nood && laaste?.soort === 'nood') laaste.dele.push(p)
+    else uit.push(nood ? { soort: 'nood', dele: [p] } : { soort: 'para', p })
+  }
+  return uit
+}
+
+/* 'n Gebed met 'n los reël "BID SAAM": die eerste deel is Dewald se gebed vir
+   die leser, die res die woorde waarmee die leser self kan begin. */
+export function verdeelGebed(t) {
+  const s = skoonTeks(t)
+  const m = s.split(/\n{2,}BID SAAM\n{2,}/)
+  if (m.length !== 2) return { gebed: s, bidSaam: '' }
+  return { gebed: m[0].trim(), bidSaam: m[1].trim() }
 }
 
 /* ── BID NOU ──
