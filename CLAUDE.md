@@ -87,7 +87,7 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
-node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4179 toetse
+node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4262 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
 node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (ook die ou /go/-vorm), 17 toetse
@@ -668,6 +668,27 @@ pakket self is PRIVAAT en staan nie in die kodebasis nie — net wat
   23 (`krisisDae`), en Dag 23 se `urgent` + `helpline` is EEN noodblok binne
   die dagstuk. Die erkenning is die 1983-vertaling se — Dewald moet besluit
   of dit saam met die GAB-besluit hierbo pas. Blaaiertoets: `kykGees.mjs`.
+
+* **Radikale Dankbaarheid** (29 Desember 2026, 'n derde pakket as TEKS —
+  planskema + aanvullings, PRIVAAT; in die scratchpad se `rd/`): 6 dae, BO-AAN
+  die boek-planne. Die volle bou is nou die vier bronne hierbo plus
+  `<rd planskema.json> <rd aanvullings.json>`. Die aanvulling bring vier nuwe
+  dinge: `prayerHeadings` (die gebed is EEN stuk met 'n opskrif per dag,
+  `gebedKop` — geen BID SAAM-verdeling), `inlineEmphasis` (kursief, `kursief`
+  per paragraaf, `kursiefStukke`; die bouskrif weier 'n reeks wat nie op die
+  skoon en die rou paragraaf dieselfde woord gee nie), `readings` (`lees`:
+  knoppies wat die app se EIE Bybel oopmaak — die GAB — nie die pakket se
+  bible.com-skakels nie) en `shareText` (`deel`: "Deel hierdie gedagte", met
+  die skrywer, reeks, dag en `/go`). Die katalogus dra `inleidingKop: 'Voor jy
+  begin'`, `slot: 'klaar'` (die slot eers op die klaar-skerm en die oorsig ná
+  voltooiing, nie op Dag 6 nie) en `grootte: 1` (19px tot sy self kies).
+  **Die leesplanne sit nou op z-index 239** (`.dvv-overlay.bp`), en
+  `boekPlan`/`showBybel365` staan ONDER `showBybel` in `oorlegLae` — anders
+  maak die Bybel agter die plan oop en maak 'n terug-druk die PLAN toe. Geen
+  e-boek met hierdie titel in books.js nie, dus is die plan ongekoppel
+  (`boekId` is sy eie sleutel). Die erkenning noem die 1933/1953- en
+  1983-vertalings van die Bybelgenootskap — Dewald moet besluit. Blaaiertoets:
+  `kykRadikale.mjs`.
 
 Blaaiertoets: `kykBoekPlanne.mjs` (54 metings: die lys, Dag 1/middel/laaste,
 groot teks, merk en hervat, die slotskerm, Bid Nou op 320px, die belskakel,

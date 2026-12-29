@@ -11,8 +11,9 @@ import {
   BOEK_PLANNE, DEEL_GROOTTE, kryPlan, sleutels, asKaart, deelVan, deelPad,
   skoonTeks, ongeldigeOpmaak, stukke, isKop, paragrawe, sonderTitel,
   gebedeAsPlan, voortgaanDag, dagVanJaar, grootteVan, GROOTTES,
-  blokke, verdeelGebed,
+  blokke, verdeelGebed, kursiefStukke,
 } from './boekPlanne.js'
+import { ontleedSkrif } from './skrifVerwysing.js'
 
 let reg = 0, val = 0
 function is(naam, kry, wag) {
@@ -23,9 +24,24 @@ function is(naam, kry, wag) {
 const waar = (n, k) => is(n, !!k, true)
 
 /* ── Die katalogus ── */
-is('15 planne', BOEK_PLANNE.length, 15)
-is('geen dubbele id', new Set(BOEK_PLANNE.map(p => p.id)).size, 15)
-is('Geestesgesondheid staan BO (die nuutste boek, 28 Des 2026)', BOEK_PLANNE[0].id, 'geestesgesondheid')
+is('16 planne', BOEK_PLANNE.length, 16)
+is('geen dubbele id', new Set(BOEK_PLANNE.map(p => p.id)).size, 16)
+is('Radikale Dankbaarheid staan BO (die nuutste, 29 Des 2026)', BOEK_PLANNE[0].id, 'radikale-dankbaarheid')
+is('Geestesgesondheid direk daaronder', BOEK_PLANNE[1].id, 'geestesgesondheid')
+is('Radikale Dankbaarheid: 6 dae', kryPlan('radikale-dankbaarheid').total, 6)
+is('Radikale Dankbaarheid se kaart', asKaart(kryPlan('radikale-dankbaarheid')).meta, '6 dae · gratis')
+is('Radikale Dankbaarheid: Voor jy begin', kryPlan('radikale-dankbaarheid').inleidingKop, 'Voor jy begin')
+is('Radikale Dankbaarheid: die slot ná voltooiing', kryPlan('radikale-dankbaarheid').slot, 'klaar')
+is('Radikale Dankbaarheid begin op 19px', GROOTTES[grootteVan(kryPlan('radikale-dankbaarheid').grootte)], 19)
+
+/* ── Kursief ── */
+is('kursief: een woord', kursiefStukke('Die woordjie in maak', [[13, 15]]), [{ teks: 'Die woordjie ' }, { teks: 'in', kursief: true }, { teks: ' maak' }])
+is('kursief: twee reekse, uit volgorde', kursiefStukke('ab cd ef', [[6, 8], [0, 2]]).map(x => !!x.kursief), [true, false, true])
+is('kursief: geen reekse = gewone stukke', kursiefStukke('teks', []), [{ teks: 'teks' }])
+is('kursief: buite die paragraaf word geïgnoreer', kursiefStukke('kort', [[2, 99]]), [{ teks: 'kort' }])
+is('kursief: oorvleuel word geïgnoreer', kursiefStukke('abcdef', [[0, 3], [2, 5]]).filter(x => x.kursief).map(x => x.teks), ['abc'])
+is('kursief: belskakel bly \'n skakel', kursiefStukke('Bel [0800 567 567](tel:+27800567567) nou', [[37, 40]]).map(x => x.tel || (x.kursief ? 'K:' + x.teks : x.teks)), ['Bel ', 'tel:+27800567567', ' ', 'K:nou'])
+is('paragrawe dra kursief na die regte paragraaf', paragrawe('een\n\ntwee drie', null, null, { 1: [[5, 9]] })[1].stukke.find(x => x.kursief)?.teks, 'drie')
 is('Geestesgesondheid: 23 dae', kryPlan('geestesgesondheid').total, 23)
 is('Geestesgesondheid: krisishulp bo-aan Dag 7, 19 en 23', kryPlan('geestesgesondheid').krisisDae, [7, 19, 23])
 is('Geestesgesondheid se kaart', asKaart(kryPlan('geestesgesondheid')).meta, '23 dae · gratis')
@@ -194,6 +210,33 @@ if (!existsSync(DIR)) {
     is('GG Dag 23: een noodblok binne die dagstuk', nood.length, 1)
     is('GG Dag 23: die noodblok bel 0800 567 567', nood[0]?.dele.flatMap(p => p.stukke).find(s => s.tel)?.teks, '0800 567 567')
     is('GG: geen ander dag het \'n belskakel nie', dae.filter(d => /\(tel:/.test(d.inhoud)).map(d => d.dag), [23])
+  }
+
+  /* Radikale Dankbaarheid: die uitleg uit Dewald se aanvullings. */
+  {
+    const ix = JSON.parse(readFileSync(new URL('radikale-dankbaarheid.json', DIR), 'utf8'))
+    const dae = JSON.parse(readFileSync(new URL('radikale-dankbaarheid-1.json', DIR), 'utf8'))
+    is('RD: subtitel', ix.subtitel, 'Ses dae met God')
+    is('RD: skrywer', ix.skrywer, 'Dewald Scheepers')
+    is('RD: Voor jy begin — 2 paragrawe', ix.inleiding?.length, 2)
+    is('RD: die slot — 4 paragrawe', ix.slot?.length, 4)
+    waar('RD: Skriferkenning bly', /Bybelgenootskap/.test(ix.erkenning || ''))
+    is('RD: dag-id\'s', dae.map(d => d.id), Array.from({ length: 6 }, (_, i) => `radikale-dankbaarheid-${String(i + 1).padStart(3, '0')}`))
+    is('RD: gebedsopskrifte', dae.map(d => d.gebedKop), ['Ek bid vir jou', 'Bid saam', 'Bid saam', 'Bid saam', 'Bid saam', 'Bid saam'])
+    waar('RD: een slotgebed per dag, nie verdeel nie', dae.every(d => d.gebed && !d.bidSaam))
+    waar('RD: elke dag het Dink hieroor', dae.every(d => d.vraag))
+    waar('RD: elke dag het \'n deelsin', dae.every(d => d.deel && d.deel.length < 200))
+    waar('RD: elke dag het stye', dae.every(d => d.stye && Object.keys(d.stye).length))
+    is('RD: Dag 2 lees ook Kolossense 2:7', dae[1].lees, ['Habakuk 1:2–3', 'Habakuk 3:17–18', 'Kolossense 2:7'])
+    waar('RD: elke verwysing maak die Bybel oop', dae.every(d => d.lees?.length && d.lees.every(r => ontleedSkrif(r))))
+    waar('RD: geen bible.com-skakel in die lêers nie', !JSON.stringify([ix, dae]).includes('bible.com'))
+    const kurs = (n, i) => paragrawe(dae[n].inhoud, null, dae[n].stye, dae[n].kursief)[i].stukke.filter(x => x.kursief).map(x => x.teks)
+    is('RD Dag 1: kursief "in"', kurs(0, 7), ['in'])
+    is('RD Dag 1: kursief "vir" en "in"', kurs(0, 8), ['vir', 'in'])
+    is('RD Dag 2: kursief "nogtans"', kurs(1, 11), ['nogtans'])
+    is('RD Dag 6: kursief "in"', kurs(5, 13), ['in'])
+    waar('RD: enkel reëlbreuke bly in die teks', dae.some(d => /[^\n]\n[^\n]/.test(d.inhoud)))
+    is('RD Dag 1: 16 paragrawe', paragrawe(dae[0].inhoud).length, 16)
   }
 
   const ekstra = [...lêers].filter(n => !verwag.has(n))

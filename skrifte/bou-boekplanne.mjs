@@ -26,6 +26,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { BOEK_PLANNE, DEEL_GROOTTE, STYLE, skoonTeks, ongeldigeOpmaak, verdeelGebed } from '../src/data/boekPlanne.js'
+import { ontleedSkrif } from '../src/data/skrifVerwysing.js'
 
 const bron = process.argv[2]
 if (!bron) {
@@ -86,18 +87,43 @@ for (const plan of BOEK_PLANNE) {
         if (!STYLE.includes(st)) foute.push(`${plan.id} dag ${d.day}: onbekende styl '${st}'`)
         if (!(Number(i) >= 0 && Number(i) < n)) foute.push(`${plan.id} dag ${d.day}: styl op paragraaf ${i}, maar daar is ${n}`)
       }
-      const g = verdeelGebed(d.prayer)
-      if (!g.bidSaam) foute.push(`${plan.id} dag ${d.day}: geen los reël BID SAAM in die gebed nie`)
+      /* Radikale Dankbaarheid (29 Desember 2026) dra die gebed se opskrif per
+         dag in `prayerHeadings`; dan is die gebed EEN stuk en daar is geen
+         los reël BID SAAM nie. */
+      if (a.prayerHeadings) {
+        if (!String(a.prayerHeadings[d.id] || '').trim()) foute.push(`${plan.id} dag ${d.day}: geen gebedsopskrif`)
+      } else if (!verdeelGebed(d.prayer).bidSaam) {
+        foute.push(`${plan.id} dag ${d.day}: geen los reël BID SAAM in die gebed nie`)
+      }
+      /* Kursief: { paragraaf: [{start, end}] }, begin ingesluit, einde nie.
+         Die posisies is op die RU paragraaf getel; die skerm tel op die
+         skoongemaakte een — hulle moet dieselfde woord gee. */
+      const rou = String(d.body).replace(/\r\n?/g, '\n').split(/\n{2,}/)
+      const skoon = skoonTeks(d.body).split(/\n{2,}/).map(x => x.trim())
+      for (const [i, lys] of Object.entries(a.inlineEmphasis?.[d.id] || {})) {
+        for (const r of lys) {
+          const w = skoon[i]?.slice(r.start, r.end)
+          if (!(r.end > r.start) || !w || w !== rou[i]?.slice(r.start, r.end) || /^\s|\s$/.test(w)) {
+            foute.push(`${plan.id} dag ${d.day}: kursief ${r.start}–${r.end} in paragraaf ${i} klop nie ('${w}')`)
+          }
+        }
+      }
+      for (const r of a.readings?.[d.id] || []) {
+        if (!ontleedSkrif(r.ref)) foute.push(`${plan.id} dag ${d.day}: verwysing '${r.ref}' ontleed nie`)
+      }
+      if (a.shareText && !skoonTeks(a.shareText[d.id])) foute.push(`${plan.id} dag ${d.day}: geen deelsin`)
     })
     const k = a.support || null
     const tel = k && String(k.href || '').match(TEL_ADRES)
     if (k && !tel) foute.push(`${plan.id}: krisislyn se skakel is nie 'n tel:-adres nie`)
-    for (const t of [...(a.introduction || []), ...(a.closing || []), a.attribution, k?.message, k?.label, k?.phone]) {
+    for (const t of [...(a.introduction || []), ...(a.closing || []), a.attribution, k?.message, k?.label, k?.phone,
+                     ...Object.values(a.shareText || {}), ...Object.values(a.prayerHeadings || {})]) {
       const sleg = ongeldigeOpmaak(t)
       if (sleg) foute.push(`${plan.id} aanvulling: opmaak ${sleg}`)
     }
     ekstraIndeks = {
       ...(a.subtitle ? { subtitel: skoonTeks(a.subtitle) } : {}),
+      ...(a.author ? { skrywer: skoonTeks(a.author) } : {}),
       ...(p.method ? { metode: skoonTeks(p.method) } : {}),
       ...(skoonLys(a.introduction).length ? { inleiding: skoonLys(a.introduction) } : {}),
       ...(skoonLys(a.closing).length ? { slot: skoonLys(a.closing) } : {}),
@@ -130,8 +156,16 @@ for (const plan of BOEK_PLANNE) {
       id:     d.id,
       inhoud: skoonTeks(d.body),
       ...(skoonTeks(d.question) ? { vraag: skoonTeks(d.question) } : {}),
-      ...(a ? (({ gebed, bidSaam }) => ({ gebed, bidSaam }))(verdeelGebed(d.prayer))
+      ...(a?.prayerHeadings ? { gebed: skoonTeks(d.prayer), gebedKop: skoonTeks(a.prayerHeadings[d.id]) }
+        : a ? (({ gebed, bidSaam }) => ({ gebed, bidSaam }))(verdeelGebed(d.prayer))
             : skoonTeks(d.prayer) ? { gebed: skoonTeks(d.prayer) } : {}),
+      ...(Object.keys(a?.inlineEmphasis?.[d.id] || {}).length
+        ? { kursief: Object.fromEntries(Object.entries(a.inlineEmphasis[d.id]).map(([i, l]) => [i, l.map(r => [r.start, r.end])])) } : {}),
+      /* Die app se EIE Bybel maak die verwysing oop (die GAB) — nie die
+         bible.com-skakels uit die pakket nie; sien CLAUDE.md "Die Afrikaanse
+         Bybel". */
+      ...(a?.readings?.[d.id]?.length ? { lees: a.readings[d.id].map(r => skoonTeks(r.ref)) } : {}),
+      ...(skoonTeks(a?.shareText?.[d.id]) ? { deel: skoonTeks(a.shareText[d.id]) } : {}),
       ...(d.koppe?.length       ? { koppe: d.koppe } : {}),
       ...(a?.paragraphStyles?.[d.id] ? { stye: a.paragraphStyles[d.id] } : {}),
     }))

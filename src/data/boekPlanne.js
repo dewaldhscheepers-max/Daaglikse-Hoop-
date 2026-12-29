@@ -21,6 +21,19 @@ export const DEEL_GROOTTE = 31
    globale "e-boeke gegee"-getal optel — geen telling per boek of per mens. */
 export const BOEK_PLANNE = [
   {
+    /* 29 Desember 2026, uit Dewald se pakket (planskema + aanvullings). Daar
+       is (nog) geen e-boek met hierdie titel in books.js nie, dus is
+       `boekId` net die plan se eie sleutel vir die oopmaak-teller. */
+    id: 'radikale-dankbaarheid', skemaKey: 'radikale-dankbaarheid', bron: 'plan', total: 6,
+    titel: 'Radikale Dankbaarheid',
+    desc: 'Hoe sê jy vir die Here dankie wanneer jou hart stukkend is? Lees wat ek ná my broer se dood en by my ouma se bed oor dankbaarheid geleer het.',
+    icon: 'sunrise', tint: '#F8EEE4', stroke: '#B0703A',
+    boekId: 'radikale-dankbaarheid',
+    /* Die pakket vra die inleiding onder "Voor jy begin", die slot eers
+       NÁ voltooiing, en die teks groter (19px) tot die leser self kies. */
+    inleidingKop: 'Voor jy begin', slot: 'klaar', grootte: 1,
+  },
+  {
     id: 'geestesgesondheid', skemaKey: 'geestesgesondheid', bron: 'plan', total: 23,
     titel: 'Jesus en die oorlog om jou geestesgesondheid',
     desc: 'Wat doen jy as jy klaar gebid het, maar jou gedagtes steeds maal? Lees hoe Jesus met mense in nood omgegaan het en probeer elke dag een praktiese stap.',
@@ -232,7 +245,7 @@ export function isKop(para) {
    geraai nie: 'n paragraaf sonder 'n styl is gewone teks. */
 export const STYLE = ['heading', 'quote', 'emphasis', 'urgent', 'helpline']
 
-export function paragrawe(teks, koppe, stye) {
+export function paragrawe(teks, koppe, stye, kursief) {
   const eie = new Set(Array.isArray(koppe) ? koppe : [])
   const metStye = stye && typeof stye === 'object'
   return skoonTeks(teks)
@@ -240,12 +253,35 @@ export function paragrawe(teks, koppe, stye) {
     .map(p => p.trim())
     .filter(Boolean)
     .map((p, i) => {
+      const st = kursiefStukke(p, kursief?.[i])
       if (metStye) {
         const styl = STYLE.includes(stye[i]) ? stye[i] : null
-        return { kop: styl === 'heading', styl, stukke: stukke(p) }
+        return { kop: styl === 'heading', styl, stukke: st }
       }
-      return { kop: eie.has(p) || isKop(p), stukke: stukke(p) }
+      return { kop: eie.has(p) || isKop(p), stukke: st }
     })
+}
+
+/* Kursiewe woorde in 'n paragraaf: [[begin, einde], …], begin ingesluit en
+   einde nie (Radikale Dankbaarheid se `inlineEmphasis`). Die dele tussenin
+   gaan steeds deur `stukke`, sodat 'n belskakel 'n skakel bly. 'n Reeks wat
+   buite die paragraaf val of oorvleuel, word geïgnoreer — nooit 'n halwe
+   woord skuins nie. */
+export function kursiefStukke(p, reekse) {
+  const lys = (Array.isArray(reekse) ? reekse : [])
+    .filter(r => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] > r[0] && r[1] <= p.length)
+    .sort((a, b) => a[0] - b[0])
+  if (!lys.length) return stukke(p)
+  const uit = []
+  let by = 0
+  for (const [b, e] of lys) {
+    if (b < by) continue
+    if (b > by) uit.push(...stukke(p.slice(by, b)))
+    uit.push({ teks: p.slice(b, e), kursief: true })
+    by = e
+  }
+  if (by < p.length) uit.push(...stukke(p.slice(by)))
+  return uit
 }
 
 /* Die krisisblok in 'n dag: 'urgent' + 'helpline' wat langs mekaar staan,

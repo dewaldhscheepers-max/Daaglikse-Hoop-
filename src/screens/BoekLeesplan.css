@@ -159,3 +159,65 @@
   color: var(--text-muted);
   text-align: center;
 }
+
+/* Die leesplanne maak die app se Bybel BO-OP hulle oop (Radikale
+   Dankbaarheid se Skrifknoppies). Die Bybel is 250; op DaeVanVrede se 400
+   sou hy agter die plan oopmaak en die knoppie sou niks doen nie — dieselfde
+   besluit as Bybel365.css. Die leesplan-lys agter is 200. */
+.dvv-overlay.bp { z-index: 239; }
+
+/* Enkel reëlbreuke in 'n paragraaf bly staan (Radikale Dankbaarheid). Geen
+   ander plan het een nie. */
+.bp-teks p { white-space: pre-line; }
+.bp-teks em { font-style: italic; }
+
+.bp-skrywer {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
+
+.bp-lees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.bp-lees-knop {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #A67C3D;
+  background: #F8F1E4;
+  color: #7A5A2B;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+.bp-lees-knop:active { background: #EFE2C8; }
+
+.bp-deel-sin {
+  font-family: var(--font-serif, Georgia, serif);
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+.bp-deel-knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bp-slot-klaar {
+  max-width: 360px;
+  text-align: center;
+}
+.bp-slot-klaar p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+.bmg-intro .bp-subtitel,
+.bmg-intro .bp-skrywer { text-align: center; }

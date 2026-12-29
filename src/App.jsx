@@ -1942,6 +1942,10 @@ export default function App() {
     { oop: hoopId,                  toe: hoopKlaar },
     { oop: tmgOop,                  toe: tmgTerugOfSluit },
     { oop: showVolgJesus,           toe: () => setShowVolgJesus(false) },
+    /* Die leesplanne maak die Bybel BO-OP hulle oop (z-index 239 teen 250):
+       'n terug-druk maak eers die Bybel toe en die mens staan weer by die dag. */
+    { oop: !!boekPlan,              toe: () => setBoekPlan(null) },
+    { oop: showBybel365,            toe: () => setShowBybel365(false) },
     { oop: showBybel,               toe: () => setShowBybel(false) },
     { oop: showArk,                 toe: () => setShowArk(false) },
     { oop: showVrugtefees,          toe: () => setShowVrugtefees(false) },
@@ -1969,8 +1973,6 @@ export default function App() {
     { oop: showDeursoekBreekStuur,  toe: () => setShowDeursoekBreekStuur(false) },
     { oop: showToksies,             toe: () => setShowToksies(false) },
     { oop: showGrense,              toe: () => setShowGrense(false) },
-    { oop: !!boekPlan,              toe: () => setBoekPlan(null) },
-    { oop: showBybel365,            toe: () => setShowBybel365(false) },
     { oop: wysSteun,                toe: () => { setWysSteun(false); try { sessionStorage.removeItem('steun_versoek') } catch {} } },
     { oop: showNooimy,              toe: () => setNooimy(false) },
     { oop: showLeesplanNotice,      toe: () => setShowLeesplanNotice(false) },

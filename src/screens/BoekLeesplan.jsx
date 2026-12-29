@@ -27,6 +27,10 @@ import {
   kryPlan, sleutels, deelPad, deelVan, paragrawe, blokke, gebedeAsPlan,
   voortgaanDag, dagVanJaar, GROOTTES, grootteVan,
 } from '../data/boekPlanne'
+import { ontleedSkrif, skrifOpskrif } from '../data/skrifVerwysing'
+
+/* Die deel-skakel vir 'n dag se gedagte: die installeerpad, soos oral. */
+const DEEL_URL = 'https://www.dewaldscheepers.com/go'
 
 const indeksKas = new Map()
 const deelKas   = new Map()
@@ -85,13 +89,14 @@ const KLAS = { heading: 'bp-kop', quote: 'bp-aanhaling', emphasis: 'bp-kern' }
 function Stukke({ p }) {
   return p.stukke.map((s, j) => s.tel
     ? <a key={j} className="bp-tel" href={s.tel}>{s.teks}</a>
+    : s.kursief ? <em key={j}>{s.teks}</em>
     : <span key={j}>{s.teks}</span>)
 }
 
 /* `stye` (net Jesus en die oorlog om jou geestesgesondheid) merk opskrifte,
    aanhalings en kernsinne; 'urgent' + 'helpline' word een noodblok. */
-function Teks({ teks, grootte, koppe, stye }) {
-  return blokke(paragrawe(teks, koppe, stye)).map((b, i) => {
+function Teks({ teks, grootte, koppe, stye, kursief }) {
+  return blokke(paragrawe(teks, koppe, stye, kursief)).map((b, i) => {
     if (b.soort === 'nood') return (
       <div key={i} className="bp-nood" role="note">
         {b.dele.map((p, j) => <p key={j} style={{ fontSize: grootte }}><Stukke p={p} /></p>)}
@@ -149,7 +154,7 @@ export default function BoekLeesplan({ planId, onClose }) {
   const [dagFout, setDagFout]     = useState(false)
   const [completed, setCompleted] = useState(() => lees(s.completedKey, []))
   const [lastDay, setLastDay]     = useState(() => parseInt(lees(s.lastDayKey, 0), 10) || null)
-  const [grootte, setGrootte]     = useState(() => grootteVan(lees('bp_lettergrootte', 0)))
+  const [grootte, setGrootte]     = useState(() => grootteVan(lees('bp_lettergrootte', plan?.grootte ?? 0)))
   const [poging, setPoging]       = useState(0)
   const bodyRef = useRef(null)
 
@@ -212,6 +217,24 @@ export default function BoekLeesplan({ planId, onClose }) {
     sharePlan(plan.titel, `${plan.titel} — ${total} dae\n\nLees dit gratis op Daaglikse Hoop:`)
   }
 
+  /* Die dag se eie gedagte (`deel`), met die skrywer, die reeks en die dag. */
+  function deelGedagte() {
+    const t = indeks?.dae?.[dagNr - 1]?.titel
+    const wie = indeks?.skrywer ? `— ${indeks.skrywer}, ` : ''
+    sharePlan(plan.titel,
+      `“${dag.deel}”\n\n${wie}${plan.titel} · Dag ${dagNr}${t ? `: ${t}` : ''}\n\nLees die hele leesplan gratis op Daaglikse Hoop:`,
+      DEEL_URL)
+  }
+
+  /* Die app se EIE Bybel (die GAB), bo-op hierdie skerm — sien BoekLeesplan.css. */
+  function leesInBybel(ref) {
+    const sk = ontleedSkrif(ref)
+    if (!sk) return
+    window.dispatchEvent(new CustomEvent('open-bybel', {
+      detail: { boek: sk.boek, hoofstuk: sk.hoofstuk, vers: sk.vers, versTot: sk.versTot },
+    }))
+  }
+
   const kop = (titel, terug) => (
     <div className="dvv-header">
       <button className="dvv-back" onClick={terug}><Pyl links />Terug</button>
@@ -241,6 +264,7 @@ export default function BoekLeesplan({ planId, onClose }) {
           <div className="dvv-list-body" ref={bodyRef}>
             <div className="bmg-intro">
               {indeks?.subtitel && <div className="bp-subtitel">{indeks.subtitel}</div>}
+              {plan.slot === 'klaar' && indeks?.skrywer && <div className="bp-skrywer">deur {indeks.skrywer}</div>}
               <div className="bmg-intro-sub">{plan.desc}</div>
               <div className="dvv-opening-progress">
                 <div className="dvv-progress-bar">
@@ -269,9 +293,15 @@ export default function BoekLeesplan({ planId, onClose }) {
               <div className="bp-klaar-reel">Jy het al {total} dae gelees. Kies enige dag om weer te lees.</div>
             )}
 
+            {allesKlaar && plan.slot === 'klaar' && indeks?.slot && (
+              <section className="dvv-section bp-slot">
+                <h3 className="dvv-section-title">Ná die {total} dae</h3>
+                <div className="dvv-section-body bp-teks"><Lys lyne={indeks.slot} /></div>
+              </section>
+            )}
             {indeks?.inleiding && (
               <section className="dvv-section bp-vir-jou">
-                <h3 className="dvv-section-title">Vir jou</h3>
+                <h3 className="dvv-section-title">{plan.inleidingKop || 'Vir jou'}</h3>
                 <div className="dvv-section-body bp-teks"><Lys lyne={indeks.inleiding} /></div>
               </section>
             )}
@@ -328,8 +358,16 @@ export default function BoekLeesplan({ planId, onClose }) {
             <div className="bmg-day-header">
               {i?.maand && <div className="bp-maand">{i.maand}{i.tema ? ` · ${i.tema}` : ''}</div>}
               <h2 className="bmg-day-title">{i?.titel}</h2>
-              {i?.ref && <div className="bmg-lees-badge">📖 {i.ref}</div>}
+              {i?.ref && !dag?.lees && <div className="bmg-lees-badge">📖 {i.ref}</div>}
             </div>
+
+            {dag?.lees && (
+              <div className="bp-lees" role="group" aria-label="Lees in die Bybel">
+                {dag.lees.map(ref => (
+                  <button key={ref} className="bp-lees-knop" onClick={() => leesInBybel(ref)}>📖 {skrifOpskrif(ref)}</button>
+                ))}
+              </div>
+            )}
 
             {plan.krisisDae?.includes(dagNr) && <Krisis k={indeks?.krisis} kort />}
 
@@ -344,7 +382,7 @@ export default function BoekLeesplan({ planId, onClose }) {
               <>
                 {dag.inhoud && (
                   <section className="dvv-section">
-                    <div className="dvv-section-body bp-teks"><Teks teks={dag.inhoud} grootte={px} koppe={dag.koppe} stye={dag.stye} /></div>
+                    <div className="dvv-section-body bp-teks"><Teks teks={dag.inhoud} grootte={px} koppe={dag.koppe} stye={dag.stye} kursief={dag.kursief} /></div>
                   </section>
                 )}
                 {dag.vraag && (
@@ -355,7 +393,7 @@ export default function BoekLeesplan({ planId, onClose }) {
                 )}
                 {dag.gebed && (
                   <section className={`dvv-section${dag.inhoud ? ' dvv-gebed' : ''}`}>
-                    {dag.inhoud && <h3 className="dvv-section-title">{dag.bidSaam ? 'My gebed vir jou' : 'Gebed'}</h3>}
+                    {dag.inhoud && <h3 className="dvv-section-title">{dag.gebedKop || (dag.bidSaam ? 'My gebed vir jou' : 'Gebed')}</h3>}
                     <div className="dvv-section-body bp-teks bp-gebed"><Teks teks={dag.gebed} grootte={px} /></div>
                   </section>
                 )}
@@ -365,7 +403,14 @@ export default function BoekLeesplan({ planId, onClose }) {
                     <div className="dvv-section-body bp-teks bp-gebed"><Teks teks={dag.bidSaam} grootte={px} /></div>
                   </section>
                 )}
-                {dagNr === total && indeks?.slot && (
+                {dag.deel && (
+                  <section className="dvv-section bp-deel">
+                    <h3 className="dvv-section-title">Deel hierdie gedagte</h3>
+                    <p className="bp-deel-sin" style={{ fontSize: px }}>“{dag.deel}”</p>
+                    <button className="dvv-secondary-btn bp-deel-knop" onClick={deelGedagte}><DeelIkoon /> Deel met iemand</button>
+                  </section>
+                )}
+                {dagNr === total && indeks?.slot && plan.slot !== 'klaar' && (
                   <section className="dvv-section bp-slot">
                     <h3 className="dvv-section-title">Ná die {total} dae</h3>
                     <div className="dvv-section-body bp-teks"><Lys lyne={indeks.slot} grootte={px} /></div>
@@ -399,7 +444,9 @@ export default function BoekLeesplan({ planId, onClose }) {
         <div className="dvv-closing">
           <div className="dvv-closing-icon">🕊️</div>
           <h1 className="dvv-closing-title">Jy het al {total} dae gelees</h1>
-          <p className="dvv-closing-body">{plan.titel} — dag vir dag, tot by die einde. Mag wat jy gelees het, in jou bly werk.</p>
+          {plan.slot === 'klaar' && indeks?.slot
+            ? <div className="bp-slot-klaar"><Lys lyne={indeks.slot} /></div>
+            : <p className="dvv-closing-body">{plan.titel} — dag vir dag, tot by die einde. Mag wat jy gelees het, in jou bly werk.</p>}
           <button className="dvv-primary-btn" onClick={deel}>Deel die plan met iemand</button>
           <button className="dvv-secondary-btn" onClick={() => setView('lys')}>Gaan terug na die daglys</button>
         </div>
