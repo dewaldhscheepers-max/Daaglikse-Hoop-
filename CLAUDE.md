@@ -148,7 +148,8 @@ node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon d
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/hoopRadioMeng.toets.mjs         # die musiekmengsel: AF = greep vir greep die ou radio, 2:1 deur programme heen, musiektye + die weekrooster, 667 toetse
 node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, 403 toetse
-node api/_radioEksterne.toets.mjs             # en die bediener se siklus: sinkroon, plan, kopie, slot, die goedkoop hek, vals Firestore, 29 toetse
+node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, 116 toetse
+node --test src/data/radioBlok.toets.mjs      # Dewald se blok-wag: die hele blok met oorgange voor die beskermde tyd, 12 toetse
 node api/_hoopRadioEtikette.toets.mjs         # 'n liedjie se styl en die gasmusiek se krediet oor die draad, 12 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
@@ -3379,11 +3380,45 @@ daardie twee toetse nie.
   Hulle staan LAASTE in die programlys: by gelyke tyd wen die radio se eie.
   'n Boodskap wat verskuldig was, speel ná die program; een wie se intro reeds
   gespeel het, speel eers klaar.
-* **Geen derde cron nie.** Die siklus (`api/_radioEksterne.mjs`: toevoer lees
-  ná 02:15, beplan, kopieer wat binne drie dae speel) loop een stap op 'n slag
-  in `/api/hoop-radio` se GET, agter 'n EEN-lesing-hek (`volgendeWerk`), met 'n
-  slot per tien minute (skep-met-'n-naam). Die rand bedien intussen die ou
-  antwoord. Sonder daardie hek lees elke GET al die episodes.
+* **Die NAGTAAK** (29 Desember 2026, v3 van Dewald se opdrag): die radio moet
+  'n maand sonder die admin EN sonder een luisteraar werk. `api/cron/hoop-radio.mjs`
+  loop `15 0 * * *` (02:15 SA, op Hobby enige tyd in daardie uur) en `15 3 * * *`
+  (05:15, die herstel — Vercel probeer 'n mislukte cron nie weer nie). Net
+  CRON_SECRET of die admin-geheim. Die GET doen GEEN werk meer nie. Die stappe
+  (`nagLopie` in `api/_radioEksterne.mjs`, elkeen idempotent): registreer → toevoer
+  (Apple) → sinkroon (ETag, wagtye ná 'n fout) → die invoerplek → meet (laai af,
+  `meetKlank`; met stoorreg kopieer + lees terug + md5) → kyk (kort voor uitsending:
+  dieselfde lêer?) → plan (EEN commit: plan + geskiedenis + statistiek) → opruim →
+  klaar. Is die begroting (230s) op, roep die eindpunt HOMSELF (`?ketting=n`, ≤30).
+* **Die slot** (`Slot`): `hoopRadioWerk/slot`, 150s, en ELKE skryf gaan in dieselfde
+  Firestore-commit as die slot se hernuwing met sy `updateTime` as voorwaarde
+  (`db.commit` in `_radioOpslag.mjs`). 'n Werker wat sy slot verloor het, kan dus
+  niks half skryf nie. Moenie 'n skryf buite `slot.skryf` byvoeg nie.
+* **Net GEMETE opnames speel.** Die werklike toets op GitHub (`radio-werklik.yml`)
+  het die RSS-lengte by drie van die dertien bronne verkeerd gevind — Therapy and
+  Theology 280s te kort. `uitsendingItems` laat 'n keuse met `gemeet: false` nie
+  oor die draad nie. `_klankMeet.mjs` stem tot op die millisekonde met ffprobe.
+* **Middernag is een tydlyn.** Die bediener publiseer per dag 'n `musiekBegin`-item
+  `{dag, pos, begin}`: die dag begin waar gister se laaste item EINDIG (nie op
+  middernag nie) en die 2:1-patroon waar gister s'n gestop het. Vandag s'n stoor die
+  nagtaak; môre s'n bereken die GET uit vandag se rooster soos dit nou is
+  (`oorgange`). `opLug` kyk ná middernag na gister se laaste item. Sonder die item
+  (albei skakelaars af) is dit die ou radio, greep vir greep.
+* **Die musiek-invoerplek**: Storage `audio/inkomend/<versameling>/<album>/<lêer>`
+  (`_radioInkomend.mjs`, met Dewald se `processPage`). `eie` (Afrikaans, liedjie) en
+  `jesuspod` (gasLiedjie, krediet) bestaan vanself; 'n ander gids wag tot hy in
+  `hoopRadioVersamelings` opgestel is. Ontdubbel op INHOUD (sha256) met 'n verwysing
+  per album in `hoopRadioInhoud`. Geen zip nie — sit die uitgepakte lêers daar.
+* **Toestemming** speel net met `onbeperk: true` of 'n einddatum — 'n onbekende
+  einde is NOOIT onbeperk nie. `HOOP_RADIO_REGTE` (privaat, Vercel) kan die rekords
+  een keer invoer. 'n Bron wat Dewald self afskakel (`afgeskakel`) bly af; een met
+  geldige regte en 'n toevoer gaan vanself aan.
+* **Die onafhanklike wag**: `radio-wag.yml` vra elke oggend `GET
+  /api/hoop-radio?gesondheid=1` (net 'n tydstempel). Ouer as 30 uur → die werkvloei
+  druip en GitHub e-pos die eienaar. Probleme wat Dewald moet oplos, kry hoogstens
+  een e-pos per week elk (`aandagNodig`, Resend na info@).
+* `radio-infra.yml` toets die egte Storage en Firestore op 'n toetspad — NET met die
+  hand en net met Dewald se toestemming (dit raak die lewende projek).
 * **Gespeel word UIT DIE ROOSTER aangeteken** (`bouPlan`): die bediener bou
   gister se dagrooster en sien presies wat elke foon gehoor het.
 * `hoopRadioBronne`, `hoopRadioEpisodes`, `hoopRadioPlan`, `hoopRadioWerk` het

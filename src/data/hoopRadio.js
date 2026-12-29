@@ -159,11 +159,18 @@ export function mengSiklus(ins, v) {
 
 /* Die lys van die bediener → per soort. Net items met 'n url tel. */
 export function verdeel(items) {
-  const uit = { liedjie: [], gas: [], klank: [], boodskap: [], jingle: null, tiktokIntro: null, perId: {} }
+  const uit = { liedjie: [], liedjieAf: [], gas: [], klank: [], boodskap: [], jingle: null, tiktokIntro: null, perId: {}, musiekBegin: {} }
   for (const it of Array.isArray(items) ? items : []) {
+    // Die bediener se beginplek vir die musiekpatroon (oor die daggrens heen).
+    // en die oomblik waarop die DAG begin: waar gister se laaste item eindig, nie middernag nie.
+    if (it && it.soort === 'musiekBegin' && Number.isInteger(it.dag)) {
+      const b = Number(it.begin), m = it.dag * 86400000 - 7200000
+      uit.musiekBegin[it.dag] = { pos: Number.isInteger(it.pos) && it.pos >= 0 ? it.pos % 1e6 : 0, begin: Number.isFinite(b) && b >= m && b < m + 3 * 3600000 ? b : m }
+      continue
+    }
     if (!it || !it.id || !it.url || !SOORTE.includes(it.soort) || it.soort === 'programdeel') continue
     uit.perId[it.id] = it
-    if (it.soort === 'liedjie') uit.liedjie.push(it.id)
+    if (it.soort === 'liedjie') { uit.liedjie.push(it.id); if (it.taal !== 'en') uit.liedjieAf.push(it.id) }
     else if (it.soort === 'gasLiedjie') uit.gas.push(it.id)
     else if (it.soort === 'klank') uit.klank.push(it.id)
     else if (it.soort === 'tiktok' || it.soort === 'gebed') uit.boodskap.push(it.id)
@@ -171,7 +178,7 @@ export function verdeel(items) {
   }
   /* Die VOLGORDE waarin die bediener die items stuur, mag nooit saak maak nie:
      elke foon moet presies dieselfde rooster bou (sien "Een radio vir almal"). */
-  uit.liedjie.sort(); uit.gas.sort(); uit.klank.sort(); uit.boodskap.sort()
+  uit.liedjie.sort(); uit.liedjieAf.sort(); uit.gas.sort(); uit.klank.sort(); uit.boodskap.sort()
   return uit
 }
 
@@ -405,7 +412,9 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       const id = uitSakMetStyl(staat, 'gas', v.gas, voorkeur, v.perId)
       if (id) return item(id, 'liedjie', { musiekPos: pos })
     }
-    return item(uitSakMetStyl(staat, 'liedjie', v.liedjie, voorkeur, v.perId), 'liedjie', siklus ? { musiekPos: pos } : undefined)
+    // OWN_AF: my eie AFRIKAANSE liedjies (is daar geen nie, enige eie liedjie).
+    const eie = v.liedjieAf.length ? v.liedjieAf : v.liedjie
+    return item(uitSakMetStyl(staat, 'liedjie', eie, voorkeur, v.perId), 'liedjie', siklus ? { musiekPos: pos } : undefined)
   }
 
   /* 'n Program wat op die lug kom, wag nie vir die res van die tou nie: die
@@ -676,7 +685,7 @@ function dagSaad(dag) {
 
 function handtekening(v, ins, programme) {
   return [v.liedjie.join(','), v.klank.join(','), v.boodskap.join(','), v.jingle || '', v.tiktokIntro || '',
-    ins.liedjiesTussen, ins.jingleElke, ins.jesusPod ? ins.musiekMeng : 'af', v.gas.join(','),
+    ins.liedjiesTussen, ins.jingleElke, ins.jesusPod ? ins.musiekMeng : 'af', v.gas.join(','), v.liedjieAf.join(','), JSON.stringify(v.musiekBegin),
     (programme || []).map(p => p.id + ':' + p.begin + (p.ekstern ? `-${p.laaste}-${p.klaarVoor}` : '') + ':' + p.dele.map(d => d.url + '@' + d.duur).join(';')).join('|'),
     Object.keys(v.perId).sort().map(id => id + '@' + (Number(v.perId[id].duur) || 0) + (v.perId[id].styl ? '~' + v.perId[id].styl : '')).join(',')].join('#')
 }
@@ -699,7 +708,11 @@ export function dagRooster(items, instellingsIn, dag, tot) {
   const sleutel = dag + '§' + handtekening(v, ins, programme)
   let g = GEHEUE.get(sleutel)
   if (!g) {
-    g = { staat: nuweStaat(dagSaad(dag)), t: begin0, lys: [], klaar: false }
+    const mb = v.musiekBegin[dag]
+    // Met die bediener se oorgang begin die dag waar gister se laaste item eindig, en
+    // die musiekpatroon waar gister s'n gestop het. Sonder dit: middernag, soos altyd.
+    g = { staat: nuweStaat(dagSaad(dag)), t: mb ? mb.begin : begin0, lys: [], klaar: false }
+    if (mb && mengSiklus(ins, v)) g.staat.musiekPos = mb.pos
     GEHEUE.set(sleutel, g)
     if (GEHEUE.size > MAKS_GEHEUE) GEHEUE.delete(GEHEUE.keys().next().value)
   }
@@ -716,11 +729,31 @@ export function dagRooster(items, instellingsIn, dag, tot) {
   return g.lys
 }
 
+/* Die OORGANG na môre: waar hierdie dag se laaste item eindig, en waar die
+   musiekpatroon dan staan. Die bediener publiseer dit as môre se begin. */
+export function dagOorgang(items, instellingsIn, dag) {
+  const lys = dagRooster(items, instellingsIn, dag)
+  const ins = skoonInstellings(instellingsIn)
+  const v = verdeel(items)
+  const m = dagBegin(dag + 1)
+  const laas = lys.length ? lys[lys.length - 1].einde : m
+  let pos = v.musiekBegin[dag] ? v.musiekBegin[dag].pos : 0
+  if (mengSiklus(ins, v)) for (const e of lys) if (Number.isFinite(e.item.musiekPos)) pos = e.item.musiekPos + 1
+  return { pos, begin: Math.max(m, Math.min(laas, m + 3 * 3600000 - 1)) }
+}
+export const musiekEinde = (items, ins, dag) => dagOorgang(items, ins, dag).pos
+
 /* Wat is NOU op die lug? { dag, index, item, begin, einde, offset (s) } of null. */
 export function opLug(items, instellings, nou) {
   const dag = saDag(nou)
   const lys = dagRooster(items, instellings, dag, nou)
   if (!lys.length) return null
+  // Ná middernag, maar gister se laaste item speel nog: dít is op die lug.
+  if (nou < lys[0].begin) {
+    const gister = dagRooster(items, instellings, dag - 1)
+    const e = gister[gister.length - 1]
+    if (e && e.einde > nou) return { dag: dag - 1, index: gister.length - 1, item: e.item, begin: e.begin, einde: e.einde, offset: Math.max(0, (nou - e.begin) / 1000) }
+  }
   let lo = 0, hi = lys.length - 1
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lys[mid].begin <= nou) lo = mid; else hi = mid - 1 }
   const e = lys[lo]

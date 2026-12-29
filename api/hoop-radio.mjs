@@ -23,11 +23,16 @@
  *        { doen: 'eksterne' }  → die bronne, hulle toestemming, die plan en die logboek
  *        { doen: 'stelBron', id, aan?, toevoer?, regte? }
  *        { doen: 'soekToevoer', id }   (Apple se openbare soektog → die toevoer-adres)
- *        { doen: 'werk' }      → doen die siklus se stappe nou (tot ~45 s)
+ *        { doen: 'werk' }      → doen die nagtaak se stappe nou (tot ~45 s) — net vir diagnose;
+ *                                die nagtaak loop elke nag self (api/cron/hoop-radio.mjs)
  *        { doen: 'hand', sleutel, guid? | oorslaan? | los? }
  *        { doen: 'episodes', bron }
  *   Die GET stuur die gepubliseerde plan as items met soort 'uitsending' saam
- *   (net wat 'n foon nodig het — geen toestemming of bewys nie).
+ *   (net wat 'n foon nodig het — geen toestemming of bewys nie). Die GET doen
+ *   self GEEN werk nie: 'n luisteraar mag nooit die nagtaak dra nie.
+ *
+ *   GET /api/hoop-radio?gesondheid=1 → { ok, laasSukses, ouderdomUur } — net
+ *   die tyd van die laaste voltooide nagtaak, vir die onafhanklike wag op GitHub.
  *
  *   Die GET stuur ook die laaste drie Daaglikse Hoop-NOTAS saam (soort
  *   'daaglikseHoop', met hulle SA-dag) — sien `haalNotas` hieronder.
@@ -48,12 +53,8 @@ import { isMeetGebeurtenis } from '../src/data/radioMeet.js'
 import { lysDokke, skryfDok, veeDok, kryToken, uitDok, PROJEK } from './_sorgFirestore.mjs'
 import { SOORTE, STYLE, skoonInstellings, saDag } from '../src/data/hoopRadio.js'
 import { BRONNE, BRON, magSpeel } from '../src/data/radioEksterne.js'
-import { werkStap, planItems, soekToevoer, skoonRegte, isVerval, BRON_VERSAMELING, EP_VERSAMELING, PLAN_VERSAMELING } from './_radioEksterne.mjs'
-import { db as radioDb, opslaan } from './_radioOpslag.mjs'
-
-/* Hoe lank 'n GET mag werk aan die eksterne programme (sien _radioEksterne.mjs).
-   Die rand bedien intussen die vorige antwoord, dus wag niemand daarvoor nie. */
-const WERK_GET_MS = 20000
+import { nagLopie, planItems, soekToevoer, skoonRegte, isVerval, bronSpeel, BRON_VERSAMELING, EP_VERSAMELING, PLAN_VERSAMELING, WERK_VERSAMELING, STAT_VERSAMELING } from './_radioEksterne.mjs'
+import { db as radioDb, berg } from './_radioOpslag.mjs'
 
 const { wieMag } = geheim
 const { skerfPad, alleSkerfPaaie, kiesSkerf, telOp: telSkerweOp } = skerwe
@@ -186,24 +187,42 @@ async function leesTellers(token) {
   return telSkerweOp((Array.isArray(uit) ? uit : []).map(ry => ry && ry.found).filter(Boolean))
 }
 
+/* Die radio se inhoud soos elke foon dit kry (sonder die plan). Ook die
+   nagtaak gebruik dit, sodat die bediener presies dieselfde rooster bou. */
+export async function laaiRadio() {
+  const [dokke, notas] = await Promise.all([lysDokke(VERSAMELING, { grootte: 300, maks: 6000 }), haalNotas()])
+  const insRou = dokke.find(d => d.id === INSTELLINGS) || {}
+  const items = dokke
+    .filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url))
+    .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
+    .map(openbaar)
+    .concat(notas)
+  return { items, insRou }
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query && req.query.gesondheid) {
+    res.setHeader('Cache-Control', 'no-store')
+    try {
+      const nag = (await radioDb.leesDok(WERK_VERSAMELING, 'nag')) || {}
+      const laas = Number(nag.laasSukses) || 0
+      const uur = laas ? Math.round((Date.now() - laas) / 36e5 * 10) / 10 : null
+      return res.status(200).json({ ok: laas > 0 && uur <= 30, laasSukses: laas ? new Date(laas).toISOString() : null, ouderdomUur: uur })
+    } catch { return res.status(503).json({ ok: false }) }
+  }
   if (req.method === 'GET') {
     try {
-      const [dokke, notas] = await Promise.all([lysDokke(VERSAMELING, { grootte: 300, maks: 3000 }), haalNotas()])
-      const ins = dokke.find(d => d.id === INSTELLINGS) || {}
-      const items = dokke
-        .filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url))
-        .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
-        .map(openbaar)
-        .concat(notas)
+      const { items, insRou: ins } = await laaiRadio()
       const insS = skoonInstellings(ins)
       if (insS.eksterne) {
-        /* Een stap van die daaglikse siklus, net as daar werk is. Dit mag
-           nooit die radio laat misluk nie. */
-        try {
-          await Promise.race([werkStap(radioDb, fetch, opslaan, { items, insRou: ins }), new Promise(r => setTimeout(r, WERK_GET_MS))])
-        } catch (e) { console.warn('[hoop-radio] eksterne werk:', e.message) }
-        items.push(...(await planItems(radioDb)))
+        /* Net die gepubliseerde plan, en net vir bronne wat NOU mag speel —
+           'n herroepte toestemming hou dadelik op, nie eers vannag nie. */
+        const bronne = new Map((await lysDokke(BRON_VERSAMELING)).map(d => [d.id, d]))
+        const nou = Date.now()
+        items.push(...(await planItems(radioDb, nou, bron => bronSpeel(bronne.get(bron), nou), items, ins)))
+      } else if (insS.jesusPod) {
+        // Net die oorgange (die dag se begin en die musiekpatroon se plek), geen programme nie.
+        items.push(...(await planItems(radioDb, Date.now(), () => false, items, ins)).filter(i => i.soort === 'musiekBegin'))
       }
       res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600')
       // Die programme word op die FOON uit die items gebou (programmeVanDag),
@@ -284,9 +303,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ instellings: ins })
     }
     if (b.doen === 'eksterne') {
-      const [bronDokke, eps, plan, log, hand] = await Promise.all([
+      const [bronDokke, eps, plan, log, hand, nag, inkomend, stat] = await Promise.all([
         lysDokke(BRON_VERSAMELING), lysDokke(EP_VERSAMELING, { grootte: 300, maks: 6000 }),
         radioDb.leesDok(PLAN_VERSAMELING, 'huidig'), radioDb.leesDok(PLAN_VERSAMELING, 'log'), radioDb.leesDok(PLAN_VERSAMELING, 'hand'),
+        radioDb.leesDok(WERK_VERSAMELING, 'nag'), radioDb.leesDok(WERK_VERSAMELING, 'inkomend'), lysDokke(STAT_VERSAMELING, { grootte: 100, maks: 400 }),
       ])
       const per = new Map(bronDokke.map(d => [d.id, d]))
       const nou = Date.now()
@@ -307,6 +327,9 @@ export default async function handler(req, res) {
         gemaak: plan ? Number(plan.gemaak) || 0 : 0, weergawe: plan ? Number(plan.weergawe) || 0 : 0,
         log: log && Array.isArray(log.rye) ? log.rye.slice(-60).reverse() : [],
         hand: hand && hand.keuses ? JSON.parse(hand.keuses) : {},
+        nag: nag ? { laasSukses: Number(nag.laasSukses) || 0, stappe: Number(nag.stappe) || 0 } : null,
+        inkomend: inkomend ? { laas: inkomend.laas || '', onbekend: inkomend.onbekend || '[]', gasUitgeput: inkomend.gasUitgeput === true } : null,
+        statistiek: stat.sort((a, b) => a.dag - b.dag).slice(-28).map(({ id, ...s }) => s),
       })
     }
     if (b.doen === 'stelBron') {
@@ -325,6 +348,8 @@ export default async function handler(req, res) {
         if (b.aan === true && !magSpeel({ aan: true, regte })) return res.status(400).json({ fout: 'Teken eers die toestemming aan (waar en wanneer jy dit gekry het).' })
         veld.aan = b.aan === true
       }
+      // Dewald se eie AF bly af: die nagtaak skakel net bronne aan wat hy nie self afgeskakel het nie.
+      if ('aan' in veld) veld.afgeskakel = veld.aan !== true
       if (!Object.keys(veld).length) return res.status(400).json({ fout: 'Niks om te verander nie' })
       await skryfDok(BRON_VERSAMELING, id, veld)
       await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
@@ -338,16 +363,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ toevoer })
     }
     if (b.doen === 'werk') {
-      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
-      const ins = dokke.find(d => d.id === INSTELLINGS) || {}
-      const items = dokke.filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url)).map(openbaar).concat(await haalNotas())
-      const stappe = [], tot = Date.now() + 45000
-      while (Date.now() < tot && stappe.length < 40) {
-        const r = await werkStap(radioDb, fetch, opslaan, { items, insRou: ins, dwing: true })
-        if (!r.gedoen) { if (r.rede === 'iemand anders werk') stappe.push(r); break }
-        stappe.push(r)
-      }
-      return res.status(200).json({ stappe })
+      const r = await nagLopie({ db: radioDb, berg, haal: fetch, klok: Date.now, env: process.env, ...(await laaiRadio()), laaiItems: laaiRadio, begrotingMs: 40000, eienaar: 'admin-' + Date.now() })
+      return res.status(200).json(r)
     }
     if (b.doen === 'hand') {
       const sleutel = String(b.sleutel || '')
@@ -367,7 +384,7 @@ export default async function handler(req, res) {
       if (!BRON[bron]) return res.status(400).json({ fout: 'Onbekende bron' })
       const eps = (await lysDokke(EP_VERSAMELING, { grootte: 300, maks: 6000 })).filter(e => e.bron === bron)
         .sort((x, y) => (Number(y.datum) || 0) - (Number(x.datum) || 0)).slice(0, 80)
-        .map(e => ({ guid: e.guid, titel: e.titel, duur: Number(e.duur) || 0, datum: Number(e.datum) || 0, gekopieer: !!e.url, status: e.status || '' }))
+        .map(e => ({ guid: e.guid, titel: e.titel, duur: Number(e.gemeetMs) > 0 ? e.gemeetMs / 1000 : Number(e.duur) || 0, gemeet: Number(e.gemeetMs) > 0, datum: Number(e.datum) || 0, gekopieer: !!e.url, status: e.status || '', spreker: e.spreker || '' }))
       return res.status(200).json({ episodes: eps })
     }
     if (b.doen === 'tellers') {

@@ -55,10 +55,17 @@ function Bron({ b, pos, herlaai }) {
             </label>
             <div className="rde-ry">
               <label className="rde-veld"><span>Datum</span><input type="date" value={regte.datum} onChange={e => stel('datum', e.target.value)} /></label>
-              <label className="rde-veld"><span>Verval (leeg = nie)</span><input type="date" value={regte.verval} onChange={e => stel('verval', e.target.value)} /></label>
+              <label className="rde-veld"><span>Verval</span><input type="date" value={regte.verval} onChange={e => setRegte(r => ({ ...r, verval: e.target.value, onbeperk: e.target.value ? false : r.onbeperk }))} /></label>
             </div>
             <label className="rde-veld"><span>Omvang (reeks, sprekers, platform)</span><input value={regte.omvang} onChange={e => stel('omvang', e.target.value)} placeholder="bv. die hele reeks, net klank, op Hoop Radio" /></label>
             <label className="rde-veld"><span>Krediet wat moet wys</span><input value={regte.krediet} onChange={e => stel('krediet', e.target.value)} placeholder="bv. Used with permission of Life.Church" /></label>
+            <label className="rde-merk"><input type="checkbox" checked={!!regte.onbeperk} disabled={!!regte.verval} onChange={e => stel('onbeperk', e.target.checked)} /> Die toestemming het skriftelik GEEN einddatum nie <small>(sonder 'n einddatum of hierdie merkie speel die bron nie)</small></label>
+            <label className="rde-veld"><span>Watter episodes</span>
+              <select value={regte.keuring || 'spreker'} onChange={e => stel('keuring', e.target.value)}>
+                <option value="spreker">Elke episode met die genoemde spreker (die gassprekers val uit)</option>
+                <option value="lys">Net episodes wat ek een vir een goedkeur</option>
+              </select>
+            </label>
             <label className="rde-merk"><input type="checkbox" checked={regte.stoor} onChange={e => stel('stoor', e.target.checked)} /> Ons mag 'n kopie op ons eie bediener hou <small>(beter: almal hoor dieselfde lêer)</small></label>
             <label className="rde-merk"><input type="checkbox" checked={regte.herhaal} onChange={e => stel('herhaal', e.target.checked)} /> Herhaling toegelaat, ná <input className="rde-getal" type="number" min="7" max="3650" value={regte.wagDae} onChange={e => stel('wagDae', e.target.value)} /> dae</label>
             <button className="rda-stoor" disabled={besig} onClick={() => doen({ doen: 'stelBron', id: b.id, regte }, () => '✅ Toestemming aangeteken')}>Stoor die toestemming</button>
@@ -76,6 +83,47 @@ function Bron({ b, pos, herlaai }) {
   )
 }
 
+const mm = s => (Number(s) > 0 ? Math.round(Number(s) / 60) : 0)
+/* Wat die nagtaak laas gedoen het, die musiek-invoerplek, en wat WERKLIK
+   uitgesaai is (uit die rooster self, nie 'n voorspelling nie). */
+function NagStand({ data }) {
+  const nag = data.nag || {}, ink = data.inkomend || {}
+  const ouderdom = nag.laasSukses ? (Date.now() - nag.laasSukses) / 36e5 : null
+  const som = n => {
+    const s = (data.statistiek || []).slice(-n)
+    const t = k => s.reduce((a, x) => a + (Number(x[k]) || 0), 0)
+    return { dae: s.length, eie: t('eie'), eieS: t('eieS'), gas: t('gas'), gasS: t('gasS'), afS: t('afS'), enS: t('enS'), oorgeslaan: t('oorgeslaan'), herhalings: t('herhalings') }
+  }
+  const sewe = som(7), agt = som(28)
+  const weke = []
+  const st = data.statistiek || []
+  for (let i = Math.max(0, st.length - 28); i < st.length; i += 7) weke.push(st.slice(i, i + 7))
+  return (
+    <div className="rde-nag" data-toets="nagstand">
+      <h4 className="rde-kop">Die nagtaak</h4>
+      <p className={'rde-klein ' + (ouderdom !== null && ouderdom < 30 ? 'goed' : 'sleg')}>
+        {nag.laasSukses ? `Laas voltooi ${datum(nag.laasSukses)} (${Math.round(ouderdom)} uur gelede)` : 'Het nog nooit voltooi nie'} · loop elke nag om ±02:15, en weer om 05:15 as iets onderbreek is.
+      </p>
+      <p className="rde-klein">Musiek-invoerplek (Storage: <code>audio/inkomend/eie/…</code> en <code>audio/inkomend/jesuspod/…</code>): {ink.laas ? (() => { const l = JSON.parse(ink.laas); return `laaste stap: ${l.added} nuut, ${l.existing} reeds daar, ${l.excluded} uitgesluit, ${l.retry} wag` })() : 'nog nie gelees nie'}
+        {ink.onbekend && JSON.parse(ink.onbekend).length ? ` · ⚠️ onbekende gids: ${JSON.parse(ink.onbekend).join(', ')}` : ''}{ink.gasUitgeput ? ' · ⚠️ geen gasliedjies nie' : ''}</p>
+      {st.length > 0 && (
+        <table className="rde-tabel">
+          <thead><tr><th></th><th>7 dae</th><th>28 dae</th></tr></thead>
+          <tbody>
+            <tr><td>My liedjies</td><td>{sewe.eie} · {mm(sewe.eieS)} min</td><td>{agt.eie} · {mm(agt.eieS)} min</td></tr>
+            <tr><td>JesusPOD</td><td>{sewe.gas} · {mm(sewe.gasS)} min</td><td>{agt.gas} · {mm(agt.gasS)} min</td></tr>
+            <tr><td>Afrikaans gepraat</td><td>{mm(sewe.afS)} min</td><td>{mm(agt.afS)} min</td></tr>
+            <tr><td>Engels gepraat</td><td>{mm(sewe.enS)} min</td><td>{mm(agt.enS)} min</td></tr>
+            <tr><td>Programme oorgeslaan</td><td>{sewe.oorgeslaan}</td><td>{agt.oorgeslaan}</td></tr>
+            <tr><td>Herhalings</td><td>{sewe.herhalings}</td><td>{agt.herhalings}</td></tr>
+          </tbody>
+        </table>
+      )}
+      {weke.length > 1 && <p className="rde-klein">Vier weke: {weke.map((w, i) => { const g = w.reduce((a, x) => a + x.gas, 0), e = w.reduce((a, x) => a + x.eie, 0); return `week ${i + 1}: ${e} eie / ${g} JesusPOD` }).join(' · ')}</p>}
+    </div>
+  )
+}
+
 export default function RadioEksterneAdmin({ pos, ins, setIns, stoorIns, insBesig }) {
   const [data, setData] = useState(null)
   const [fout, setFout] = useState('')
@@ -88,8 +136,9 @@ export default function RadioEksterneAdmin({ pos, ins, setIns, stoorIns, insBesi
     setWerk('Besig… (tot 45 sekondes)')
     try {
       const d = await pos({ doen: 'werk' })
-      const t = d.stappe.reduce((m, s) => { const k = s.gedoen || s.rede; m[k] = (m[k] || 0) + 1; return m }, {})
-      setWerk('✅ ' + (Object.entries(t).map(([k, v]) => `${k} ×${v}`).join(', ') || 'niks te doen nie'))
+      const t = (d.stappe || []).reduce((m, s) => { m[s.soort] = (m[s.soort] || 0) + 1; return m }, {})
+      const lys = Object.entries(t).map(([k, v]) => `${k} ×${v}`).join(', ')
+      setWerk(d.besig ? '⏳ Die nagtaak werk reeds — probeer oor twee minute weer.' : (d.klaar ? '✅ Klaar' : '⏳ Nog werk oor (die nagtaak gaan self voort)') + (lys ? ' · ' + lys : ''))
       laai()
     } catch (e) { setWerk('⚠️ ' + e.message) }
   }
@@ -131,8 +180,9 @@ export default function RadioEksterneAdmin({ pos, ins, setIns, stoorIns, insBesi
       {data && (
         <>
           {aandag.length > 0 && <div className="rde-aandag"><b>Aandag nodig</b><ul>{aandag.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
+          <NagStand data={data} />
           <div className="rde-ry">
-            <button className="rda-stoor rde-werk" onClick={doenWerk}>Doen dit nou</button>
+            <button className="rda-stoor rde-werk" onClick={doenWerk}>Doen dit nou <small>(net vir diagnose)</small></button>
             <button className="rda-stoor rde-tweede" onClick={laai}>↻ Haal weer</button>
           </div>
           {werk && <p className="rda-wenk">{werk}</p>}

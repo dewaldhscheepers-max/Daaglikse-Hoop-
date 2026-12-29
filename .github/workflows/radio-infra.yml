@@ -1,0 +1,17 @@
+# Hoop Radio se werklike Storage en Firestore, op 'n afgesonderde toetspad
+# (skrifte/radio-infra.mjs). Loop NET met die hand: dit raak aan die lewende
+# projek se Storage-emmer en een toets-versameling, en vee alles weer uit.
+name: Hoop Radio – werklike infrastruktuur
+on:
+  workflow_dispatch:
+jobs:
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node skrifte/radio-infra.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

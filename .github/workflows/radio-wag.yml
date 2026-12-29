@@ -1,0 +1,31 @@
+# Hoop Radio se ONAFHANKLIKE wag.
+#
+# Die nagtaak loop op Vercel (api/cron/hoop-radio.mjs). As DAARDIE stelsel self
+# stil word — 'n cron wat nie meer vuur nie, 'n veranderlike wat weg is — kan
+# hy dit nie self rapporteer nie. Hierdie werkvloei loop op GitHub, elke oggend
+# om 06:00 SA-tyd (ná albei nag-lopies), en vra net een ding: wanneer het die
+# nagtaak laas voltooi? Ouer as 30 uur → die werkvloei druip, en GitHub stuur
+# self 'n e-pos aan die eienaar van die bewaarplek.
+#
+# Die eindpunt gee net 'n tydstempel terug; geen geheim, geen data.
+name: Hoop Radio – wag
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+jobs:
+  wag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Het die nagtaak laas nag voltooi?
+        run: |
+          for poging in 1 2 3; do
+            antw=$(curl -fsS --max-time 30 'https://www.dewaldscheepers.com/api/hoop-radio?gesondheid=1') && break
+            sleep 60
+          done
+          echo "$antw"
+          echo "$antw" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get('ok') else 1)" || {
+            echo "::error::Hoop Radio se nagtaak het meer as 30 uur nie voltooi nie (of nog nooit nie). Die radio speel steeds met die laaste geldige rooster. Kyk in Admin → 📻 Radio → 📡 Eksterne programme → Die nagtaak."
+            exit 1
+          }
