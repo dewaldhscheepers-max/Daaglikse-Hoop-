@@ -8,6 +8,8 @@
  *        { doen: 'voegBy', items: [{ soort, naam, url, duur?, program?, volgorde? }] }
  *          ('n `programdeel` dra die TEMA se naam in `program` en sy plek in `volgorde`)
  *        { doen: 'verwyder', id }
+ *        { doen: 'wysig', id, styl?, naam?, kunstenaar?, album? }  — net 'n liedjie se etikette
+ *          (die gasmusiek dra `kunstenaar` en `album` vir die krediet op die skerm)
  *        { doen: 'instellings', liedjiesTussen, jingleElke, programTyd, dhTye, gebedTye }
  *        { doen: 'tellers' }  → die radio se gebruik-getalle (admin)
  *
@@ -27,13 +29,14 @@
  * word nooit deur die diensketter gekas nie — 'n radio speel in STUKKE
  * (Range), dieselfde les as die stemboodskap-speler.
  *
- * WITLYS na buite: net id, soort, naam, url en duur gaan oor die draad.
+ * WITLYS na buite: net id, soort, naam, url en duur gaan oor die draad — en vir
+ * 'n liedjie sy `styl`, en vir die gasmusiek `kunstenaar` en `album`.
  */
 import geheim from './_geheim.js'
 import skerwe from './_telSkerwe.js'
 import { isMeetGebeurtenis } from '../src/data/radioMeet.js'
 import { lysDokke, skryfDok, veeDok, kryToken, uitDok, PROJEK } from './_sorgFirestore.mjs'
-import { SOORTE, skoonInstellings, saDag } from '../src/data/hoopRadio.js'
+import { SOORTE, STYLE, skoonInstellings, saDag } from '../src/data/hoopRadio.js'
 
 const { wieMag } = geheim
 const { skerfPad, alleSkerfPaaie, kiesSkerf, telOp: telSkerweOp } = skerwe
@@ -50,6 +53,22 @@ export function isOnsSkakel(url) {
   } catch { return false }
 }
 
+const skoonTeks = (t, n) => String(t || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)
+const IS_LIED = new Set(['liedjie', 'gasLiedjie'])
+
+/* Die etikette van 'n liedjie: net 'n styl uit die witlys; die gasmusiek ook
+   die kunstenaar en die album. Wat leeg is, word leeg gestoor (= afgehaal). */
+export function liedEtikette(soort, rou) {
+  const uit = {}
+  if (!IS_LIED.has(soort) || !rou) return uit
+  if ('styl' in rou) uit.styl = STYLE.includes(rou.styl) ? rou.styl : ''
+  if (soort === 'gasLiedjie') {
+    if ('kunstenaar' in rou) uit.kunstenaar = skoonTeks(rou.kunstenaar, 80)
+    if ('album' in rou) uit.album = skoonTeks(rou.album, 80)
+  }
+  return uit
+}
+
 export function skoonItem(rou) {
   if (!rou || typeof rou !== 'object') return null
   const soort = String(rou.soort || '')
@@ -58,6 +77,7 @@ export function skoonItem(rou) {
   const naam = String(rou.naam || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Sonder naam'
   const duur = Number(rou.duur)
   const uit = { soort, naam, url: String(rou.url), duur: Number.isFinite(duur) && duur > 0 && duur < 6 * 3600 ? Math.round(duur) : 0 }
+  Object.assign(uit, liedEtikette(soort, rou))
   if (soort === 'programdeel') {
     const program = String(rou.program || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
     if (!program) return null          // 'n deel sonder 'n tema hoort nêrens nie
@@ -71,6 +91,11 @@ export function skoonItem(rou) {
 function openbaar(d) {
   const o = { id: d.id, soort: d.soort, naam: d.naam || '', url: d.url, duur: Number(d.duur) || 0 }
   if (d.soort === 'programdeel') { o.program = String(d.program || ''); o.volgorde = Number(d.volgorde) || 0 }
+  if (IS_LIED.has(d.soort) && STYLE.includes(d.styl)) o.styl = d.styl
+  if (d.soort === 'gasLiedjie') {
+    if (d.kunstenaar) o.kunstenaar = skoonTeks(d.kunstenaar, 80)
+    if (d.album) o.album = skoonTeks(d.album, 80)
+  }
   return o
 }
 
@@ -210,8 +235,25 @@ export default async function handler(req, res) {
       await veeDok(VERSAMELING, id)
       return res.status(200).json({ ok: true })
     }
+    if (b.doen === 'wysig') {
+      const id = String(b.id || '')
+      if (!id || id === INSTELLINGS || /[\/]/.test(id)) return res.status(400).json({ fout: 'Watter item?' })
+      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const d = dokke.find(x => x.id === id)
+      if (!d) return res.status(404).json({ fout: 'Daardie item bestaan nie meer nie' })
+      const veld = liedEtikette(d.soort, b)
+      if ('naam' in b) { const n = skoonTeks(b.naam, 120); if (n) veld.naam = n }
+      if (!Object.keys(veld).length) return res.status(400).json({ fout: 'Niks om te verander nie' })
+      await skryfDok(VERSAMELING, id, veld)
+      return res.status(200).json({ item: openbaar({ ...d, ...veld }) })
+    }
     if (b.doen === 'instellings') {
-      const ins = skoonInstellings(b)
+      /* Saamgesmelt met wat REEDS gestoor is: 'n ouer admin (of 'n blok wat net
+         die tye stuur) mag nooit die gekose musiekmengsel terugstel nie. */
+      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const bestaan = dokke.find(d => d.id === INSTELLINGS) || {}
+      const { doen, ...nuut } = b
+      const ins = skoonInstellings({ ...bestaan, ...nuut })
       await skryfDok(VERSAMELING, INSTELLINGS, ins)
       return res.status(200).json({ instellings: ins })
     }

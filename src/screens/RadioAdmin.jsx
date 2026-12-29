@@ -24,7 +24,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { storage } from '../firebase'
 import { ref, uploadBytesResumable, getDownloadURL, updateMetadata } from 'firebase/storage'
-import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag, vandagSeNota } from '../data/hoopRadio'
+import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag, vandagSeNota, MENG_NAAM, STYLE, STYL_NAAM, MUSIEKTYE, dagRooster, saDag, mengSiklus, verdeel } from '../data/hoopRadio'
 import { lengteVan } from '../utils/klankLengte'
 import { radioSyfers } from '../data/radioMeet'
 import './RadioAdmin.css'
@@ -40,6 +40,7 @@ const FOON_KAS = 'public, max-age=31536000, immutable'
 
 const BLOKKE = [
   { soort: 'liedjie', wenk: 'Die liedjies. Hulle word geskommel; elkeen speel een keer voor enige weer speel.', baie: true },
+  { soort: 'gasLiedjie', wenk: 'Die JesusPOD-liedjies (net uit jou gelisensieerde albums). Hulle lê in die app se eie Storage, in \'n EIE sak, en speel net as die musiekmengsel hierbo aan is. "Music by JesusPOD.com" wys vanself op die skerm wanneer een speel.', baie: true },
   { soort: 'klank', wenk: 'Die kort radioklanke wat by elke oorgang speel.', baie: true },
   { soort: 'tiktok', wenk: 'Die TikTok-boodskappe. Die intro hieronder speel direk voor elkeen.', baie: true },
   { soort: 'gebed', wenk: 'Kort gebede. Hulle speel tussen die boodskappe in, sonder die TikTok-intro.', baie: true },
@@ -108,6 +109,33 @@ export default function RadioAdmin({ geheim }) {
   }
   useEffect(() => { laai() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* Die gasmusiek se kunstenaar en album, saam met die oplaai gestoor. */
+  const [gasKop, setGasKop] = useState({ kunstenaar: '', album: '' })
+
+  async function stelStyl(it, styl) {
+    try { await pos({ doen: 'wysig', id: it.id, styl }); setItems(l => l.map(x => (x.id === it.id ? { ...x, styl: styl || undefined } : x))) }
+    catch (e) { setFout('Kon nie die styl stoor nie: ' + e.message) }
+  }
+
+  /* Die mengsel se getalle: wat die rooster die volgende 7 en 28 dae SAL speel,
+     met die lys soos hy nou is. Op 'n knoppie — dit bou elke dag se rooster. */
+  const [meng, setMeng] = useState(null)
+  function telMeng() {
+    const vandag = saDag(Date.now())
+    const tel = dae => {
+      const t = { eie: 0, gas: 0, eieS: 0, gasS: 0 }
+      for (let d = vandag; d < vandag + dae; d++) {
+        for (const e of dagRooster(items, ins, d)) {
+          if (e.item.rol !== 'liedjie') continue
+          const k = e.item.soort === 'gasLiedjie' ? 'gas' : 'eie'
+          t[k]++; t[k + 'S'] += (e.einde - e.begin) / 1000
+        }
+      }
+      return t
+    }
+    setMeng({ w: tel(7), m: tel(28) })
+  }
+
   async function laaiOp(soort, lêers, program) {
     const lys = Array.from(lêers || []).filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus)$/i.test(f.name))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
@@ -138,6 +166,7 @@ export default function RadioAdmin({ geheim }) {
             async () => { try { reg(await getDownloadURL(t.snapshot.ref)) } catch (e) { verkeerd(e) } })
         })
         const it = { soort, naam: naamVan(f) || 'Sonder naam', url, duur }
+        if (soort === 'gasLiedjie') { it.kunstenaar = gasKop.kunstenaar; it.album = gasKop.album }
         if (soort === 'programdeel') { it.program = program; it.volgorde = ++volgorde }
         nuut.push(it)
         // Elke 10 lêers skryf ons reeds: val die blad halfpad toe, is die
@@ -239,6 +268,50 @@ export default function RadioAdmin({ geheim }) {
       </div>
 
       {items && (() => {
+        /* ── Die musiekmengsel (Dewald, 29 Desember 2026) ──
+           Een hoofskakelaar en drie keuses. Af = die radio presies soos hy was. */
+        const eie = items.filter(i => i.soort === 'liedjie').length
+        const gas = items.filter(i => i.soort === 'gasLiedjie').length
+        const aktief = !!mengSiklus(ins, verdeel(items))
+        const sonderStyl = items.filter(i => (i.soort === 'liedjie' || i.soort === 'gasLiedjie') && !i.styl).length
+        const m = s => `${Math.round(s / 60)} min`
+        return (
+          <div className="admin-section rda-blok" data-soort="meng">
+            <div className="admin-section-title">🎶 Musiekmengsel</div>
+            <p className="rda-wenk">Jou eie Afrikaanse liedjies ({eie}) en die JesusPOD-gasmusiek ({gas}). Die boodskappe, gebede en programme verander nie — net watter liedjie in 'n liedjie-beurt speel. Liedjies tussen boodskappe bly <b>{ins.liedjiesTussen}</b>.</p>
+            <label className="rda-skakel">
+              <input type="checkbox" checked={!!ins.jesusPod} onChange={e => setIns(v => ({ ...v, jesusPod: e.target.checked }))} />
+              <span>JesusPOD-musiek aan</span>
+            </label>
+            <div className="rda-keuses" role="radiogroup" aria-label="Die verhouding">
+              {Object.keys(MENG_NAAM).map(k => (
+                <label key={k} className={`rda-keuse ${ins.musiekMeng === k ? 'gekies' : ''}`}>
+                  <input type="radio" name="rda-meng" checked={ins.musiekMeng === k} onChange={() => setIns(v => ({ ...v, musiekMeng: k }))} />
+                  {MENG_NAAM[k]}
+                </label>
+              ))}
+            </div>
+            <p className="rda-wenk" data-meng={aktief ? 'aan' : 'af'}>{aktief
+              ? `Aan: ${MENG_NAAM[ins.musiekMeng]}. Die dag begin altyd met een van jou liedjies.`
+              : (ins.jesusPod && !gas ? 'Aan, maar daar is nog geen JesusPOD-liedjies nie — die radio speel net jou musiek. Laai hulle heel onder op.' : 'Af — die radio speel net jou musiek, presies soos voorheen.')}</p>
+            <button className="rda-stoor rda-mengstoor" onClick={stoorIns} disabled={insBesig}>{insBesig ? 'Besig…' : 'Stoor'}</button>
+            {insStoor && <p className="rda-wenk">{insStoor}</p>}
+            <p className="rda-wenk"><b>Musiektye</b> (SA-tyd) — dan kies die radio eerste liedjies met daardie styl, binne die beurt se bron: {MUSIEKTYE.map(t => `${t.titel} (${t.dae.length === 7 ? 'elke aand' : ['So', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Sa'][t.dae[0]]} ${t.van}–${t.tot})`).join(' · ')}. Gee elke liedjie hieronder 'n styl.{sonderStyl ? ` ${sonderStyl} liedjie(s) het nog geen styl nie.` : ''}</p>
+            <button className="rda-stoor rda-meetknop rda-mengtel" onClick={telMeng}>{meng ? '↻ Tel weer' : 'Wys die verhouding'}</button>
+            {meng && (
+              <ul className="rda-lys rda-meetlys rda-mengsyfers">
+                <li><span className="rda-naam">Volgende 7 dae: jou liedjies</span><span className="rda-duur"><b>{meng.w.eie}</b> · {m(meng.w.eieS)}</span></li>
+                <li><span className="rda-naam">Volgende 7 dae: JesusPOD</span><span className="rda-duur"><b>{meng.w.gas}</b> · {m(meng.w.gasS)}</span></li>
+                <li><span className="rda-naam">Volgende 28 dae: jou liedjies</span><span className="rda-duur"><b>{meng.m.eie}</b> · {m(meng.m.eieS)}</span></li>
+                <li><span className="rda-naam">Volgende 28 dae: JesusPOD</span><span className="rda-duur"><b>{meng.m.gas}</b> · {m(meng.m.gasS)}</span></li>
+              </ul>
+            )}
+            {meng && <p className="rda-wenk">Uit die rooster self, met die lys en instellings soos hulle nou is (gestoor of nie).</p>}
+          </div>
+        )
+      })()}
+
+      {items && (() => {
         /* Vandag se Daaglikse Hoop-boodskap (Dewald, 4 Desember 2026). Die
            boodskap self kom uit Luister se notas — hier word net die TYE
            gekies. Drie gleuwe; 'n leë gleuf speel nie. */
@@ -318,6 +391,12 @@ export default function RadioAdmin({ geheim }) {
           <div className="admin-section rda-blok" key={b.soort} data-soort={b.soort}>
             <div className="admin-section-title">{SOORT_NAAM[b.soort]} <span className="rda-tel">{hier.length}</span></div>
             <p className="rda-wenk">{b.wenk}</p>
+            {b.soort === 'gasLiedjie' && (
+              <div className="rda-gaskop">
+                <input placeholder="Kunstenaar (vir die krediet)" value={gasKop.kunstenaar} onChange={e => setGasKop(v => ({ ...v, kunstenaar: e.target.value }))} disabled={!!besig} />
+                <input placeholder="Album" value={gasKop.album} onChange={e => setGasKop(v => ({ ...v, album: e.target.value }))} disabled={!!besig} />
+              </div>
+            )}
             <label className={`rda-kies ${besig ? 'gesper' : ''}`}>
               {b.baie ? '↑ Kies lêers (een of baie)' : (hier.length ? '↻ Vervang' : '↑ Kies die lêer')}
               <input type="file" accept="audio/*" multiple={b.baie} disabled={!!besig}
@@ -331,7 +410,13 @@ export default function RadioAdmin({ geheim }) {
               <ul className="rda-lys">
                 {hier.map(it => (
                   <li key={it.id}>
-                    <span className="rda-naam">{it.naam}</span>
+                    <span className="rda-naam">{it.naam}{it.kunstenaar ? <small> · {it.kunstenaar}{it.album ? ` · ${it.album}` : ''}</small> : null}</span>
+                    {(b.soort === 'liedjie' || b.soort === 'gasLiedjie') && (
+                      <select className={`rda-styl ${it.styl ? '' : 'leeg'}`} value={it.styl || ''} onChange={e => stelStyl(it, e.target.value)} aria-label={`Styl van ${it.naam}`}>
+                        <option value="">Styl?</option>
+                        {STYLE.map(st => <option key={st} value={st}>{STYL_NAAM[st]}</option>)}
+                      </select>
+                    )}
                     <span className="rda-duur">{minute(it.duur)}</span>
                     <button className="rda-weg" onClick={() => verwyder(it)} aria-label={`Haal ${it.naam} uit`}>🗑</button>
                   </li>

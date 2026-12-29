@@ -176,3 +176,33 @@
 
 /* Net met /radio?debug=1. */
 .hr-log { position: fixed; left: 8px; right: 8px; bottom: 8px; max-height: 38svh; overflow-y: auto; margin: 0; padding: 8px; background: #000; color: #9f9; font: 11px/1.35 monospace; border-radius: 8px; z-index: 5; white-space: pre-wrap; }
+
+/* ── Die musiekmengsel en die weekrooster (29 Desember 2026) ──
+   Geen transform op :active, geen backdrop-filter: net kleur. */
+.hr-nou-kunstenaar { font-size: 14px; color: rgba(244, 237, 225, 0.75); margin-top: 2px; }
+.hr-krediet { display: inline-block; margin-top: 6px; font-size: 13px; color: #E7C77A; text-decoration: underline; text-underline-offset: 3px; }
+.hr-volgende { margin-top: 8px; }
+.hr-weekknop {
+  margin-top: 16px; min-height: 44px; padding: 10px 18px; border-radius: 22px;
+  background: transparent; border: 1px solid rgba(226, 184, 102, 0.6); color: #f6e7c4;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.hr-weekknop:active { background: rgba(226, 184, 102, 0.18); }
+.hr-week {
+  margin-top: 14px; width: 100%; box-sizing: border-box; padding: 18px 16px;
+  border-radius: 20px; background: #241A2C; border: 1px solid rgba(226, 184, 102, 0.22);
+  text-align: left; color: #f4ede1;
+}
+.hr-week-titel { font-family: var(--font-serif, Georgia, serif); font-size: 24px; margin: 0 0 4px; color: #f6e7c4; text-align: center; }
+.hr-week-wenk { font-size: 14px; color: rgba(244, 237, 225, 0.7); margin: 0 0 12px; text-align: center; line-height: 1.4; }
+.hr-week-dag { padding: 10px 0; border-top: 1px solid rgba(244, 237, 225, 0.1); }
+.hr-week-dag[data-vandag] .hr-week-dagnaam { color: #E7C77A; }
+.hr-week-dagnaam { font-size: 17px; margin: 0 0 6px; font-weight: 700; color: #f6e7c4; }
+.hr-week-dagnaam span { font-weight: 400; font-size: 14px; color: rgba(244, 237, 225, 0.6); }
+.hr-week-dag ul { list-style: none; margin: 0; padding: 0; }
+.hr-week-ry { display: flex; gap: 10px; padding: 5px 0; font-size: 15px; line-height: 1.35; }
+.hr-week-tyd { flex: 0 0 auto; min-width: 52px; font-variant-numeric: tabular-nums; color: #E7C77A; font-weight: 600; }
+.hr-week-ry.musiek .hr-week-wat { color: rgba(244, 237, 225, 0.65); font-style: italic; }
+.hr-week-ry.musiek .hr-week-tyd { color: rgba(231, 199, 122, 0.7); font-weight: 400; }
+.hr-week-ry.nou .hr-week-wat { color: #fff; font-style: normal; font-weight: 600; }
+.hr-week-krediet { display: block; text-align: center; margin-top: 10px; }

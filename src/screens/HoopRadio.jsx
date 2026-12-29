@@ -24,7 +24,7 @@
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
 import { drempelsOor, tikTyd } from '../data/radioMeet'
-import { verdeel, opLug, naOp, dagRooster, keuseByEinde, landing, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag } from '../data/hoopRadio'
+import { verdeel, opLug, naOp, dagRooster, keuseByEinde, landing, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag, weekRooster, mengSiklus, WEEKDAG_NAAM } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -295,7 +295,7 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
       if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') return
       const titel = titelVan(item)
       navigator.mediaSession.metadata = new window.MediaMetadata({
-        title: titel, artist: 'Hoop Radio', album: 'Daaglikse Hoop',
+        title: titel, artist: item && item.soort === 'gasLiedjie' ? `${item.kunstenaar || 'JesusPOD'} · Hoop Radio` : 'Hoop Radio', album: 'Daaglikse Hoop',
         artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
       })
       navigator.mediaSession.setActionHandler('play', () => { skryf('sluitskerm: speel'); hervat() })
@@ -494,6 +494,16 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
     return g.id.split('@')[2]
   })()
   const dhNou = nou && (nou.rol === 'daagliks' || nou.rol === 'dhIntro')
+  /* Die JesusPOD-krediet: op die stasie solank die mengsel aan is, en by die
+     liedjie self wanneer een van hulle speel (die lisensie vra dit). */
+  const gasAan = !!(inhoud && mengSiklus(insNou, inhoud))
+  const gasNou = speel && nou && nou.soort === 'gasLiedjie'
+  /* Die weekrooster: uit dieselfde reëls as die uitsending (weekRooster). */
+  const [weekOop, setWeekOop] = useState(false)
+  const weekRef = useRef(null)
+  const week = lys ? weekRooster(lys.items, lys.instellings, Date.now()) : []
+  const nouHM = (() => { const d = new Date(Date.now() + 2 * 3600e3); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` })()
+  const volgendeVas = week.length ? week[0].rye.find(r => r.soort === 'program' && r.tyd > nouHM) : null
 
   return (
     <>
@@ -549,6 +559,8 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
                 <>
                   <span className="hr-nou-etiket">{nou.rol === 'program' ? `Program · ${nou.program || ''}` : (ROL_WOORD[nou.rol] || 'Hoop Radio')}</span>
                   <span className="hr-nou-titel">{titelVan(nou)}</span>
+                  {gasNou && nou.kunstenaar && <span className="hr-nou-kunstenaar">{nou.kunstenaar}</span>}
+                  {gasNou && <a className="hr-krediet" href="https://jesuspod.com" target="_blank" rel="noopener noreferrer">Music by JesusPOD.com</a>}
                 </>
               )}
               {!speel && <span className="hr-nou-etiket">Druk speel om in te skakel</span>}
@@ -565,6 +577,13 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
             {dhVolgende && !(speel && dhNou) && (
               <p className="hr-dh">Vandag se Daaglikse Hoop speel weer om <b>{dhVolgende}</b></p>
             )}
+            {volgendeVas && !(volgendeVas.titel.includes('Daaglikse Hoop') && dhVolgende) && (
+              <p className="hr-dh hr-volgende">Volgende: <b>{volgendeVas.titel}</b> om <b>{volgendeVas.tyd}</b></p>
+            )}
+            <button className="hr-weekknop" aria-expanded={weekOop} onClick={() => {
+              setWeekOop(o => !o)
+              setTimeout(() => { try { weekRef.current && weekRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }) } catch {} }, 60)
+            }}>📅 {weekOop ? 'Maak die weekrooster toe' : 'Sien die weekrooster'}</button>
             {stukkend && (
               <p className="hr-status">Die radio kon nie speel nie. Kyk jou verbinding en druk weer speel.</p>
             )}
@@ -578,6 +597,32 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
           </button>
         )}
         </div>
+
+        {inhoud && !leeg && weekOop && (
+          <div className="hr-week" ref={weekRef} aria-label="Hoop Radio se weekrooster">
+            <h2 className="hr-week-titel">Die week op Hoop Radio</h2>
+            <p className="hr-week-wenk">Tussen die programme speel musiek, gebede en boodskappe van hoop. Alle tye is SA-tyd.</p>
+            {week.map((d, i) => (
+              <div className="hr-week-dag" key={d.dag} data-vandag={i === 0 ? 'ja' : undefined}>
+                <h3 className="hr-week-dagnaam">{i === 0 ? 'Vandag' : i === 1 ? 'Môre' : WEEKDAG_NAAM[d.weekdag]} <span>{Number(d.datum.slice(8))} {['Jan', 'Feb', 'Mrt', 'Apr', 'Mei', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Des'][Number(d.datum.slice(5, 7)) - 1]}</span></h3>
+                <ul>
+                  {d.rye.map((r, k) => {
+                    const nouHier = i === 0 && (r.soort === 'musiek'
+                      ? (r.tot > r.tyd ? (nouHM >= r.tyd && nouHM < r.tot) : (nouHM >= r.tyd || nouHM < r.tot))
+                      : false)
+                    return (
+                      <li key={k} className={`hr-week-ry ${r.soort}${nouHier ? ' nou' : ''}`}>
+                        <span className="hr-week-tyd">{r.tyd}{r.tot ? `–${r.tot}` : ''}</span>
+                        <span className="hr-week-wat">{r.soort === 'musiek' ? `Musiek: ${r.titel}` : r.titel}{nouHier ? ' · nou' : ''}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
+            {gasAan && <a className="hr-krediet hr-week-krediet" href="https://jesuspod.com" target="_blank" rel="noopener noreferrer">Music by JesusPOD.com</a>}
+          </div>
+        )}
 
         {inhoud && !leeg && (
           <>
@@ -607,6 +652,7 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
               )}
             </div>
             <p className="hr-proef-reel">Ons bou nog aan Hoop Radio. Meer musiek kom binnekort.</p>
+            {gasAan && <p className="hr-proef-reel">Gasmusiek: <a className="hr-krediet" href="https://jesuspod.com" target="_blank" rel="noopener noreferrer">Music by JesusPOD.com</a></p>}
           </>
         )}
       </div>

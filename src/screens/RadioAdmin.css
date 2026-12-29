@@ -41,3 +41,15 @@
 .rda-meetlys { max-height: none; }
 .rda-meetlys b { color: #2d2d2d; }
 .rda-gebede { list-style: none; margin: 8px 0; padding: 0; font-size: 14px; line-height: 1.7; color: #3a3550; }
+
+/* Die musiekmengsel (29 Desember 2026). */
+.rda-skakel { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #2d2d2d; margin: 4px 0 10px; }
+.rda-skakel input { width: 22px; height: 22px; }
+.rda-keuses { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+.rda-keuse { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #e3dff0; border-radius: 10px; font-size: 14px; color: #2d2d2d; }
+.rda-keuse.gekies { border-color: #6b4fa0; background: #f5f1fb; font-weight: 600; }
+.rda-gaskop { display: flex; gap: 8px; margin: 0 0 8px; }
+.rda-gaskop input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+.rda-styl { max-width: 120px; font-size: 12px; padding: 3px 4px; border: 1px solid #ddd; border-radius: 6px; background: #fff; }
+.rda-styl.leeg { border-color: #e0a64a; color: #8a5a12; }
+.rda-lys .rda-naam small { color: #888; }

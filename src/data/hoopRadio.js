@@ -46,7 +46,7 @@
  */
 
 export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel', 'dhIntro',
-  'gebedSondag', 'gebedMaandag', 'gebedNaweek', 'gebedMaand']
+  'gebedSondag', 'gebedMaandag', 'gebedNaweek', 'gebedMaand', 'gasLiedjie']
 export const SOORT_NAAM = {
   liedjie: 'Musiek', klank: 'Radioklanke', tiktok: 'TikTok-boodskappe',
   gebed: 'Gebede', jingle: 'Jingle', tiktokIntro: 'Intro voor TikTok-boodskappe',
@@ -56,13 +56,68 @@ export const SOORT_NAAM = {
   gebedMaandag: 'Gebed vir die week (Maandag)',
   gebedNaweek: 'Gebed vir die naweek (Vrydag)',
   gebedMaand: 'Gebed vir die maand (die 1ste)',
+  gasLiedjie: 'Gasmusiek (JesusPOD)',
+}
+
+/* ── Die musiekmengsel (Dewald, 29 Desember 2026) ──
+ *
+ * *"Speel twee van my eie Afrikaanse liedjies, dan een van JesusPOD."* Die
+ * gewone `liedjie` is SY musiek (eie, Afrikaans); `gasLiedjie` is JesusPOD s'n,
+ * in 'n EIE sak. Elke liedjie wat op die uitsending begin, skuif die bron een
+ * plek in die patroon — onafhanklik van die boodskap-teller. Is die gas-sak leeg
+ * of die skakelaar af, speel die radio GREEP VIR GREEP soos voorheen: die toets
+ * `hoopRadioMeng.toets.mjs` vergelyk dit met die ou uitset.
+ *
+ * Die patroon begin elke dag oor by "eie" — die eerste item van die dag is
+ * altyd een van Dewald se liedjies. 'n Beurt wat die gas-sak nie kan vul nie,
+ * gaan na 'n eie liedjie; dit word NIE later ingehaal nie. */
+export const MENGE = {
+  eie: null,
+  '2:1': ['eie', 'eie', 'gas'],
+  '1:1': ['eie', 'gas'],
+}
+export const MENG_NAAM = { eie: 'Net my musiek', '2:1': '2 van my / 1 JesusPOD', '1:1': '1 van my / 1 JesusPOD' }
+
+/* Die STYL van 'n liedjie, vir die musiektye. 'n Liedjie sonder styl is net
+   'n liedjie: hy speel in sy beurt soos altyd. */
+export const STYLE = ['aanbidding', 'kontemporer', 'country', 'opgewek', 'rustig', 'instrumentaal']
+export const STYL_NAAM = {
+  aanbidding: 'Lofprysing en aanbidding', kontemporer: 'Kontemporêr Christelik', country: 'Country / akoesties',
+  opgewek: 'Opgewek (lof / gospel)', rustig: 'Rustige aanbidding', instrumentaal: 'Instrumentaal',
+}
+
+/* Die musiektye (SA-tyd). Hulle verander net WATTER liedjie uit die beurt se
+   sak gekies word — nooit die bron, nooit 'n program, en nooit 'n liedjie wat
+   reeds speel nie. `dae`: 0 = Sondag … 6 = Saterdag. 'n Tydperk oor middernag
+   (22:00–05:00) hoort by die dag waarop hy BEGIN. */
+export const MUSIEKTYE = [
+  { dae: [5], van: '15:00', tot: '18:00', titel: 'Christian Country', style: ['country'] },
+  { dae: [6], van: '08:00', tot: '10:30', titel: 'Kontemporêr Christelik', style: ['kontemporer', 'opgewek'] },
+  { dae: [0], van: '07:00', tot: '10:30', titel: 'Lofprysing en aanbidding', style: ['aanbidding', 'opgewek'] },
+  { dae: [0, 1, 2, 3, 4, 5, 6], van: '22:00', tot: '05:00', titel: 'Rustige aanbidding', style: ['rustig', 'instrumentaal'] },
+]
+
+const SA_MS_M = 2 * 3600 * 1000
+const minVan = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m }
+/* Watter musiektyd geld op `nou`? Gee die inskrywing of null. */
+export function musiekTydNou(nou) {
+  const d = new Date(nou + SA_MS_M)
+  const wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes()
+  for (const t of MUSIEKTYE) {
+    const van = minVan(t.van), tot = minVan(t.tot)
+    if (van < tot) { if (t.dae.includes(wd) && m >= van && m < tot) return t }
+    else if ((t.dae.includes(wd) && m >= van) || (t.dae.includes((wd + 6) % 7) && m < tot)) return t
+  }
+  return null
 }
 /* `programTyd` is "HH:MM" in SA-tyd, of '' = geen program nie. */
 /* `dhTye`: wanneer vandag se Daaglikse Hoop-boodskap op die radio speel
    (Dewald, 4 Desember 2026). Oggend op pad werk toe, etenstyd, die aand. */
 /* `gebedTye`: wanneer die gebed vir die week / naweek / maand speel op die dag
    wat hy hoort (Dewald, 11 Desember 2026). Weg van die Daaglikse Hoop se tye. */
-export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'] }
+/* `jesusPod` is die hoofskakelaar vir die gasmusiek (by verstek AF: die radio
+   is dan presies soos hy was); `musiekMeng` die verhouding wanneer hy aan is. */
+export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'], jesusPod: false, musiekMeng: '2:1' }
 const MAKS_DH_TYE = 6
 
 /* Die admin se twee getalle, altyd binne perke. */
@@ -86,23 +141,32 @@ export function skoonInstellings(i) {
     programTyd: tyd ? `${tyd[1]}:${tyd[2]}` : '',
     dhTye,
     gebedTye,
+    jesusPod: o.jesusPod === true,
+    musiekMeng: Object.prototype.hasOwnProperty.call(MENGE, o.musiekMeng) ? o.musiekMeng : VERSTEK.musiekMeng,
   }
+}
+
+/* Die patroon wat NOU geld, of null (= die ou radio, net eie musiek). */
+export function mengSiklus(ins, v) {
+  if (!ins || !ins.jesusPod || !v || !v.gas || !v.gas.length || !v.liedjie.length) return null
+  return MENGE[ins.musiekMeng] || null
 }
 
 /* Die lys van die bediener → per soort. Net items met 'n url tel. */
 export function verdeel(items) {
-  const uit = { liedjie: [], klank: [], boodskap: [], jingle: null, tiktokIntro: null, perId: {} }
+  const uit = { liedjie: [], gas: [], klank: [], boodskap: [], jingle: null, tiktokIntro: null, perId: {} }
   for (const it of Array.isArray(items) ? items : []) {
     if (!it || !it.id || !it.url || !SOORTE.includes(it.soort) || it.soort === 'programdeel') continue
     uit.perId[it.id] = it
     if (it.soort === 'liedjie') uit.liedjie.push(it.id)
+    else if (it.soort === 'gasLiedjie') uit.gas.push(it.id)
     else if (it.soort === 'klank') uit.klank.push(it.id)
     else if (it.soort === 'tiktok' || it.soort === 'gebed') uit.boodskap.push(it.id)
     else if (!uit[it.soort] || it.id < uit[it.soort]) uit[it.soort] = it.id
   }
   /* Die VOLGORDE waarin die bediener die items stuur, mag nooit saak maak nie:
      elke foon moet presies dieselfde rooster bou (sien "Een radio vir almal"). */
-  uit.liedjie.sort(); uit.klank.sort(); uit.boodskap.sort()
+  uit.liedjie.sort(); uit.gas.sort(); uit.klank.sort(); uit.boodskap.sort()
   return uit
 }
 
@@ -143,6 +207,24 @@ function uitSak(staat, soort, ids) {
   return id
 }
 
+/* Soos `uitSak`, maar binne die sak eerste 'n liedjie met een van die `style`.
+   Het GEEN liedjie in die lys so 'n styl nie, is dit presies `uitSak` — geen
+   ekstra trekking, dus bly die radio sonder style greep vir greep dieselfde. */
+function uitSakMetStyl(staat, soort, ids, style, perId) {
+  const pas = id => style.includes(perId[id] && perId[id].styl)
+  if (!style || !style.length || !ids.some(pas)) return uitSak(staat, soort, ids)
+  let sak = (staat.sakke[soort] || []).filter(id => ids.includes(id))
+  if (!sak.length) sak = skommel(staat, ids)
+  const laaste = staat.laaste[soort]
+  let i = sak.findIndex(id => pas(id) && id !== laaste)
+  if (i < 0) i = sak.findIndex(id => id !== laaste)
+  if (i < 0) i = 0
+  const [id] = sak.splice(i, 1)
+  staat.sakke[soort] = sak
+  staat.laaste[soort] = id
+  return id
+}
+
 export function nuweStaat(saad = 1) {
   return {
     rng: (Number(saad) | 0) || 1,
@@ -155,6 +237,7 @@ export function nuweStaat(saad = 1) {
     gebede: 0,
     naJingle: false,
     programGespeel: {},
+    musiekPos: 0,
   }
 }
 
@@ -282,11 +365,36 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
   const v = inhoud || verdeel([])
   const item = (id, rol, ekstra) => (id && v.perId[id] ? { ...v.perId[id], rol, ...ekstra } : null)
 
+  const siklus = mengSiklus(ins, v)
+  /* Liedjies wat uit die tou val (uitgevee, of 'n program kom op die lug), het
+     nooit begin nie: hulle gee hulle plek in die patroon en in hulle sak terug.
+     "Ná die preek bly die gasliedjie die volgende liedjie." Net met die mengsel
+     aan — sonder dit bly die ou radio greep vir greep soos hy was. */
+  const gee = weg => {
+    if (!siklus) return
+    for (const t of weg.slice().reverse()) {
+      if (t.rol !== 'liedjie' || !Number.isFinite(t.musiekPos)) continue
+      staat.musiekPos = Math.min(staat.musiekPos || 0, t.musiekPos)
+      const soort = t.soort === 'gasLiedjie' ? 'gas' : 'liedjie'
+      if (v.perId[t.id]) staat.sakke[soort] = [t.id].concat((staat.sakke[soort] || []).filter(x => x !== t.id))
+    }
+  }
+
   // Items wat intussen uitgevee is, val uit die tou.
-  staat.tou = (staat.tou || []).filter(t => BESKERM.has(t.rol) || v.perId[t.id])
+  { const voor = staat.tou || []; staat.tou = voor.filter(t => BESKERM.has(t.rol) || v.perId[t.id]); gee(voor.filter(t => !staat.tou.includes(t))) }
 
   const klank = () => item(uitSak(staat, 'klank', v.klank), 'klank')
-  const liedjie = () => item(uitSak(staat, 'liedjie', v.liedjie), 'liedjie')
+  const liedjie = () => {
+    const voorkeur = (musiekTydNou(nou) || {}).style
+    if (!siklus) return item(uitSakMetStyl(staat, 'liedjie', v.liedjie, voorkeur, v.perId), 'liedjie')
+    const pos = staat.musiekPos || 0
+    staat.musiekPos = pos + 1
+    if (siklus[pos % siklus.length] === 'gas') {
+      const id = uitSakMetStyl(staat, 'gas', v.gas, voorkeur, v.perId)
+      if (id) return item(id, 'liedjie', { musiekPos: pos })
+    }
+    return item(uitSakMetStyl(staat, 'liedjie', v.liedjie, voorkeur, v.perId), 'liedjie', siklus ? { musiekPos: pos } : undefined)
+  }
 
   /* 'n Program wat op die lug kom, wag nie vir die res van die tou nie: die
      item wat nou speel, speel klaar, en dan begin die program. */
@@ -297,7 +405,11 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
      tema — saam met sy slot-jingle) speel klaar: dan wag die tweede program.
      Sonder dit het twee programme op dieselfde tyd die eerste uitgevee, want
      sy jingle het die tou laat lyk asof daar net musiek in was. */
-  if (opLug && staat.tou.length && !staat.tou.some(t => BESKERM.has(t.rol))) staat.tou = staat.tou[0].rol === 'jingle' ? [staat.tou[0]] : []
+  if (opLug && staat.tou.length && !staat.tou.some(t => BESKERM.has(t.rol))) {
+    const voor = staat.tou
+    staat.tou = voor[0].rol === 'jingle' ? [voor[0]] : []
+    gee(voor.filter(t => !staat.tou.includes(t)))
+  }
 
   if (!staat.tou.length) {
     const seg = []
@@ -500,9 +612,9 @@ function dagSaad(dag) {
 
 function handtekening(v, ins, programme) {
   return [v.liedjie.join(','), v.klank.join(','), v.boodskap.join(','), v.jingle || '', v.tiktokIntro || '',
-    ins.liedjiesTussen, ins.jingleElke,
+    ins.liedjiesTussen, ins.jingleElke, ins.jesusPod ? ins.musiekMeng : 'af', v.gas.join(','),
     (programme || []).map(p => p.id + ':' + p.begin + ':' + p.dele.map(d => d.url + '@' + d.duur).join(';')).join('|'),
-    Object.keys(v.perId).sort().map(id => id + '@' + (Number(v.perId[id].duur) || 0)).join(',')].join('#')
+    Object.keys(v.perId).sort().map(id => id + '@' + (Number(v.perId[id].duur) || 0) + (v.perId[id].styl ? '~' + v.perId[id].styl : '')).join(',')].join('#')
 }
 
 const GEHEUE = new Map()
@@ -587,4 +699,44 @@ export function landing(items, instellings, o) {
   const p = lys[o.index - 1]
   if (!p || p.item.rol !== voor) return { e: o, lewend: true }
   return { e: { dag: o.dag, index: o.index - 1, item: p.item, begin: p.begin, einde: p.einde }, lewend: false }
+}
+
+/* ── Die WEEKROOSTER vir die luisteraar (Dewald, 29 Desember 2026) ──
+ *
+ * Sewe dae van vandag af: die vaste uitsendings (vandag se Daaglikse Hoop, die
+ * gebede vir die week/naweek/maand, die dag se tema) en die musiektye. Dit is
+ * uit DIESELFDE reëls as die rooster gebou, dus kan dit nie van die radio af
+ * wegdryf nie. Twee eerlike reëls:
+ *
+ * · die Daaglikse Hoop wys VANDAG net as die boodskap reeds daar is — anders
+ *   sou die skerm 'n uitsending belowe wat nie gaan speel nie. Op 'n latere dag
+ *   staan hy as "Daaglikse Hoop", want Dewald laai elke dag;
+ * · 'n gebed wys net as sy lêer opgelaai is, en 'n tema net as daar 'n tyd is.
+ *
+ * Gee [{ dag, weekdag, datum: 'JJJJ-MM-DD', rye: [{ tyd, tot?, titel, soort }] }]
+ * met soort 'program' of 'musiek'. Suiwer; die klok kom van buite. */
+const WEEKDAG_NAAM = ['Sondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrydag', 'Saterdag']
+export { WEEKDAG_NAAM }
+export function weekRooster(items, instellingsIn, nou, dae = 7) {
+  const ins = skoonInstellings(instellingsIn)
+  const dag0 = Math.floor((nou + SA_MS) / DAG_MS)
+  const uit = []
+  for (let d = dag0; d < dag0 + dae; d++) {
+    const middag = d * DAG_MS - SA_MS + 12 * 3600e3
+    const weekdag = ((d + 4) % 7 + 7) % 7
+    const rye = []
+    const nota = vandagSeNota(items, middag)
+    if (d > dag0 || nota) {
+      for (const t of ins.dhTye) rye.push({ tyd: t, titel: d === dag0 && nota ? `Vandag se Daaglikse Hoop · ${nota.naam}` : 'Daaglikse Hoop-boodskap', soort: 'program' })
+    }
+    const gebede = weekGebedeVanDag(items, ins.gebedTye, middag)
+    for (const g of gebede) rye.push({ tyd: g.id.split('@')[3], titel: g.titel, soort: 'program' })
+    const tema = programmeVanDag(items, ins.programTyd, middag)[1]
+    if (tema) rye.push({ tyd: ins.programTyd, titel: `Tema · ${tema.titel}`, soort: 'program' })
+    for (const m of MUSIEKTYE) if (m.dae.includes(weekdag)) rye.push({ tyd: m.van, tot: m.tot, titel: m.titel, soort: 'musiek' })
+    rye.sort((a, b) => a.tyd.localeCompare(b.tyd) || (a.soort === b.soort ? 0 : a.soort === 'program' ? -1 : 1))   // stabiel: die maand se gebed bly voor die week s'n
+    const dt = new Date(d * DAG_MS)
+    uit.push({ dag: d, weekdag, datum: dt.toISOString().slice(0, 10), rye })
+  }
+  return uit
 }
