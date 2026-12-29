@@ -2,7 +2,7 @@
 //
 // Die eksterne programme (Dewald, 29 Desember 2026): die toevoer-leser, die
 // beplanner, en die dokument se aanvaardingsgevalle teen die egte rooster.
-import { BRONNE, GLEUWE, bronVirGleuf, magSpeel, ontleedToevoer, geskik, duurUit, klaarVoor, beplan, uitsendingItems, eksternVanDag, eksternKeuse, dagVanDatum, datumVanDag, OORGANG_S } from './radioEksterne.js'
+import { deelVan, sprekerVan, kanaalUit, geldigTot, BRONNE, GLEUWE, bronVirGleuf, magSpeel, ontleedToevoer, geskik, duurUit, klaarVoor, beplan, uitsendingItems, eksternVanDag, eksternKeuse, dagVanDatum, datumVanDag, OORGANG_S } from './radioEksterne.js'
 import { dagRooster, saDag, weekRooster } from './hoopRadio.js'
 
 let goed = 0, sleg = 0
@@ -23,7 +23,9 @@ eis('Maandag-oggend: Joyce', bronVirGleuf(GLEUWE[0], dagVanDatum('2027-01-04')) 
 
 eis('magSpeel: af', !magSpeel({ aan: false, regte: { bewys: 'e-pos 1 Jan' } }))
 eis('magSpeel: aan sonder bewys', !magSpeel({ aan: true, regte: {} }))
-eis('magSpeel: aan met bewys', magSpeel({ aan: true, regte: { bewys: 'e-pos van Life.Church, 2 Jan 2027' } }))
+eis('magSpeel: aan met bewys maar GEEN einddatum → nee (onbekend is nie onbeperk nie)', !magSpeel({ aan: true, regte: { bewys: 'e-pos van Life.Church, 2 Jan 2027' } }))
+eis('magSpeel: aan met bewys en uitdruklik onbeperk', magSpeel({ aan: true, regte: { bewys: 'e-pos van Life.Church, 2 Jan 2027', onbeperk: true } }))
+eis('magSpeel: aan met bewys en verval-datum', magSpeel({ aan: true, regte: { bewys: 'e-pos van Life.Church, 2 Jan 2027', verval: '2027-12-31' } }))
 eis("magSpeel: 'true' is nie aan nie", !magSpeel({ aan: 'true', regte: { bewys: 'xxxx' } }))
 
 // ── Die toevoer ──
@@ -65,7 +67,7 @@ eis('met \'n tema om 11:00 → 11:00', k('1-am', dMa, { ...BESK, programTyd: '11
 eis('tema sonder temas → geen grens nie', k('1-am', dMa, { ...BESK, programTyd: '11:00', hetTema: false }) === '12:30:00')
 
 // ── Die beplanner ──
-const regte = { bewys: 'skriftelike toestemming, 2 Jan 2027', herhaal: false }
+const regte = { bewys: 'skriftelike toestemming, 2 Jan 2027', herhaal: false, onbeperk: true }
 function bou(n, { duur = () => 1500, vanaf = Date.UTC(2026, 0, 1) } = {}) {
   return Array.from({ length: n }, (_, i) => ({ guid: 'g' + i, titel: 'Episode ' + i, spreker: 'S', duur: duur(i), url: `https://cdn.example.org/${i}.mp3`, datum: vanaf + i * 86400e3 }))
 }
@@ -90,7 +92,37 @@ const van = dagVanDatum('2027-01-01')
   // Met herhaling: eers ná die wagtyd, die een wat die langste laas gespeel het.
   const gesk = { g0: van - 200, g1: van - 100, g2: van - 10 }
   const her = beplan({ bronne: { joyce15: { aan: true, regte: { ...regte, herhaal: true }, episodes: bou(3) } }, van, beskerm: BESK, geskiedenis: gesk })
-  eis('herhaling: g0 eerste, dan g1; g2 nooit (net 10 dae)', her.filter(e => e.episode).map(e => e.episode.guid).join() === 'g0,g1', her.map(e => e.episode && e.episode.guid))
+  const reeks = her.filter(e => e.episode).map(e => e.episode.guid)
+  eis('herhaling (3 episodes, te min vir 90 dae): g0, g1 (ná 90 dae) dan g2 — en die siklus begin vanself weer', reeks.slice(0, 6).join() === 'g0,g1,g2,g0,g1,g2', reeks)
+  eis('herhaling: nooit binne 7 dae nie', her.filter(e => e.episode).every((e, i, l) => !l.slice(0, i).some(x => x.episode.guid === e.episode.guid && e.dag - x.dag < 7)))
+  eis('herhaling: elke gleuf gevul', her.every(e => e.episode))
+  // ── Dewald se siklus: 100 episodes, twee jaar, die plan elke dag oorgebou soos die bediener doen ──
+  {
+    const honderd = bou(100)
+    const gs = {}
+    let laasPlan = []
+    const speel = []
+    for (let d = van; d < van + 730; d++) {
+      const vas = laasPlan.filter(e => e.dag === d)
+      const p = beplan({ bronne: { joyce15: { aan: true, regte: { ...regte, herhaal: true }, episodes: honderd } }, van: d, dae: 31, beskerm: BESK, geskiedenis: gs, vas })
+      for (const e of p.filter(e => e.dag === d && e.episode)) { gs[e.episode.guid] = d; speel.push({ d, g: e.episode.guid }) }
+      laasPlan = p
+    }
+    const eerste100 = speel.slice(0, 100).map(x => x.g)
+    eis('siklus: die eerste 100 uitsendings is al 100 episodes, elkeen een keer', new Set(eerste100).size === 100)
+    eis('siklus: nuutste eerste', speel[0].g === 'g99')
+    const laaste = new Map(); let binne90 = 0
+    for (const x of speel) { if (laaste.has(x.g) && x.d - laaste.get(x.g) < 90) binne90++; laaste.set(x.g, x.d) }
+    eis('siklus: met 100 episodes herhaal niks binne 90 dae nie (twee jaar lank)', binne90 === 0, binne90)
+    eis('siklus: ná die laaste episode begin dit vanself weer (geen gat nie)', speel.length >= 200, speel.length)
+  }
+  // ── Reeksdele in volgorde ──
+  {
+    const dele = [3, 1, 2].map((n, i) => ({ guid: 'r' + n, titel: `Vrees oorwin – Part ${n}`, spreker: 'Joyce Meyer', duur: 1200, url: 'https://x.example/r' + n + '.mp3', datum: Date.UTC(2026, 11, 20 + n) }))
+    const p = beplan({ bronne: { joyce15: { aan: true, regte, episodes: dele } }, van, beskerm: BESK }).filter(e => e.episode).map(e => e.episode.guid)
+    eis('reeks: deel 1, 2, 3 in volgorde (al is deel 3 die nuutste)', p.join() === 'r1,r2,r3', p)
+    eis('deelVan', JSON.stringify(deelVan('Faith Over Fear (Pt. 2)')) === '{"reeks":"faith over fear","deel":2}' && deelVan('Joy in the morning') === null && deelVan('Walking in Love, Part 3').deel === 3)
+  }
   // Handkeuses
   const s0 = `${datumVanDag(van + 3)}@1-am`             // 4 Jan 2027 is 'n Maandag
   const h = beplan({ bronne: { joyce15: { aan: true, regte, episodes: bou(20) } }, van, beskerm: BESK, hand: { [s0]: { guid: 'g3' } } })

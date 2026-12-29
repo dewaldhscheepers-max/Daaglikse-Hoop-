@@ -1,0 +1,17 @@
+name: Hoop Radio – werklike bronne
+# Lees die 13 egte toevoere en meet een episode elk (niks word gestoor nie).
+on:
+  push:
+    branches: [claude/daaglikse-hoop-pwa-SSew4]
+    paths: ['skrifte/radio-werklik.mjs', 'src/data/radioEksterne.js', 'api/_klankMeet.mjs', '.github/workflows/radio-werklik.yml']
+  workflow_dispatch:
+jobs:
+  bronne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - run: node skrifte/radio-werklik.mjs

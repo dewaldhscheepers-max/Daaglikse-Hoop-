@@ -48,7 +48,7 @@ eis('skoonRegte: wagDae perke', skoonRegte({ wagDae: 2 }).wagDae === 90 && skoon
 eis('skoonRegte: herhaal net true', skoonRegte({ herhaal: 'ja' }).herhaal === false)
 eis('isVerval', isVerval({ verval: '2027-01-01' }, sa('2027-01-02T00:00:01')) && !isVerval({ verval: '2027-01-01' }, sa('2027-01-01T23:00:00')))
 
-const BEWYS = { bewys: 'skriftelike toestemming per e-pos, 2 Jan 2027', stoor: true }
+const BEWYS = { bewys: 'skriftelike toestemming per e-pos, 2 Jan 2027', stoor: true, onbeperk: true }
 const nou0 = sa('2027-01-04T03:00:00')                    // Maandag
 const eps = Array.from({ length: 12 }, (_, i) => ({ t: 'Ep ' + i, g: 'joy-' + i, d: Date.UTC(2026, 11, i + 1), s: '22:00' }))
 const tt = Array.from({ length: 8 }, (_, i) => ({ t: 'TT ' + i, g: 'tt-' + i, d: Date.UTC(2026, 11, i + 1), s: '55:00' }))
