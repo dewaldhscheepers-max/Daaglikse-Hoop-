@@ -24,7 +24,7 @@
  * eerste sodat inskakel dadelik is. */
 import { useEffect, useRef, useState } from 'react'
 import { drempelsOor, tikTyd } from '../data/radioMeet'
-import { verdeel, opLug, naOp, dagRooster, keuseByEinde, landing, programmeVanDag, programNou, skoonInstellings, daaglikseHoopVanDag, weekRooster, mengSiklus, WEEKDAG_NAAM } from '../data/hoopRadio'
+import { verdeel, opLug, naOp, dagRooster, keuseByEinde, landing, programmeVanDag, programNou, skoonInstellings, weekRooster, mengSiklus, WEEKDAG_NAAM } from '../data/hoopRadio'
 import './HoopRadio.css'
 
 const KAS = 'hoopRadioKas'
@@ -486,15 +486,6 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
     const op = programNou(pr, Date.now())
     return op ? { titel: op.program.titel, nou: true } : { titel: pr[1].titel, nou: false, verby: Date.now() > pr[1].begin }
   })()
-  /* Wanneer vandag se Daaglikse Hoop-boodskap weer speel — 'n rede om terug
-     te kom. Net as daar vandag 'n boodskap IS, en net 'n tyd wat nog kom. */
-  const dhVolgende = (() => {
-    const t = Date.now()
-    const g = daaglikseHoopVanDag(lys && lys.items, insNou.dhTye, t).find(p => p.begin > t)
-    if (!g) return ''
-    return g.id.split('@')[2]
-  })()
-  const dhNou = nou && (nou.rol === 'daagliks' || nou.rol === 'dhIntro')
   /* Die JesusPOD-krediet: op die stasie solank die mengsel aan is, en by die
      liedjie self wanneer een van hulle speel (die lisensie vra dit). */
   const gasAan = !!(inhoud && mengSiklus(insNou, inhoud))
@@ -504,7 +495,14 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
   const weekRef = useRef(null)
   const week = lys ? weekRooster(lys.items, lys.instellings, Date.now()) : []
   const nouHM = (() => { const d = new Date(Date.now() + 2 * 3600e3); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` })()
-  const volgendeVas = week.length ? week[0].rye.find(r => r.soort === 'program' && r.tyd > nouHM) : null
+  /* Vandag se programme bo die weekrooster-knoppie (Dewald, 29 Desember 2026):
+     wat VANDAG nog kom, uit dieselfde weekRooster — hoogstens drie, een reël elk.
+     Is vandag s'n verby, wys môre se eerste. */
+  const kortTitel = t => /Daaglikse Hoop/.test(t) && !/^Tema/.test(t) ? 'Daaglikse Hoop' : (/^Tema · /.test(t) ? t : t.split(' · ')[0])
+  const vandagNog = week.length ? week[0].rye.filter(r => r.soort === 'program' && r.tyd > nouHM) : []
+  const programLys = vandagNog.length
+    ? { wanneer: 'Vandag op Hoop Radio', rye: vandagNog.slice(0, 3) }
+    : (week[1] ? { wanneer: 'Môre op Hoop Radio', rye: week[1].rye.filter(r => r.soort === 'program').slice(0, 3) } : null)
 
   return (
     <>
@@ -577,11 +575,18 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
                 {!vandag.nou && <span className="hr-program-tyd">Vandag om {insNou.programTyd}</span>}
               </div>
             )}
-            {dhVolgende && !(speel && dhNou) && (
-              <p className="hr-dh">Vandag se Daaglikse Hoop speel weer om <b>{dhVolgende}</b></p>
-            )}
-            {volgendeVas && !(volgendeVas.titel.includes('Daaglikse Hoop') && dhVolgende) && (
-              <p className="hr-dh hr-volgende">Volgende: <b>{volgendeVas.titel}</b> om <b>{volgendeVas.tyd}</b></p>
+            {programLys && programLys.rye.length > 0 && (
+              <div className="hr-vandag" aria-label={programLys.wanneer}>
+                <span className="hr-vandag-kop">{programLys.wanneer}</span>
+                <ul>
+                  {programLys.rye.map((r, k) => (
+                    <li key={k}>
+                      <span className="hr-vandag-tyd">{r.label ? r.label.replace(/^Ná die /, 'ná ') : r.tyd}</span>
+                      <span className="hr-vandag-wat">{kortTitel(r.titel)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             <button className="hr-weekknop" aria-expanded={weekOop} onClick={() => {
               setWeekOop(o => !o)

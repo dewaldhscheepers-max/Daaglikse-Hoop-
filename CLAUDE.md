@@ -3236,6 +3236,10 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   Die radio-skerm wys dit in drie reëls: klein "VOLGENDE PROGRAM" (of "NOU OP
   DIE LUG"), die TEMA as die grootste reël — die onderwerp laat 'n mens besluit
   om in te skakel — en "Vandag om 15:00" daaronder.
+  Bo "Sien die weekrooster" staan **vandag se programme** (`.hr-vandag`, Dewald,
+  29 Desember 2026): hoogstens drie wat nog kom, uit dieselfde `weekRooster`, een
+  reël elk met net die program se naam; is vandag s'n verby, môre se eerste drie.
+  Dit vervang die ou "speel weer om"- en "Volgende:"-reëls.
 * **Die lys** is `api/hoop-radio.mjs`: GET is oop en rand-gekas (2 min), POST is
   admin (`voegBy`, `verwyder`, `instellings`, `lees`). Die `hoopRadio`-versameling
   word net deur die diensrekening gelees en geskryf, dus hoef niks in
