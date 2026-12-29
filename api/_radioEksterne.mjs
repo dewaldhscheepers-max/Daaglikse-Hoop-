@@ -15,7 +15,7 @@
  *               met toenemende wagtye ná 'n fout;
  *   inkomend    die musiek-invoerplek in Storage, een bladsy op 'n slag
  *               (`_radioInkomend.mjs`);
- *   meet        elke episode wat binne drie dae speel, word afgelaai en SELF
+ *   meet        elke episode wat binne agt dae speel, word afgelaai en SELF
  *               gemeet (`_klankMeet.mjs`); met stoorreg ook gekopieer en
  *               teruggelees (md5);
  *   kyk         kort voor uitsending: is die uitgewer se lêer nog dieselfde?
@@ -49,7 +49,8 @@ export const WERK_VERSAMELING = 'hoopRadioWerk'     // dokke: slot, nag, kennis,
 export const STAT_VERSAMELING = 'hoopRadioStatistiek'
 export const EMMER = 'daaglikse-hoop.firebasestorage.app'
 const SINK_UUR = 2 * 60                               // 02:00 SA: die cron mag enige tyd in die 02:00-uur kom
-const KOPIEER_VOORUIT_MS = 3 * 86400e3
+/* Agt dae: die weekrooster wys sewe dae, en net GEMETE opnames verskyn daar (Dewald, 29 Des 2026: "waar is die aand programme"). */
+const KOPIEER_VOORUIT_MS = 8 * 86400e3
 const KYK_VOORUIT_MS = 26 * 3600e3
 const MAKS_EPISODES = 200
 const MAKS_GROOTTE = 300 * 1024 * 1024
@@ -480,7 +481,7 @@ function volgendeStap(ctx, toestand) {
     if (ep && Number(ep.gemeetMs) > 0 && !ep.url && !(Number(ep.laasKyk) > nou - 12 * 3600e3)) return { soort: 'kyk', ep: { id: epId(e.bron, e.episode.guid), ...ep } }
   }
   if (!plan || !(Number(plan.gemaak) >= grens) || plan.vuil === true) return { soort: 'plan' }
-  // Opruim: 'n kopie wat nie binne die venster (gister tot drie dae vooruit) nodig is nie,
+  // Opruim: 'n kopie wat nie binne die venster (gister tot agt dae vooruit) nodig is nie,
   // of wie se bron hom nie meer mag hou nie (die plan sluit so 'n bron reeds uit).
   const inPlan = new Set(JSON.parse(plan.plan || '[]').filter(e => e.begin >= nou - 86400e3 && e.begin <= nou + KOPIEER_VOORUIT_MS && bronSpeel(ctx.bronDok(e.bron), nou) && leesRegte(ctx.bronDok(e.bron)).stoor).flatMap(e => (e.keuses || []).map(k => epId(e.bron, k.guid))))
   for (const [id, ep] of ctx.episodes()) {

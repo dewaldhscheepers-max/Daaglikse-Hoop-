@@ -148,7 +148,7 @@ node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon d
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/hoopRadioMeng.toets.mjs         # die musiekmengsel: AF = greep vir greep die ou radio, 2:1 deur programme heen, musiektye + die weekrooster, 667 toetse
 node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, Woensdag se terugval, 424 toetse
-node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, JesusPOD se katalogus, 128 toetse
+node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, JesusPOD se katalogus, agt dae vooruit, 128 toetse
 node --test src/data/radioBlok.toets.mjs      # Dewald se blok-wag: die hele blok met oorgange voor die beskermde tyd, 12 toetse
 node api/_hoopRadioEtikette.toets.mjs         # 'n liedjie se styl en die gasmusiek se krediet oor die draad, 12 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
@@ -3455,6 +3455,9 @@ daardie twee toetse nie.
 * Wat NIE hier getoets kon word nie: die egte toevoere (Apple en die podcast-
   gashere is in hierdie houer geblokkeer) en 'n egte Storage-oplaai.
   `itunes:duration` is die lengte — dit word nie uit die lêer gemeet nie.
+* **Die nagtaak meet AGT dae vooruit** (`KOPIEER_VOORUIT_MS`), want die weekrooster
+  wys sewe dae en net gemete opnames verskyn daar. Met drie dae was die aande ná
+  Donderdag leeg (Dewald, 29 Desember 2026: *"Waar is die aand programme"*).
 
 Blaaiertoets: `kykRadioMeng.mjs` (die harnas `node_modules/.toets/radioHarnas.html`
 mount `RadioAdmin` sonder die res van die admin).

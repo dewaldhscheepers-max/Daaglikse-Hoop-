@@ -1,19 +1,19 @@
-# Hoop Radio: die eerste JesusPOD-invoer (skrifte/radio-jesuspod.mjs). Daarna doen die nagtaak dit self.
+# Hoop Radio: die plan nou oorbou en die volgende agt dae meet (skrifte/radio-vul.mjs). Eenmalig.
 
-name: Hoop Radio – eerste JesusPOD-invoer
+name: Hoop Radio – vul die weekrooster
 on:
   push:
     branches: [main]
-    paths: ['skrifte/radio-jesuspod.mjs', '.github/workflows/radio-jesuspod.yml']
+    paths: ['skrifte/radio-vul.mjs', '.github/workflows/radio-vul.yml']
   workflow_dispatch:
 jobs:
-  terug:
+  vul:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node skrifte/radio-jesuspod.mjs
+      - run: node skrifte/radio-vul.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

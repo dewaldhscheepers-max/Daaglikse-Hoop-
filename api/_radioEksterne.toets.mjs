@@ -343,9 +343,9 @@ eis('middernag: die oorgang is werklik getoets (\'n item het oor middernag geloo
   eis('sonder stoorreg: direk van die uitgewer, gemeet', uitsendings.filter(x => ['equip_empower', 'life_church'].includes(x.bron)).every(x => /cdn\.example/.test(x.url)))
   const kopieë = [...berg.lêers.keys()].filter(p => p.startsWith('audio/radio_ep_'))
   const nouL = t, planL = JSON.parse(dok(db, 'hoopRadioPlan', 'huidig').plan)
-  const nodig = new Set(planL.filter(e => e.begin >= nouL - 864e5 && e.begin <= nouL + 3 * 864e5).flatMap(e => e.keuses.map(k => 'audio/radio_ep_' + epId(e.bron, k.guid))))
+  const nodig = new Set(planL.filter(e => e.begin >= nouL - 864e5 && e.begin <= nouL + 8 * 864e5).flatMap(e => e.keuses.map(k => 'audio/radio_ep_' + epId(e.bron, k.guid))))
   const oorbodig = kopieë.filter(p => !nodig.has(p.replace(/\.(mp3|m4a)$/, '')))
-  eis('opruim: net die kopieë van die volgende drie dae bly oor', oorbodig.length === 0 && berg.verwyder_ > 20, { oorbodig: oorbodig.length, kopieë: kopieë.length, verwyder: berg.verwyder_ })
+  eis('opruim: net die kopieë van die volgende agt dae bly oor', oorbodig.length === 0 && berg.verwyder_ > 20, { oorbodig: oorbodig.length, kopieë: kopieë.length, verwyder: berg.verwyder_ })
   // Geen herhaling binne 90 dae (24 episodes per bron, hoogstens 9 beurte in 31 dae).
   const laas = new Map(); let herhaal = 0
   for (const x of uitsendings) { if (laas.has(x.guid) && x.dag - laas.get(x.guid) < 90) herhaal++; laas.set(x.guid, x.dag) }
