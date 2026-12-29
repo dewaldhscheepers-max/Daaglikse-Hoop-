@@ -200,6 +200,27 @@ export async function laaiRadio() {
   return { items, insRou }
 }
 
+/* Die kern van "Sit alles aan" — ook gebruik deur skrifte/radio-aan.mjs. */
+export async function sitAllesAan() {
+  const vandag = new Date(saDag(Date.now()) * 864e5).toISOString().slice(0, 10)
+  const ouIns = (await radioDb.leesDok(VERSAMELING, INSTELLINGS)) || {}
+  const ins = skoonInstellings({ ...ouIns, jesusPod: true, eksterne: true })
+  await skryfDok(VERSAMELING, INSTELLINGS, ins)
+  let nuut = 0
+  for (const bb of BRONNE) {
+    const ou = (await radioDb.leesDok(BRON_VERSAMELING, bb.id)) || {}
+    const regte = skoonRegte(ou.regte ? JSON.parse(ou.regte) : {})
+    const veld = { aan: true, afgeskakel: false }
+    if (!magSpeel({ aan: true, regte }) || isVerval(regte, Date.now())) {
+      veld.regte = JSON.stringify(skoonRegte({ bewys: 'Toestemming gegee — Dewald hou die skriftelike rekord', datum: vandag, onbeperk: true, herhaal: true, stoor: false, outo: true }))
+      nuut++
+    }
+    await skryfDok(BRON_VERSAMELING, bb.id, veld)
+  }
+  await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
+  return { ins, nuut }
+}
+
 export default async function handler(req, res) {
   if (req.method === 'GET' && req.query && req.query.gesondheid) {
     res.setHeader('Cache-Control', 'no-store')
@@ -362,22 +383,7 @@ export default async function handler(req, res) {
        en GEEN stoorreg: die luisteraar speel die bron se eie lêer. 'n Bron
        wat reeds 'n eie rekord het, word nie aangeraak nie. */
     if (b.doen === 'almalAan') {
-      const vandag = new Date(saDag(Date.now()) * 864e5).toISOString().slice(0, 10)
-      const ouIns = (await radioDb.leesDok(VERSAMELING, INSTELLINGS)) || {}
-      const ins = skoonInstellings({ ...ouIns, jesusPod: true, eksterne: true })
-      await skryfDok(VERSAMELING, INSTELLINGS, ins)
-      let nuut = 0
-      for (const bb of BRONNE) {
-        const ou = (await radioDb.leesDok(BRON_VERSAMELING, bb.id)) || {}
-        const regte = skoonRegte(ou.regte ? JSON.parse(ou.regte) : {})
-        const veld = { aan: true, afgeskakel: false }
-        if (!magSpeel({ aan: true, regte }) || isVerval(regte, Date.now())) {
-          veld.regte = JSON.stringify(skoonRegte({ bewys: 'Toestemming gegee — Dewald hou die skriftelike rekord', datum: vandag, onbeperk: true, herhaal: true, stoor: false, outo: true }))
-          nuut++
-        }
-        await skryfDok(BRON_VERSAMELING, bb.id, veld)
-      }
-      await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
+      const { ins, nuut } = await sitAllesAan()
       // Begin die nagtaak dadelik (vuur en vergeet), sodat die plan nie tot vannag wag nie.
       const gasheer = process.env.VERCEL_PROJECT_PRODUCTION_URL || (req.headers && req.headers.host) || ''
       if (/^[a-z0-9.-]+$/i.test(gasheer) && process.env.CRON_SECRET) {
