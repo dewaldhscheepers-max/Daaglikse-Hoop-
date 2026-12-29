@@ -472,7 +472,7 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       const l = liedjie()
       if (l) { seg.push(l); staat.sedertBoodskap = 1 }
       else seg.push(...boodskapBlok(staat, v, item))
-    } else if (v.boodskap.length && (staat.sedertBoodskap >= ins.liedjiesTussen || !v.liedjie.length)) {
+    } else if (v.boodskap.length && (staat.sedertBoodskap >= ins.liedjiesTussen || !v.liedjie.length) && !(v.liedjie.length && !eenheidPas(staat, v, ins, item, nou))) {
       seg.push(klank())
       const blok = boodskapBlok(staat, v, item)
       seg.push(...blok)
@@ -603,6 +603,32 @@ export function weekGebedeVanDag(items, gebedTye, nou) {
     }
   }
   return uit
+}
+
+/* ── Die daggrens (Opvolg, 29 Desember 2026) ──
+ *
+ * Klank → intro → boodskap → jingle is EEN eenheid. Die dag se rooster loop tot
+ * middernag, en die nuwe dag begin vars met 'n liedjie: 'n eenheid wat nie voor
+ * middernag klaarmaak nie, sou 'n los intro (of 'n boodskap sonder sy jingle)
+ * op die grens laat — afgesny deur die nuwe dag. Pas hy nie, begin hy NIE: die
+ * boodskap bly in sy sak en die teller bly verskuldig, en 'n liedjie vul die
+ * tyd. Die proef word op 'n KOPIE van die staat gedoen, dus trek dit niks uit
+ * die sakke as dit nie pas nie. Sonder 'n klok (`nou` 0, die ou eenheidstoetse)
+ * of sonder liedjies verander niks. */
+function eenheidPas(staat, v, ins, item, nou) {
+  if (!(nou > 0)) return true
+  const middernag = dagBegin(saDag(nou) + 1)
+  const proef = JSON.parse(JSON.stringify(staat))
+  const sek = it => (it ? speelDuur(it) : 0)
+  const kl = v.klank.length ? Math.max(...v.klank.map(id => sek({ ...v.perId[id], rol: 'klank' }))) : 0
+  const blok = boodskapBlok(proef, v, item)
+  const b = blok[blok.length - 1]
+  if (!b) return true
+  const gebede = (proef.gebede || 0) + (b.soort === 'gebed' ? 1 : 0)
+  const jingle = !!v.jingle && (b.soort !== 'gebed' || (ins.jingleElke > 0 && gebede % ins.jingleElke === 0))
+  const slot = jingle ? sek(item(v.jingle, 'jingle')) : kl
+  const totaal = kl + blok.reduce((t, x) => t + sek(x), 0) + slot
+  return nou + totaal * 1000 <= middernag
 }
 
 function boodskapBlok(staat, v, item) {
