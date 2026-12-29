@@ -3413,8 +3413,10 @@ daardie twee toetse nie.
   uitgehaal). Dit het vir al 13 bronne "toestemming gegee, geen einddatum"
   aangeteken — 'n verklaring wat nie bestaan het nie. Dewald: *"Gebruik slegs
   werklike toestemmingsrekords."* JesusPOD se lisensie dek net JesusPOD.
-  `skrifte/radio-terug.mjs` het dit uitgevee. Teken nooit toestemming namens
-  hom aan nie.
+  Dit is uitgevee. Teken nooit toestemming namens hom aan nie. Dieselfde middag
+  het hy SELF verklaar: *"Ek het toestemming vir alles vir altyd. So sit alles in
+  en sit dit live."* Dit is die rekord by al 13 (in sy woorde, onbeperk, met
+  stoorreg), deur `skrifte/radio-regte.mjs`.
 * **Toestemming** speel net met `onbeperk: true` of 'n einddatum — 'n onbekende
   einde is NOOIT onbeperk nie. `HOOP_RADIO_REGTE` (privaat, Vercel) kan die rekords
   een keer invoer. 'n Bron wat Dewald self afskakel (`afgeskakel`) bly af; een met

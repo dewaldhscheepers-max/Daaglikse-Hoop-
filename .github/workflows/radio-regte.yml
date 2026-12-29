@@ -1,0 +1,19 @@
+# Hoop Radio: Dewald se eie toestemmingsverklaring aangeteken en lewendig (skrifte/radio-regte.mjs).
+
+name: Hoop Radio – Dewald se toestemming, lewendig
+on:
+  push:
+    branches: [main]
+    paths: ['skrifte/radio-regte.mjs', '.github/workflows/radio-regte.yml']
+  workflow_dispatch:
+jobs:
+  terug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node skrifte/radio-regte.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
