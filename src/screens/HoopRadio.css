@@ -206,3 +206,6 @@
 .hr-week-ry.musiek .hr-week-tyd { color: rgba(231, 199, 122, 0.7); font-weight: 400; }
 .hr-week-ry.nou .hr-week-wat { color: #fff; font-style: normal; font-weight: 600; }
 .hr-week-krediet { display: block; text-align: center; margin-top: 10px; }
+.hr-nou-krediet { font-size: 12px; color: rgba(244, 237, 225, 0.55); }
+.hr-week-ry .hr-week-tyd { white-space: nowrap; }
+.hr-week-ry .hr-week-tyd.lang { white-space: normal; max-width: 96px; font-size: 13px; line-height: 1.25; }

@@ -27,6 +27,7 @@ import { ref, uploadBytesResumable, getDownloadURL, updateMetadata } from 'fireb
 import { SOORT_NAAM, skoonInstellings, temas, programmeVanDag, vandagSeNota, MENG_NAAM, STYLE, STYL_NAAM, MUSIEKTYE, dagRooster, saDag, mengSiklus, verdeel } from '../data/hoopRadio'
 import { lengteVan } from '../utils/klankLengte'
 import { radioSyfers } from '../data/radioMeet'
+import RadioEksterneAdmin from './RadioEksterneAdmin'
 import './RadioAdmin.css'
 
 /* Die foon mag elke radio-lêer self ONTHOU (Dewald, 3 Desember 2026: die
@@ -310,6 +311,8 @@ export default function RadioAdmin({ geheim }) {
           </div>
         )
       })()}
+
+      {items && <RadioEksterneAdmin pos={pos} ins={ins} setIns={setIns} stoorIns={stoorIns} insBesig={insBesig} />}
 
       {items && (() => {
         /* Vandag se Daaglikse Hoop-boodskap (Dewald, 4 Desember 2026). Die

@@ -1,0 +1,262 @@
+/* ── Hoop Radio: die eksterne programme (Dewald, 29 Desember 2026) ──
+ *
+ * Dertien Christelike podcasts en preke op vaste gleuwe (10:30 en 20:30, en
+ * Sondag se drie preke). Hierdie lêer is SUIWER — geen netwerk, geen klok van
+ * binne af nie — en word deur die bediener (beplan, `api/_radioEksterne.mjs`)
+ * en die foon (speel, `eksternVanDag` in hoopRadio.js) gedeel.
+ *
+ * Drie reëls dra die hele ding:
+ *
+ * · ELKE BRON BEGIN AF. 'n Bron speel eers wanneer Dewald sy toestemming EEN
+ *   keer in die admin aangeteken het (`magSpeel`). Dit is die dokument se eie
+ *   eis ("rightsDefault": "pending"), en dit is nie 'n formaliteit nie: om 'n
+ *   ander bediening se program uit te saai sonder hulle ja, is hulle werk vat.
+ * · DIE RADIO SE EIE UITSENDINGS WEN. 'n Eksterne program mag net begin as hy
+ *   klaar kan maak VOOR die volgende vaste uitsending (die Daaglikse Hoop, 'n
+ *   gebed, 'n tema, die volgende gleuf) en, saans, voor 22:00. Pas niks nie,
+ *   val die gleuf weg en die gewone rondte speel — nooit stilte, nooit afkap.
+ * · DIE BEDIENER BESLUIT, DIE FOON VOLG. Die plan word een keer gebou en almal
+ *   kry dieselfde; die foon kies net, op die werklike oomblik, die eerste keuse
+ *   wat pas. Omdat die rooster deterministies is, kies elke foon dieselfde. */
+
+/* Maandag is dag 1 en Sondag dag 7 (soos die dokument); JS se getUTCDay is 0 = Sondag. */
+export const BRONNE = [
+  { id: 'joyce15', titel: '15 Minutes in the Word – Joyce Meyer', appleId: '152564333', verwysing: 'https://joycemeyer.org/shows/radio' },
+  { id: 'encounter', titel: 'The Encounter – David Diga Hernandez', appleId: '1302357403', verwysing: 'https://www.davidhernandezministries.com/podcast/' },
+  { id: 'equip_empower', titel: 'Equip & Empower – Christine Caine', appleId: '1512546904', verwysing: 'https://www.christinecaine.com/listen' },
+  { id: 'talk_it_out', titel: "Joyce Meyer's Talk It Out", appleId: '1470422004', verwysing: 'https://joycemeyer.org/Shows/Talk-it-Out' },
+  { id: 'therapy_theology', titel: 'Therapy & Theology – Lysa TerKeurst', appleId: '1641587501', verwysing: 'https://proverbs31.org/listen/therapy-and-theology' },
+  { id: 'back_porch', titel: 'Back Porch Theology – Lisa Harper', appleId: '1603918454', verwysing: 'https://www.lisaharper.org/backporchtheology' },
+  { id: 'lisa_bevere', titel: 'The Lisa Bevere Podcast', appleId: '1746604621', verwysing: 'https://messengerinternational.org/podcasts' },
+  { id: 'jesus_people', titel: 'Jesus People Podcast – Ryan Miller', appleId: '1768632876', verwysing: 'https://www.thejesuspeoplemovement.org/shows/jesus-people-podcast' },
+  { id: 'girls_gone_bible', titel: 'Girls Gone Bible – Angela Halili & Arielle Reitsma', appleId: '1687349994', verwysing: 'https://www.girlsgonebible.com/' },
+  { id: 'life_church', titel: 'Craig Groeschel – Life.Church', appleId: '73802266', verwysing: 'https://www.life.church/' },
+  { id: 'lakepointe', titel: 'Josh Howerton – Lakepointe Church', appleId: '1459658332', verwysing: 'https://lakepointe.church/digital/' },
+  { id: 'church2819', titel: 'Philip Anthony Mitchell – 2819 Church', appleId: '1788235375', verwysing: 'https://2819church.org/' },
+  { id: 'transformation', titel: 'Michael Todd – Transformation Church', appleId: '1348831124', verwysing: 'https://transformchurch.us/' },
+]
+export const BRON = Object.fromEntries(BRONNE.map(b => [b.id, b]))
+
+export const GLEUWE = [
+  { id: '1-am', dag: 1, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15'] },
+  { id: '1-pm', dag: 1, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['therapy_theology'] },
+  { id: '2-am', dag: 2, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'] },
+  { id: '2-pm', dag: 2, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['talk_it_out'] },
+  { id: '3-am', dag: 3, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'] },
+  { id: '3-pm', dag: 3, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['back_porch'] },
+  { id: '4-am', dag: 4, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15'] },
+  { id: '4-pm', dag: 4, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['lisa_bevere'] },
+  { id: '5-am', dag: 5, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'] },
+  { id: '5-pm', dag: 5, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['jesus_people'] },
+  { id: '6-am', dag: 6, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'] },
+  { id: '6-pm', dag: 6, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['girls_gone_bible'] },
+  { id: '7-am', dag: 7, tyd: '10:30', laaste: '11:15', maks: 70, bronne: ['life_church'] },
+  { id: '7-aft', dag: 7, tyd: '16:00', laaste: '16:45', maks: 70, bronne: ['lakepointe'] },
+  /* Sondagaand: ná Dewald se eie 20:00-boodskap (die Daaglikse Hoop speel eerste,
+     want sy programme staan voor in die lys), en net as dit teen 20:30 kan begin. */
+  { id: '7-pm', dag: 7, tyd: '20:00', laaste: '20:30', maks: 75, bronne: ['church2819', 'transformation'], naDaagliks: true },
+]
+
+/* Sondag 3 Januarie 2027: 2819 is aan die beurt; elke volle week daarna wissel dit. */
+export const ROTASIE_ANKER = '2027-01-03'
+export const AAND_GRENS = '22:00'
+/* Die marge om 'n program: die radioklank voor hom, en 'n bietjie speling. */
+export const OORGANG_S = 30
+export const WAG_DAE_VERSTEK = 90
+
+const SA_MS = 2 * 3600 * 1000
+const DAG_MS = 24 * 3600 * 1000
+export const minVan = t => { const m = /^(\d\d):(\d\d)$/.exec(String(t || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN }
+export const saDagVan = ms => Math.floor((ms + SA_MS) / DAG_MS)
+export const dagVanDatum = datum => saDagVan(Date.parse(String(datum) + 'T12:00:00+02:00'))
+export const datumVanDag = dag => new Date(dag * DAG_MS).toISOString().slice(0, 10)
+export const weekdagVan = dag => ((dag + 4) % 7 + 7) % 7         // 0 = Sondag
+const tydMs = (dag, hm) => dag * DAG_MS - SA_MS + minVan(hm) * 60000
+
+/* Watter bron speel in hierdie gleuf op hierdie dag? (Net Sondagaand wissel.) */
+export function bronVirGleuf(gleuf, dag, anker = ROTASIE_ANKER) {
+  if (!gleuf || !gleuf.bronne.length) return null
+  if (gleuf.bronne.length === 1) return gleuf.bronne[0]
+  const weke = Math.floor((dag - dagVanDatum(anker)) / 7)
+  const i = ((weke % gleuf.bronne.length) + gleuf.bronne.length) % gleuf.bronne.length
+  return gleuf.bronne[i]
+}
+
+/* Mag 'n bron speel? Net as die skakelaar aan is EN die toestemming aangeteken
+   is. 'n Skakelaar sonder toestemming is 'n fout in die data, nie 'n ja nie. */
+export function magSpeel(bron) {
+  return !!(bron && bron.aan === true && bron.regte && String(bron.regte.bewys || '').trim().length >= 3)
+}
+
+/* ── Die toevoer (RSS) ──
+ * Geen XML-biblioteek nie: 'n podcast-toevoer is 'n plat lys <item>'s, en ons
+ * lees net die paar velde wat saak maak. */
+const ENTITEITE = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+export function ontsnap(t) {
+  return String(t || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === '#') { const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : '' }
+      return ENTITEITE[e.toLowerCase()] ?? m
+    })
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ').trim()
+}
+const veld = (blok, naam) => { const m = new RegExp(`<${naam}(?:\\s[^>]*)?>([\\s\\S]*?)</${naam}>`, 'i').exec(blok); return m ? ontsnap(m[1]) : '' }
+const kenmerk = (tag, naam) => { const m = new RegExp(`\\s${naam}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(tag); return m ? ontsnap(m[2] ?? m[3]) : '' }
+
+/* "1:02:03", "62:03", "3723" → sekondes; anders 0. */
+export function duurUit(t) {
+  const s = String(t || '').trim()
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.round(Number(s))
+  const m = /^(?:(\d+):)?(\d{1,2}):(\d{1,2})$/.exec(s)
+  if (!m) return 0
+  return (Number(m[1] || 0) * 3600) + Number(m[2]) * 60 + Number(m[3])
+}
+
+export function ontleedToevoer(xml) {
+  const uit = []
+  const teks = String(xml || '')
+  const re = /<item[\s>][\s\S]*?<\/item>/gi
+  let m
+  while ((m = re.exec(teks)) && uit.length < 2000) {
+    const blok = m[0]
+    const enc = /<enclosure\b[^>]*>/i.exec(blok)
+    const url = enc ? kenmerk(enc[0], 'url') : ''
+    const tipe = enc ? kenmerk(enc[0], 'type') : ''
+    const titel = veld(blok, 'title').slice(0, 200)
+    const guid = (veld(blok, 'guid') || url || titel).slice(0, 300)
+    const datum = Date.parse(veld(blok, 'pubDate'))
+    uit.push({
+      guid, titel, url, tipe,
+      grootte: enc ? Number(kenmerk(enc[0], 'length')) || 0 : 0,
+      datum: Number.isFinite(datum) ? datum : 0,
+      duur: duurUit(veld(blok, 'itunes:duration')),
+      soort: veld(blok, 'itunes:episodeType').toLowerCase() || 'full',
+      spreker: veld(blok, 'itunes:author').slice(0, 120),
+      eksplisiet: /^(yes|true|explicit)$/i.test(veld(blok, 'itunes:explicit')),
+    })
+  }
+  return uit
+}
+
+/* Wat NOOIT op die lug kom nie, ongeag die bron: lokprente, bonus- en
+   fondsinsamelingsitems, en dinge wat 'n skerm of 'n datum nodig het. Dit is
+   'n eerlike filter en nie 'n teologiese oordeel nie — daardie oordeel is die
+   toestemming en die bron se eie redaksie. */
+const SLEG = /\b(trailer|teaser|promo|preview|sneak peek|coming soon|bonus|fundrais\w*|giveaway|donat\w+|sponsor\w*|ticket\w*|register now|registration|live stream|livestream|watch (?:the|on)|video (?:only|version)|announcement|q\s?&\s?a)\b/i
+export function geskik(ep) {
+  if (!ep || !ep.guid || !/^https:\/\//i.test(ep.url || '')) return { ja: false, rede: 'geen https-klanklêer' }
+  if (ep.tipe && !/^audio\//i.test(ep.tipe)) return { ja: false, rede: `nie klank nie (${ep.tipe})` }
+  if (!ep.tipe && !/\.(mp3|m4a|aac)(\?|$)/i.test(ep.url)) return { ja: false, rede: 'nie klank nie' }
+  if (ep.soort === 'trailer' || ep.soort === 'bonus') return { ja: false, rede: ep.soort }
+  if (!(ep.duur > 60)) return { ja: false, rede: 'lengte onbekend' }
+  if (ep.eksplisiet) return { ja: false, rede: 'gemerk as eksplisiet' }
+  if (SLEG.test(ep.titel || '')) return { ja: false, rede: 'lokprent, bonus of fondsinsameling' }
+  return { ja: true, rede: '' }
+}
+
+/* ── Die beskermde tye ──
+ * Wanneer moet 'n program in hierdie gleuf KLAAR wees? Die eerste vaste
+ * uitsending NÁ die gleuf se tyd (die Daaglikse Hoop, 'n gebed op 'n gebedsdag,
+ * die tema, 'n ander gleuf daardie dag), saans 22:00, en altyd middernag. */
+export function klaarVoor(gleuf, dag, { dhTye = [], gebedTye = [], programTyd = '', hetGebed = () => false, hetTema = false } = {}) {
+  const t = minVan(gleuf.tyd)
+  const kandidate = []
+  for (const x of dhTye) kandidate.push(minVan(x))
+  const wd = weekdagVan(dag)
+  const md = new Date(dag * DAG_MS).getUTCDate()
+  if (hetGebed(wd, md)) for (const x of gebedTye) kandidate.push(minVan(x))
+  if (hetTema && programTyd) kandidate.push(minVan(programTyd))
+  for (const g of GLEUWE) if (g.dag % 7 === wd && g.id !== gleuf.id) kandidate.push(minVan(g.tyd))
+  if (t >= 18 * 60) kandidate.push(minVan(AAND_GRENS))
+  kandidate.push(24 * 60)
+  const volgende = Math.min(...kandidate.filter(k => Number.isFinite(k) && k > t))
+  return tydMs(dag, `${String(Math.floor(volgende / 60)).padStart(2, '0')}:${String(volgende % 60).padStart(2, '0')}`)
+}
+
+/* ── Die plan ──
+ * `bronne`: { id: { aan, regte, episodes: [...] } } (die episodes reeds deur
+ * `geskik` gekeur en met `url` — ons eie kopie of, sonder stoorreg, die uitgewer s'n).
+ * `geskiedenis`: { guid: laaste SA-dag gespeel }. `hand`: { sleutel: { guid } |
+ * { oorslaan: true } }. `vas`: inskrywings van die vorige plan wat nie meer mag
+ * verander nie (begin binne die volgende paar uur). Gee die plan, gesorteer. */
+export function beplan({ bronne = {}, van, dae = 31, geskiedenis = {}, hand = {}, vas = [], beskerm = {}, anker = ROTASIE_ANKER } = {}) {
+  const plan = []
+  const gebruik = new Set()          // hoogstens een keer in die vooruitrooster
+  const vasPer = new Map(vas.map(e => [e.sleutel, e]))
+  for (const e of vas) if (e.episode) gebruik.add(e.bron + '|' + e.episode.guid)
+  for (let dag = van; dag < van + dae; dag++) {
+    const wd = weekdagVan(dag)
+    for (const gleuf of GLEUWE.filter(g => g.dag % 7 === wd)) {
+      const sleutel = `${datumVanDag(dag)}@${gleuf.id}`
+      if (vasPer.has(sleutel)) { plan.push(vasPer.get(sleutel)); continue }
+      const bronId = bronVirGleuf(gleuf, dag, anker)
+      const bron = bronne[bronId]
+      if (!magSpeel(bron)) continue                                // af of sonder toestemming: geen gleuf nie
+      const begin = tydMs(dag, gleuf.tyd)
+      const laaste = tydMs(dag, gleuf.laaste)
+      const klaar = klaarVoor(gleuf, dag, beskerm)
+      const ruimte = Math.min(gleuf.maks * 60, (klaar - begin) / 1000) - OORGANG_S
+      const basis = { sleutel, dag, gleuf: gleuf.id, bron: bronId, titel: BRON[bronId].titel, begin, laaste, klaarVoor: klaar, naDaagliks: !!gleuf.naDaagliks,
+        krediet: String((bron.regte && bron.regte.krediet) || '').slice(0, 200) }
+      const h = hand[sleutel]
+      if (h && h.oorslaan) { plan.push({ ...basis, episode: null, keuses: [], rede: 'oorgeslaan deur die admin' }); continue }
+      const eps = (bron.episodes || []).filter(e => e && e.url && e.duur > 60 && e.duur <= ruimte)
+      const sl = e => bronId + '|' + e.guid
+      const wag = Number(bron.regte && bron.regte.wagDae) > 0 ? Number(bron.regte.wagDae) : WAG_DAE_VERSTEK
+      let keuse = null
+      if (h && h.guid) keuse = eps.find(e => e.guid === h.guid) || null
+      if (!keuse) {
+        const nuut = eps.filter(e => !gebruik.has(sl(e)) && !(e.guid in geskiedenis)).sort((a, b) => b.datum - a.datum || (a.guid < b.guid ? -1 : 1))
+        keuse = nuut[0] || null
+      }
+      if (!keuse && bron.regte && bron.regte.herhaal === true) {
+        const ou = eps.filter(e => !gebruik.has(sl(e)) && (e.guid in geskiedenis) && dag - geskiedenis[e.guid] >= wag)
+          .sort((a, b) => geskiedenis[a.guid] - geskiedenis[b.guid] || (a.guid < b.guid ? -1 : 1))
+        keuse = ou[0] || null
+      }
+      if (!keuse) { plan.push({ ...basis, episode: null, keuses: [], rede: eps.length ? 'alles reeds gespeel (geen herhaling toegelaat nie)' : 'geen episode wat pas nie' }); continue }
+      gebruik.add(sl(keuse))
+      /* Korter terugvalle uit dieselfde bron: begin die gleuf laat (die vorige
+         item het lank geloop), kies die foon die eerste een wat nog klaarmaak. */
+      const korter = eps.filter(e => e.guid !== keuse.guid && e.duur < keuse.duur && !gebruik.has(sl(e)) && !(e.guid in geskiedenis))
+        .sort((a, b) => b.duur - a.duur || (a.guid < b.guid ? -1 : 1)).slice(0, 3)
+      const vorm = e => ({ guid: e.guid, titel: e.titel, spreker: e.spreker || '', duur: e.duur, url: e.url })
+      plan.push({ ...basis, episode: vorm(keuse), keuses: [keuse, ...korter].map(vorm), vasgepen: !!(h && h.guid && h.guid === keuse.guid) })
+    }
+  }
+  return plan.sort((a, b) => a.begin - b.begin)
+}
+
+/* Die plan as items vir die GET (soort 'uitsending'): net wat 'n foon nodig het
+   om te speel en te wys — geen regte, geen bewys, geen e-pos. */
+export function uitsendingItems(plan) {
+  return (Array.isArray(plan) ? plan : []).filter(e => e && e.episode && e.keuses && e.keuses.length).map(e => ({
+    id: 'ux_' + e.sleutel, soort: 'uitsending', dag: e.dag, gleuf: e.gleuf, titel: e.titel,
+    begin: e.begin, laaste: e.laaste, klaarVoor: e.klaarVoor, naDaagliks: e.naDaagliks || false, krediet: e.krediet || '',
+    keuses: e.keuses.map(k => ({ titel: k.titel, spreker: k.spreker || '', duur: k.duur, url: k.url })),
+  }))
+}
+
+/* Die foon: vandag se eksterne programme as programme vir die rooster. */
+export function eksternVanDag(items, dag) {
+  const uit = []
+  for (const it of Array.isArray(items) ? items : []) {
+    if (!it || it.soort !== 'uitsending' || Number(it.dag) !== dag || !Array.isArray(it.keuses) || !it.keuses.length) continue
+    const begin = Number(it.begin), laaste = Number(it.laaste), klaar = Number(it.klaarVoor)
+    if (![begin, laaste, klaar].every(Number.isFinite)) continue
+    const keuses = it.keuses.filter(k => k && /^https:\/\//.test(String(k.url || '')) && Number(k.duur) > 0)
+      .map(k => ({ url: String(k.url), duur: Number(k.duur), naam: String(k.titel || it.titel || 'Program'), spreker: String(k.spreker || ''), krediet: String(it.krediet || ''), rol: 'ekstern' }))
+    if (!keuses.length) continue
+    uit.push({ id: String(it.id), titel: String(it.titel || 'Program'), begin, laaste, klaarVoor: klaar, ekstern: true, vanVoor: true, dele: keuses })
+  }
+  return uit.sort((a, b) => a.begin - b.begin)
+}
+
+/* Mag hierdie eksterne program NOU begin, en met watter keuse? */
+export function eksternKeuse(p, nou) {
+  if (!p || !p.ekstern || nou < p.begin || nou > p.laaste) return null
+  return p.dele.find(k => nou + (Number(k.duur) + OORGANG_S) * 1000 <= p.klaarVoor) || null
+}

@@ -45,6 +45,8 @@
  * nie. Toetse in hoopRadio.toets.mjs.
  */
 
+import { eksternVanDag, eksternKeuse } from './radioEksterne.js'
+
 export const SOORTE = ['liedjie', 'klank', 'tiktok', 'gebed', 'jingle', 'tiktokIntro', 'programdeel', 'dhIntro',
   'gebedSondag', 'gebedMaandag', 'gebedNaweek', 'gebedMaand', 'gasLiedjie']
 export const SOORT_NAAM = {
@@ -117,7 +119,9 @@ export function musiekTydNou(nou) {
    wat hy hoort (Dewald, 11 Desember 2026). Weg van die Daaglikse Hoop se tye. */
 /* `jesusPod` is die hoofskakelaar vir die gasmusiek (by verstek AF: die radio
    is dan presies soos hy was); `musiekMeng` die verhouding wanneer hy aan is. */
-export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'], jesusPod: false, musiekMeng: '2:1' }
+/* `eksterne`: die hoofskakelaar vir die eksterne programme (radioEksterne.js),
+   ook by verstek AF. */
+export const VERSTEK = { liedjiesTussen: 2, jingleElke: 1, programTyd: '', dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', '18:00'], jesusPod: false, musiekMeng: '2:1', eksterne: false }
 const MAKS_DH_TYE = 6
 
 /* Die admin se twee getalle, altyd binne perke. */
@@ -143,6 +147,7 @@ export function skoonInstellings(i) {
     gebedTye,
     jesusPod: o.jesusPod === true,
     musiekMeng: Object.prototype.hasOwnProperty.call(MENGE, o.musiekMeng) ? o.musiekMeng : VERSTEK.musiekMeng,
+    eksterne: o.eksterne === true,
   }
 }
 
@@ -261,6 +266,13 @@ export function programNou(programme, nou, gespeel = null) {
   for (const p of Array.isArray(programme) ? programme : []) {
     if (!p || !p.id || !Array.isArray(p.dele) || !p.dele.length) continue
     if (gespeel && gespeel[p.id]) continue
+    /* 'n Eksterne program begin net binne sy venster EN net as 'n keuse nog
+       klaarmaak voor die volgende vaste uitsending; anders val hy weg. */
+    if (p.ekstern) {
+      const k = eksternKeuse(p, nou)
+      if (!k) continue
+      return { program: { ...p, dele: [k] }, deel: 0, sekonde: 0 }
+    }
     const begin = Number(p.begin)
     if (!Number.isFinite(begin) || !Number.isFinite(nou) || nou < begin) continue
     /* `venster`: hoe lank ná sy tyd 'n program nog mag BEGIN. Die Daaglikse
@@ -370,11 +382,11 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
      nooit begin nie: hulle gee hulle plek in die patroon en in hulle sak terug.
      "Ná die preek bly die gasliedjie die volgende liedjie." Net met die mengsel
      aan — sonder dit bly die ou radio greep vir greep soos hy was. */
-  const gee = weg => {
-    if (!siklus) return
+  const gee = (weg, altyd = false) => {
+    if (!siklus && !altyd) return
     for (const t of weg.slice().reverse()) {
-      if (t.rol !== 'liedjie' || !Number.isFinite(t.musiekPos)) continue
-      staat.musiekPos = Math.min(staat.musiekPos || 0, t.musiekPos)
+      if (t.rol !== 'liedjie' || (!Number.isFinite(t.musiekPos) && !altyd)) continue
+      if (Number.isFinite(t.musiekPos)) staat.musiekPos = Math.min(staat.musiekPos || 0, t.musiekPos)
       const soort = t.soort === 'gasLiedjie' ? 'gas' : 'liedjie'
       if (v.perId[t.id]) staat.sakke[soort] = [t.id].concat((staat.sakke[soort] || []).filter(x => x !== t.id))
     }
@@ -407,8 +419,33 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
      sy jingle het die tou laat lyk asof daar net musiek in was. */
   if (opLug && staat.tou.length && !staat.tou.some(t => BESKERM.has(t.rol))) {
     const voor = staat.tou
-    staat.tou = voor[0].rol === 'jingle' ? [voor[0]] : []
-    gee(voor.filter(t => !staat.tou.includes(t)))
+    if (opLug.program.ekstern) {
+      /* 'n Eksterne program neem niks van die radio se eie af nie: 'n boodskap
+         wie se intro reeds gespeel het, speel klaar (met sy jingle), en 'n
+         boodskap wat nog nie begin het nie, kry ná die program sy beurt. */
+      let hou = []
+      if (voor[0].rol === 'boodskap') hou = voor[1] && voor[1].rol === 'jingle' ? [voor[0], voor[1]] : [voor[0]]
+      else if (voor[0].rol === 'jingle') hou = [voor[0]]
+      staat.tou = hou
+      const weg = voor.filter(t => !hou.includes(t))
+      for (const t of weg) {
+        if (t.rol !== 'boodskap' || !v.perId[t.id]) continue
+        staat.sakke.boodskap = [t.id].concat((staat.sakke.boodskap || []).filter(x => x !== t.id))
+        staat.boodskappe = Math.max(0, (staat.boodskappe || 0) - 1)
+        if (t.soort === 'gebed') staat.gebede = Math.max(0, (staat.gebede || 0) - 1)
+        staat.sedertBoodskap = Math.max(staat.sedertBoodskap || 0, ins.liedjiesTussen)
+      }
+      gee(weg, true)
+      if (hou.length) {
+        // Die boodskap speel eers klaar; die program kom by die volgende roep.
+        const volg = staat.tou.shift()
+        staat.naJingle = volg.rol === 'jingle'
+        return { item: volg, staat }
+      }
+    } else {
+      staat.tou = voor[0].rol === 'jingle' ? [voor[0]] : []
+      gee(voor.filter(t => !staat.tou.includes(t)))
+    }
   }
 
   if (!staat.tou.length) {
@@ -422,12 +459,13 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
       if (staat.begin) seg.push(klank())
       const vanaf = op.program.vanVoor ? 0 : op.deel
       op.program.dele.slice(vanaf).forEach((d, i) => {
-        if (d && d.url) seg.push({ id: `${op.program.id}#${vanaf + i}`, soort: 'program', naam: d.naam || op.program.titel || 'Program', url: d.url, duur: d.duur || 0, rol: d.rol || 'program', program: op.program.titel || '', beginBy: (i === 0 && !op.program.vanVoor) ? op.sekonde : 0 })
+        if (d && d.url) seg.push({ id: `${op.program.id}#${vanaf + i}`, soort: 'program', naam: d.naam || op.program.titel || 'Program', url: d.url, duur: d.duur || 0, rol: d.rol || 'program', program: op.program.titel || '', beginBy: (i === 0 && !op.program.vanVoor) ? op.sekonde : 0, ...(d.spreker ? { spreker: d.spreker } : {}), ...(d.krediet ? { krediet: d.krediet } : {}) })
       })
       // Vandag se Daaglikse Hoop eindig op die jingle (4 Desember 2026).
       if (op.program.slotJingle && v.jingle) seg.push(item(v.jingle, 'jingle'))
       staat.begin = true
-      staat.sedertBoodskap = 0
+      // 'n Eksterne program raak nie aan die boodskap-teller nie: wat verskuldig was, bly verskuldig.
+      if (!op.program.ekstern) staat.sedertBoodskap = 0
     } else if (!staat.begin) {
       // Die dag se eerste item: 'n liedjie (of 'n boodskap as daar geen musiek is nie).
       staat.begin = true
@@ -467,7 +505,7 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
 
 /* Items wat in die tou mag bly wanneer 'n program op die lug kom: hulle IS 'n
    program, en 'n tweede program wag dus netjies tot die eerste klaar is. */
-const BESKERM = new Set(['program', 'daagliks', 'dhIntro', 'weekgebed'])
+const BESKERM = new Set(['program', 'daagliks', 'dhIntro', 'weekgebed', 'ekstern'])
 
 /* ── Vandag se Daaglikse Hoop-boodskap op die radio ──
  *
@@ -590,7 +628,7 @@ function boodskapBlok(staat, v, item) {
  * anders sou elke oorgang die begin van 'n klank of intro afsny. */
 const SA_MS2 = 2 * 3600 * 1000
 const DAG_MS2 = 24 * 3600 * 1000
-export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300, daagliks: 300, dhIntro: 10, weekgebed: 180 }
+export const VALTERUG = { liedjie: 210, boodskap: 120, klank: 5, intro: 5, jingle: 10, program: 300, daagliks: 300, dhIntro: 10, weekgebed: 180, ekstern: 1800 }
 export const DRYF_MS = 30000
 
 export function saDag(nou) { return Math.floor((nou + SA_MS2) / DAG_MS2) }
@@ -613,7 +651,7 @@ function dagSaad(dag) {
 function handtekening(v, ins, programme) {
   return [v.liedjie.join(','), v.klank.join(','), v.boodskap.join(','), v.jingle || '', v.tiktokIntro || '',
     ins.liedjiesTussen, ins.jingleElke, ins.jesusPod ? ins.musiekMeng : 'af', v.gas.join(','),
-    (programme || []).map(p => p.id + ':' + p.begin + ':' + p.dele.map(d => d.url + '@' + d.duur).join(';')).join('|'),
+    (programme || []).map(p => p.id + ':' + p.begin + (p.ekstern ? `-${p.laaste}-${p.klaarVoor}` : '') + ':' + p.dele.map(d => d.url + '@' + d.duur).join(';')).join('|'),
     Object.keys(v.perId).sort().map(id => id + '@' + (Number(v.perId[id].duur) || 0) + (v.perId[id].styl ? '~' + v.perId[id].styl : '')).join(',')].join('#')
 }
 
@@ -630,6 +668,8 @@ export function dagRooster(items, instellingsIn, dag, tot) {
   const programme = programmeVanDag(items, ins.programTyd, begin0 + DAG_MS2 / 2)
     .concat(daaglikseHoopVanDag(items, ins.dhTye, begin0 + DAG_MS2 / 2))
     .concat(weekGebedeVanDag(items, ins.gebedTye, begin0 + DAG_MS2 / 2))
+    // Die eksterne programme staan LAASTE: by gelyke tyd wen die radio se eie.
+    .concat(ins.eksterne ? eksternVanDag(items, dag) : [])
   const sleutel = dag + '§' + handtekening(v, ins, programme)
   let g = GEHEUE.get(sleutel)
   if (!g) {
@@ -733,6 +773,14 @@ export function weekRooster(items, instellingsIn, nou, dae = 7) {
     for (const g of gebede) rye.push({ tyd: g.id.split('@')[3], titel: g.titel, soort: 'program' })
     const tema = programmeVanDag(items, ins.programTyd, middag)[1]
     if (tema) rye.push({ tyd: ins.programTyd, titel: `Tema · ${tema.titel}`, soort: 'program' })
+    if (ins.eksterne) {
+      for (const p of eksternVanDag(items, d)) {
+        const hm = new Date(p.begin + 2 * 3600e3).toISOString().slice(11, 16)
+        const eerste = p.dele[0]
+        const naDh = (items || []).find(x => x && x.id === p.id && x.naDaagliks) && ins.dhTye.includes(hm) && (d > dag0 || nota)
+        rye.push({ tyd: hm, titel: `${p.titel}${eerste && eerste.naam ? ' · ' + eerste.naam : ''}`, soort: 'program', ekstern: true, ...(naDh ? { label: `Ná die ${hm}-boodskap` } : {}) })
+      }
+    }
     for (const m of MUSIEKTYE) if (m.dae.includes(weekdag)) rye.push({ tyd: m.van, tot: m.tot, titel: m.titel, soort: 'musiek' })
     rye.sort((a, b) => a.tyd.localeCompare(b.tyd) || (a.soort === b.soort ? 0 : a.soort === 'program' ? -1 : 1))   // stabiel: die maand se gebed bly voor die week s'n
     const dt = new Date(d * DAG_MS)

@@ -146,6 +146,10 @@ node src/data/hoopRadio.toets.mjs             # Hoop Radio se volgorde: klank by
 node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000+ ewekansige radio's, ~2,2 miljoen kontroles
 node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag + die intro nooit oorgeslaan + die gebed vir die week/naweek/maand, 702 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
+node src/data/hoopRadioMeng.toets.mjs         # die musiekmengsel: AF = greep vir greep die ou radio, 2:1 deur programme heen, musiektye + die weekrooster, 667 toetse
+node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, 403 toetse
+node api/_radioEksterne.toets.mjs             # en die bediener se siklus: sinkroon, plan, kopie, slot, die goedkoop hek, vals Firestore, 29 toetse
+node api/_hoopRadioEtikette.toets.mjs         # 'n liedjie se styl en die gasmusiek se krediet oor die draad, 12 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
 node api/_hoopRadioTel.toets.mjs              # en die draad: witlys, skerwe, die getalle net vir die admin, vals Google, 20
 node src/data/steunInhoud.toets.mjs            # /support + die maandelikse opspringer: die 12 getuienisse, geen bedrae, die deelvoorskou, 16 toetse
@@ -3342,6 +3346,54 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   nie). In die BESTAANDE eindpunt, nie 'n nuwe een nie. 'n Ref-hek hou 'oop' by
   een (StrictMode loop effekte in dev twee keer). Admin → 📻 Radio → "📊 Word
   die radio gebruik?" haal dit op 'n knoppie. Blaaiertoets: `kykRadioTel.mjs`.
+
+### Die musiekmengsel en die eksterne programme (29 Desember 2026)
+
+Dewald se opdrag (*Hoop-Radio-Claude-Implementering.md*, PRIVAAT — dit dra die
+JesusPOD-vennootsleutel en hoort nooit in die kodebasis nie): die radio moet 'n
+maand lank sonder die admin loop. **Albei uitbreidings is by verstek AF, en AF
+is greep vir greep die ou radio** — `hoopRadioMeng.toets.mjs` en
+`radioEksterne.toets.mjs` vergelyk dit. Verander niks aan die ou paaie sonder
+daardie twee toetse nie.
+
+* **Die mengsel** (`jesusPod`, `musiekMeng` in die instellings): die gasmusiek
+  is `gasLiedjie`, 'n EIE sak. `musiekPos` tel liedjies wat begin, apart van die
+  boodskap-teller, en begin elke dag oor by "eie". Val 'n liedjie uit die tou
+  ('n program kom op die lug), kry hy sy plek in die patroon en die sak terug
+  (`gee` in `volgende`) — maar net met die mengsel aan. Geen gas-liedjies, geen
+  eie liedjies, of af → presies die oue.
+* **Die musiektye** (`MUSIEKTYE`, vas in die kode) kies net binne die beurt se
+  sak eerste die regte `styl`; 'n liedjie sonder styl is net 'n liedjie, en
+  sonder style trek dit niks ekstra uit die toeval nie. 'n Liedjie word gekies
+  wanneer sy blok gebou word — die een om 22:00 kan dus voor 22:00 gekies wees.
+* **Die JesusPOD-lêers lê in ONS Storage** (admin-oplaai, soos die liedjies).
+  `JESUSPOD_PARTNER_KEY` word NIE gebruik nie: 'n vennootskakel met die sleutel
+  daarin sou op elke foon se netwerk-oortjie staan. Die krediet "Music by
+  JesusPOD.com" wys by elke gasliedjie, in die weekrooster en onder die stasie.
+* **Die eksterne programme** (`src/data/radioEksterne.js`, suiwer):
+  13 bronne, 15 gleuwe. **'n Bron speel eers wanneer sy toestemming in die admin
+  aangeteken is** (`magSpeel`); die eindpunt weier "aan" daarsonder. Die plan
+  (31 dae) word op die BEDIENER gebou en as items met soort `uitsending` in die
+  GET gestuur; die foon kies op die werklike oomblik die eerste keuse wat nog
+  klaarmaak voor `klaarVoor` (die volgende vaste uitsending, saans 22:00).
+  Hulle staan LAASTE in die programlys: by gelyke tyd wen die radio se eie.
+  'n Boodskap wat verskuldig was, speel ná die program; een wie se intro reeds
+  gespeel het, speel eers klaar.
+* **Geen derde cron nie.** Die siklus (`api/_radioEksterne.mjs`: toevoer lees
+  ná 02:15, beplan, kopieer wat binne drie dae speel) loop een stap op 'n slag
+  in `/api/hoop-radio` se GET, agter 'n EEN-lesing-hek (`volgendeWerk`), met 'n
+  slot per tien minute (skep-met-'n-naam). Die rand bedien intussen die ou
+  antwoord. Sonder daardie hek lees elke GET al die episodes.
+* **Gespeel word UIT DIE ROOSTER aangeteken** (`bouPlan`): die bediener bou
+  gister se dagrooster en sien presies wat elke foon gehoor het.
+* `hoopRadioBronne`, `hoopRadioEpisodes`, `hoopRadioPlan`, `hoopRadioWerk` het
+  geen reël in `firestore.rules` nie — toe vir kliënte, net die diensrekening.
+* Wat NIE hier getoets kon word nie: die egte toevoere (Apple en die podcast-
+  gashere is in hierdie houer geblokkeer) en 'n egte Storage-oplaai.
+  `itunes:duration` is die lengte — dit word nie uit die lêer gemeet nie.
+
+Blaaiertoets: `kykRadioMeng.mjs` (die harnas `node_modules/.toets/radioHarnas.html`
+mount `RadioAdmin` sonder die res van die admin).
 
 **Die algoritme word met 'n STRESTOETS gekeur** (`hoopRadioStres.toets.mjs`).
 Dewald, 3 Desember 2026: *"Maak seker die algoritmes werk 100% reg. Ek soek geen

@@ -41,6 +41,7 @@ const ROL_WOORD = {
   daagliks: 'Vandag se Daaglikse Hoop',
   dhIntro: 'Vandag se Daaglikse Hoop',
   weekgebed: 'Gebed',
+  ekstern: 'Program',
 }
 
 // 'n TikTok-boodskap se lêernaam ("TikTok 38") is vir die admin, nie vir die
@@ -557,8 +558,10 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
               {speel && besig && <span className="hr-nou-etiket">Besig om te laai…</span>}
               {speel && !besig && nou && (
                 <>
-                  <span className="hr-nou-etiket">{nou.rol === 'program' ? `Program · ${nou.program || ''}` : (ROL_WOORD[nou.rol] || 'Hoop Radio')}</span>
+                  <span className="hr-nou-etiket">{nou.rol === 'program' || nou.rol === 'ekstern' ? `Program · ${nou.program || ''}` : (ROL_WOORD[nou.rol] || 'Hoop Radio')}</span>
                   <span className="hr-nou-titel">{titelVan(nou)}</span>
+                  {speel && nou.rol === 'ekstern' && nou.spreker && <span className="hr-nou-kunstenaar">{nou.spreker}</span>}
+                  {speel && nou.rol === 'ekstern' && nou.krediet && <span className="hr-nou-kunstenaar hr-nou-krediet">{nou.krediet}</span>}
                   {gasNou && nou.kunstenaar && <span className="hr-nou-kunstenaar">{nou.kunstenaar}</span>}
                   {gasNou && <a className="hr-krediet" href="https://jesuspod.com" target="_blank" rel="noopener noreferrer">Music by JesusPOD.com</a>}
                 </>
@@ -612,7 +615,7 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
                       : false)
                     return (
                       <li key={k} className={`hr-week-ry ${r.soort}${nouHier ? ' nou' : ''}`}>
-                        <span className="hr-week-tyd">{r.tyd}{r.tot ? `–${r.tot}` : ''}</span>
+                        <span className={`hr-week-tyd${r.label ? ' lang' : ''}`}>{r.label ? r.label : r.tyd}{r.tot ? `–${r.tot}` : ''}</span>
                         <span className="hr-week-wat">{r.soort === 'musiek' ? `Musiek: ${r.titel}` : r.titel}{nouHier ? ' · nou' : ''}</span>
                       </li>
                     )

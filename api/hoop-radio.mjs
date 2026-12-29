@@ -19,6 +19,16 @@
  *        In HIERDIE eindpunt en nie 'n nuwe een nie: elke funksie op Vercel
  *        kos iets, en die radio het reeds een.
  *
+ *   Eksterne programme (29 Desember 2026), admin:
+ *        { doen: 'eksterne' }  → die bronne, hulle toestemming, die plan en die logboek
+ *        { doen: 'stelBron', id, aan?, toevoer?, regte? }
+ *        { doen: 'soekToevoer', id }   (Apple se openbare soektog → die toevoer-adres)
+ *        { doen: 'werk' }      → doen die siklus se stappe nou (tot ~45 s)
+ *        { doen: 'hand', sleutel, guid? | oorslaan? | los? }
+ *        { doen: 'episodes', bron }
+ *   Die GET stuur die gepubliseerde plan as items met soort 'uitsending' saam
+ *   (net wat 'n foon nodig het — geen toestemming of bewys nie).
+ *
  *   Die GET stuur ook die laaste drie Daaglikse Hoop-NOTAS saam (soort
  *   'daaglikseHoop', met hulle SA-dag) — sien `haalNotas` hieronder.
  *
@@ -37,6 +47,13 @@ import skerwe from './_telSkerwe.js'
 import { isMeetGebeurtenis } from '../src/data/radioMeet.js'
 import { lysDokke, skryfDok, veeDok, kryToken, uitDok, PROJEK } from './_sorgFirestore.mjs'
 import { SOORTE, STYLE, skoonInstellings, saDag } from '../src/data/hoopRadio.js'
+import { BRONNE, BRON, magSpeel } from '../src/data/radioEksterne.js'
+import { werkStap, planItems, soekToevoer, skoonRegte, isVerval, BRON_VERSAMELING, EP_VERSAMELING, PLAN_VERSAMELING } from './_radioEksterne.mjs'
+import { db as radioDb, opslaan } from './_radioOpslag.mjs'
+
+/* Hoe lank 'n GET mag werk aan die eksterne programme (sien _radioEksterne.mjs).
+   Die rand bedien intussen die vorige antwoord, dus wag niemand daarvoor nie. */
+const WERK_GET_MS = 20000
 
 const { wieMag } = geheim
 const { skerfPad, alleSkerfPaaie, kiesSkerf, telOp: telSkerweOp } = skerwe
@@ -179,6 +196,15 @@ export default async function handler(req, res) {
         .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
         .map(openbaar)
         .concat(notas)
+      const insS = skoonInstellings(ins)
+      if (insS.eksterne) {
+        /* Een stap van die daaglikse siklus, net as daar werk is. Dit mag
+           nooit die radio laat misluk nie. */
+        try {
+          await Promise.race([werkStap(radioDb, fetch, opslaan, { items, insRou: ins }), new Promise(r => setTimeout(r, WERK_GET_MS))])
+        } catch (e) { console.warn('[hoop-radio] eksterne werk:', e.message) }
+        items.push(...(await planItems(radioDb)))
+      }
       res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600')
       // Die programme word op die FOON uit die items gebou (programmeVanDag),
       // want "vandag" mag nie twee minute lank in die rand se kas vassit nie.
@@ -256,6 +282,93 @@ export default async function handler(req, res) {
       const ins = skoonInstellings({ ...bestaan, ...nuut })
       await skryfDok(VERSAMELING, INSTELLINGS, ins)
       return res.status(200).json({ instellings: ins })
+    }
+    if (b.doen === 'eksterne') {
+      const [bronDokke, eps, plan, log, hand] = await Promise.all([
+        lysDokke(BRON_VERSAMELING), lysDokke(EP_VERSAMELING, { grootte: 300, maks: 6000 }),
+        radioDb.leesDok(PLAN_VERSAMELING, 'huidig'), radioDb.leesDok(PLAN_VERSAMELING, 'log'), radioDb.leesDok(PLAN_VERSAMELING, 'hand'),
+      ])
+      const per = new Map(bronDokke.map(d => [d.id, d]))
+      const nou = Date.now()
+      return res.status(200).json({
+        bronne: BRONNE.map(bb => {
+          const d = per.get(bb.id) || {}
+          const regte = skoonRegte(d.regte ? JSON.parse(d.regte) : {})
+          const sy = eps.filter(e => e.bron === bb.id)
+          return {
+            ...bb, aan: d.aan === true, toevoer: d.toevoer || '', regte, verval: isVerval(regte, nou),
+            speel: magSpeel({ aan: d.aan === true, regte }) && !isVerval(regte, nou),
+            laasSinkroon: Number(d.laasSinkroon) || 0, laasFout: d.laasFout || '',
+            episodes: sy.length, gekopieer: sy.filter(e => e.url).length, foute: sy.filter(e => e.status === 'fout').length,
+            afgekeur: d.afgekeur ? JSON.parse(d.afgekeur) : {},
+          }
+        }),
+        plan: plan && plan.plan ? JSON.parse(plan.plan) : [],
+        gemaak: plan ? Number(plan.gemaak) || 0 : 0, weergawe: plan ? Number(plan.weergawe) || 0 : 0,
+        log: log && Array.isArray(log.rye) ? log.rye.slice(-60).reverse() : [],
+        hand: hand && hand.keuses ? JSON.parse(hand.keuses) : {},
+      })
+    }
+    if (b.doen === 'stelBron') {
+      const id = String(b.id || '')
+      if (!BRON[id]) return res.status(400).json({ fout: 'Onbekende bron' })
+      const ou = (await radioDb.leesDok(BRON_VERSAMELING, id)) || {}
+      const veld = {}
+      if ('regte' in b) veld.regte = JSON.stringify(skoonRegte(b.regte))
+      if ('toevoer' in b) {
+        const t = String(b.toevoer || '').trim()
+        if (t && !/^https:\/\/[^\s]+$/.test(t)) return res.status(400).json({ fout: 'Die toevoer moet met https:// begin' })
+        veld.toevoer = t; veld.laasSinkroon = 0; veld.etag = ''; veld.laasGewysig = ''
+      }
+      if ('aan' in b) {
+        const regte = skoonRegte(veld.regte ? JSON.parse(veld.regte) : (ou.regte ? JSON.parse(ou.regte) : {}))
+        if (b.aan === true && !magSpeel({ aan: true, regte })) return res.status(400).json({ fout: 'Teken eers die toestemming aan (waar en wanneer jy dit gekry het).' })
+        veld.aan = b.aan === true
+      }
+      if (!Object.keys(veld).length) return res.status(400).json({ fout: 'Niks om te verander nie' })
+      await skryfDok(BRON_VERSAMELING, id, veld)
+      await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
+      return res.status(200).json({ ok: true })
+    }
+    if (b.doen === 'soekToevoer') {
+      const id = String(b.id || '')
+      if (!BRON[id]) return res.status(400).json({ fout: 'Onbekende bron' })
+      const toevoer = await soekToevoer(fetch, BRON[id].appleId)
+      await skryfDok(BRON_VERSAMELING, id, { toevoer, laasSinkroon: 0, etag: '', laasGewysig: '' })
+      return res.status(200).json({ toevoer })
+    }
+    if (b.doen === 'werk') {
+      const dokke = await lysDokke(VERSAMELING, { grootte: 300, maks: 3000 })
+      const ins = dokke.find(d => d.id === INSTELLINGS) || {}
+      const items = dokke.filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url)).map(openbaar).concat(await haalNotas())
+      const stappe = [], tot = Date.now() + 45000
+      while (Date.now() < tot && stappe.length < 40) {
+        const r = await werkStap(radioDb, fetch, opslaan, { items, insRou: ins, dwing: true })
+        if (!r.gedoen) { if (r.rede === 'iemand anders werk') stappe.push(r); break }
+        stappe.push(r)
+      }
+      return res.status(200).json({ stappe })
+    }
+    if (b.doen === 'hand') {
+      const sleutel = String(b.sleutel || '')
+      if (!/^\d{4}-\d{2}-\d{2}@\d-(am|pm|aft)$/.test(sleutel)) return res.status(400).json({ fout: 'Watter gleuf?' })
+      const ou = (await radioDb.leesDok(PLAN_VERSAMELING, 'hand')) || {}
+      const keuses = ou.keuses ? JSON.parse(ou.keuses) : {}
+      if (b.los) delete keuses[sleutel]
+      else if (b.oorslaan) keuses[sleutel] = { oorslaan: true }
+      else if (b.guid) keuses[sleutel] = { guid: String(b.guid).slice(0, 300) }
+      else return res.status(400).json({ fout: 'Wat moet gebeur?' })
+      await radioDb.skryfDok(PLAN_VERSAMELING, 'hand', { keuses: JSON.stringify(keuses) })
+      await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
+      return res.status(200).json({ keuses })
+    }
+    if (b.doen === 'episodes') {
+      const bron = String(b.bron || '')
+      if (!BRON[bron]) return res.status(400).json({ fout: 'Onbekende bron' })
+      const eps = (await lysDokke(EP_VERSAMELING, { grootte: 300, maks: 6000 })).filter(e => e.bron === bron)
+        .sort((x, y) => (Number(y.datum) || 0) - (Number(x.datum) || 0)).slice(0, 80)
+        .map(e => ({ guid: e.guid, titel: e.titel, duur: Number(e.duur) || 0, datum: Number(e.datum) || 0, gekopieer: !!e.url, status: e.status || '' }))
+      return res.status(200).json({ episodes: eps })
     }
     if (b.doen === 'tellers') {
       return res.status(200).json({ tellers: await leesTellers(await kryToken()) })

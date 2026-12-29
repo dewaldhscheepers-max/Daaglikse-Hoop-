@@ -37,6 +37,9 @@
     },
     "api/sorg-videos.mjs": {
       "maxDuration": 60
+    },
+    "api/hoop-radio.mjs": {
+      "maxDuration": 60
     }
   },
   "routes": [
