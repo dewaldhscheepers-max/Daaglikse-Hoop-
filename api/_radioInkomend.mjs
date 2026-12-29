@@ -44,7 +44,9 @@ const STAP_MS = 50e3
 /* Die twee versamelings wat vanself bestaan. */
 export const VERSTEK_VERSAMELINGS = {
   eie: { soort: 'liedjie', taal: 'af', krediet: '', aan: true, bewys: 'Dewald se eie musiek' },
-  jesuspod: { soort: 'gasLiedjie', taal: '', krediet: 'Music by JesusPOD.com', aan: true, bewys: '' },
+  // JesusPOD se lisensie (Platform, App en Radio) is deur Dewald bevestig, 29 Des 2026.
+  // Die vennootsleutel self word NIE gebruik nie: die lêers lê in ons eie Storage.
+  jesuspod: { soort: 'gasLiedjie', taal: '', krediet: 'Music by JesusPOD.com', aan: true, bewys: 'JesusPOD Platform-, App- en Radio-lisensie (Dewald, 29 Des 2026)' },
 }
 
 // ── Dewald se verwysing, inbox.mjs ──

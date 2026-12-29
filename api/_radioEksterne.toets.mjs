@@ -203,7 +203,7 @@ net.fout['https://feeds.example/back_porch'] = { n: 1e9, soort: 403 }
 net.fout['https://feeds.example/encounter'] = { n: 2, soort: 'net' }
 
 const regteVir = id => ({ bewys: 'Skriftelike toestemming, e-pos van 2 Jan 2027', datum: '2027-01-02', onbeperk: true, herhaal: true, stoor: !['equip_empower', 'life_church'].includes(id) })
-const env = { HOOP_RADIO_REGTE: JSON.stringify(Object.fromEntries(BRONNE.map(b => [b.id, regteVir(b.id)]))), JESUSPOD_PARTNER_KEY: 'toets-net-hier' }
+const env = { HOOP_RADIO_REGTE: JSON.stringify(Object.fromEntries(BRONNE.map(b => [b.id, regteVir(b.id)]))) }   // GEEN vennootsleutel nie: die lisensie staan by die versameling self
 
 const db = valsDb(), berg = valsBerg()
 const u = n => `https://firebasestorage.googleapis.com/v0/b/x/o/audio%2F${n}.mp3`

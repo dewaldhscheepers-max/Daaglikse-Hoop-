@@ -3409,6 +3409,13 @@ daardie twee toetse nie.
   `jesuspod` (gasLiedjie, krediet) bestaan vanself; 'n ander gids wag tot hy in
   `hoopRadioVersamelings` opgestel is. Ontdubbel op INHOUD (sha256) met 'n verwysing
   per album in `hoopRadioInhoud`. Geen zip nie — sit die uitgepakte lêers daar.
+* **"✅ Sit alles aan"** (admin → 📡, `doen: 'almalAan'`; Dewald, 29 Desember 2026:
+  *"Ek hou die regte by my... alles moet werk"*): die mengsel en die eksterne
+  programme aan, en elke bron SONDER 'n geldige rekord kry "toestemming gegee —
+  Dewald hou die skriftelike rekord", geen einddatum, herhaling toegelaat, en GEEN
+  stoorreg (die foon speel die bron se eie lêer). Dit begin die nagtaak dadelik.
+  JesusPOD se invoerplek het die lisensie as bewys in die kode — die
+  vennootsleutel word nêrens gebruik of gestoor nie.
 * **Toestemming** speel net met `onbeperk: true` of 'n einddatum — 'n onbekende
   einde is NOOIT onbeperk nie. `HOOP_RADIO_REGTE` (privaat, Vercel) kan die rekords
   een keer invoer. 'n Bron wat Dewald self afskakel (`afgeskakel`) bly af; een met

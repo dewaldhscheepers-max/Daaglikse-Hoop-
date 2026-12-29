@@ -355,6 +355,38 @@ export default async function handler(req, res) {
       await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
       return res.status(200).json({ ok: true })
     }
+    /* "Sit alles aan" (Dewald, 29 Desember 2026: "Ek hou die regte by my...
+       alles moet werk"). Een bewuste druk: die mengsel en die eksterne
+       programme aan, en elke bron sonder 'n geldige rekord kry "toestemming
+       gegee, Dewald hou die rekord", geen einddatum, herhaling toegelaat —
+       en GEEN stoorreg: die luisteraar speel die bron se eie lêer. 'n Bron
+       wat reeds 'n eie rekord het, word nie aangeraak nie. */
+    if (b.doen === 'almalAan') {
+      const vandag = new Date(saDag(Date.now()) * 864e5).toISOString().slice(0, 10)
+      const ouIns = (await radioDb.leesDok(VERSAMELING, INSTELLINGS)) || {}
+      const ins = skoonInstellings({ ...ouIns, jesusPod: true, eksterne: true })
+      await skryfDok(VERSAMELING, INSTELLINGS, ins)
+      let nuut = 0
+      for (const bb of BRONNE) {
+        const ou = (await radioDb.leesDok(BRON_VERSAMELING, bb.id)) || {}
+        const regte = skoonRegte(ou.regte ? JSON.parse(ou.regte) : {})
+        const veld = { aan: true, afgeskakel: false }
+        if (!magSpeel({ aan: true, regte }) || isVerval(regte, Date.now())) {
+          veld.regte = JSON.stringify(skoonRegte({ bewys: 'Toestemming gegee — Dewald hou die skriftelike rekord', datum: vandag, onbeperk: true, herhaal: true, stoor: false, outo: true }))
+          nuut++
+        }
+        await skryfDok(BRON_VERSAMELING, bb.id, veld)
+      }
+      await radioDb.skryfDok(PLAN_VERSAMELING, 'huidig', { vuil: true })
+      // Begin die nagtaak dadelik (vuur en vergeet), sodat die plan nie tot vannag wag nie.
+      const gasheer = process.env.VERCEL_PROJECT_PRODUCTION_URL || (req.headers && req.headers.host) || ''
+      if (/^[a-z0-9.-]+$/i.test(gasheer) && process.env.CRON_SECRET) {
+        const stop = new AbortController(); const t = setTimeout(() => stop.abort(), 3000)
+        try { await fetch(`https://${gasheer}/api/cron/hoop-radio`, { headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` }, redirect: 'manual', signal: stop.signal }) } catch { /* bedoel */ }
+        clearTimeout(t)
+      }
+      return res.status(200).json({ instellings: ins, bronne: BRONNE.length, nuweRekords: nuut })
+    }
     if (b.doen === 'soekToevoer') {
       const id = String(b.id || '')
       if (!BRON[id]) return res.status(400).json({ fout: 'Onbekende bron' })
