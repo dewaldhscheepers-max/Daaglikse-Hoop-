@@ -2,7 +2,7 @@
 //
 // Die eksterne programme (Dewald, 29 Desember 2026): die toevoer-leser, die
 // beplanner, en die dokument se aanvaardingsgevalle teen die egte rooster.
-import { deelVan, sprekerVan, kanaalUit, geldigTot, BRONNE, GLEUWE, bronVirGleuf, magSpeel, ontleedToevoer, geskik, duurUit, klaarVoor, beplan, uitsendingItems, eksternVanDag, eksternKeuse, dagVanDatum, datumVanDag, OORGANG_S } from './radioEksterne.js'
+import { deelVan, sprekerVan, kanaalUit, geldigTot, BRONNE, GLEUWE, bronVirGleuf, kandidateVirGleuf, magSpeel, ontleedToevoer, geskik, duurUit, klaarVoor, beplan, uitsendingItems, eksternVanDag, eksternKeuse, dagVanDatum, datumVanDag, OORGANG_S } from './radioEksterne.js'
 import { dagRooster, saDag, weekRooster } from './hoopRadio.js'
 
 let goed = 0, sleg = 0
@@ -257,6 +257,32 @@ for (const d of ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-0
   const son = w.find(d => d.weekdag === 0)
   eis('weekrooster: Sondag se laaste preek ná die 20:00-boodskap', son.rye.some(r => r.ekstern && r.label === 'Ná die 20:00-boodskap'), son.rye.filter(r => r.ekstern))
   eis('weekrooster: skakelaar af → geen programme', !weekRooster(items, {}, nou).some(d => d.rye.some(r => r.ekstern)))
+}
+
+/* ── Woensdagaand se terugval (Back Porch weg → Jesus People / Girls Gone Bible) ── */
+{
+  const g3 = GLEUWE.find(g => g.id === '3-pm')
+  const w1 = dagVanDatum('2027-01-06'), w2 = dagVanDatum('2027-01-13')
+  eis('terugval: Back Porch eerste', kandidateVirGleuf(g3, w1)[0] === 'back_porch')
+  const a = kandidateVirGleuf(g3, w1)[1], b = kandidateVirGleuf(g3, w2)[1]
+  eis('terugval: om die beurt per week', a !== b && ['jesus_people', 'girls_gone_bible'].includes(a) && ['jesus_people', 'girls_gone_bible'].includes(b), [a, b])
+  eis('terugval: ander gleuwe onveranderd', kandidateVirGleuf(GLEUWE.find(g => g.id === '5-pm'), w1).join() === 'jesus_people')
+  const sonder = alleAan(); sonder.back_porch = { aan: true, regte, episodes: [] }
+  const plan = beplan({ bronne: sonder, van: w1, dae: 14, beskerm: BESK })
+  const wo = plan.filter(e => e.gleuf === '3-pm')
+  eis('terugval: elke Woensdag speel iets', wo.length === 2 && wo.every(e => e.episode), wo.map(e => e.bron))
+  eis('terugval: die twee om die beurt', wo[0].bron !== wo[1].bron, wo.map(e => e.bron))
+  eis('terugval: titel is die terugval se eie', wo.every(e => e.titel === BRONNE.find(x => x.id === e.bron).titel))
+  const guids = plan.filter(e => e.episode).map(e => e.bron + e.episode.guid)
+  eis('terugval: geen episode twee keer in die plan', new Set(guids).size === guids.length)
+  const afBp = alleAan(); afBp.back_porch = { aan: false, regte, episodes: bou(5) }
+  eis('terugval: ook as Back Porch AF is', beplan({ bronne: afBp, van: w1, dae: 1, beskerm: BESK }).some(e => e.gleuf === '3-pm' && e.episode && e.bron !== 'back_porch'))
+  const met = alleAan()
+  eis('terugval: Back Porch met episodes wen', beplan({ bronne: met, van: w1, dae: 14, beskerm: BESK }).filter(e => e.gleuf === '3-pm').every(e => e.bron === 'back_porch'))
+  const niks = { back_porch: { aan: true, regte, episodes: [] } }
+  const leeg = beplan({ bronne: niks, van: w1, dae: 1, beskerm: BESK }).filter(e => e.gleuf === '3-pm')
+  eis('terugval: niks oral → een leë inskrywing met rede', leeg.length === 1 && !leeg[0].episode && leeg[0].bron === 'back_porch', leeg)
+  eis('terugval: oorgeslaan bly oorgeslaan', beplan({ bronne: sonder, van: w1, dae: 1, beskerm: BESK, hand: { [`2027-01-06@3-pm`]: { oorslaan: true } } }).filter(e => e.gleuf === '3-pm').every(e => !e.episode))
 }
 
 console.log(`\n${goed} goed, ${sleg} sleg`)

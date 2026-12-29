@@ -50,7 +50,9 @@ export const GLEUWE = [
   { id: '2-am', dag: 2, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'] },
   { id: '2-pm', dag: 2, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['talk_it_out'] },
   { id: '3-am', dag: 3, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'] },
-  { id: '3-pm', dag: 3, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['back_porch'] },
+  /* Woensdagaand: Back Porch. Het hy niks (K-LOVE se toevoer weier ons, Des 2026),
+     speel Jesus People of Girls Gone Bible om die beurt — Dewald se keuse. */
+  { id: '3-pm', dag: 3, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['back_porch'], terugval: ['jesus_people', 'girls_gone_bible'] },
   { id: '4-am', dag: 4, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15'] },
   { id: '4-pm', dag: 4, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['lisa_bevere'] },
   { id: '5-am', dag: 5, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'] },
@@ -90,6 +92,17 @@ export function bronVirGleuf(gleuf, dag, anker = ROTASIE_ANKER) {
   const weke = Math.floor((dag - dagVanDatum(anker)) / 7)
   const i = ((weke % gleuf.bronne.length) + gleuf.bronne.length) % gleuf.bronne.length
   return gleuf.bronne[i]
+}
+
+/* Die bronne wat 'n gleuf probeer, in volgorde: eers sy eie (bronVirGleuf), dan
+   sy terugval — ook om die beurt per week, sodat nie een vir altyd die gat vul nie. */
+export function kandidateVirGleuf(gleuf, dag, anker = ROTASIE_ANKER) {
+  const eerste = bronVirGleuf(gleuf, dag, anker)
+  const t = (gleuf && gleuf.terugval) || []
+  if (!t.length) return eerste ? [eerste] : []
+  const weke = Math.floor((dag - dagVanDatum(anker)) / 7)
+  const i = ((weke % t.length) + t.length) % t.length
+  return [eerste, ...t.slice(i), ...t.slice(0, i)].filter((b, j, a) => b && a.indexOf(b) === j)
 }
 
 /* Mag 'n bron speel? Net as die skakelaar aan is EN die toestemming aangeteken
@@ -260,20 +273,21 @@ export function beplan({ bronne = {}, van, dae = 31, geskiedenis = {}, hand = {}
     for (const gleuf of GLEUWE.filter(g => g.dag % 7 === wd)) {
       const sleutel = `${datumVanDag(dag)}@${gleuf.id}`
       if (vasPer.has(sleutel)) { plan.push(vasPer.get(sleutel)); continue }
-      const bronId = bronVirGleuf(gleuf, dag, anker)
+      let leeg = null, gevind = false
+      for (const bronId of kandidateVirGleuf(gleuf, dag, anker)) {
       const bron = bronne[bronId]
-      if (!magSpeel(bron)) continue                                // af of sonder toestemming: geen gleuf nie
+      if (!magSpeel(bron)) continue                                // af of sonder toestemming: probeer die volgende
       const begin = tydMs(dag, gleuf.tyd)
       const laaste = tydMs(dag, gleuf.laaste)
       const tot = geldigTot(bron.regte)
       // Die toestemming moet die HELE uitsending dek.
       const klaar = tot === null ? klaarVoor(gleuf, dag, beskerm) : Math.min(klaarVoor(gleuf, dag, beskerm), tot)
-      if (klaar <= begin) continue
+      if (klaar <= begin) break
       const ruimte = Math.min(gleuf.maks * 60, (klaar - begin) / 1000) - OORGANG_S
       const basis = { sleutel, dag, gleuf: gleuf.id, bron: bronId, titel: BRON[bronId].titel, begin, laaste, klaarVoor: klaar, naDaagliks: !!gleuf.naDaagliks,
         krediet: String((bron.regte && bron.regte.krediet) || '').slice(0, 200) }
       const h = hand[sleutel]
-      if (h && h.oorslaan) { plan.push({ ...basis, episode: null, keuses: [], rede: 'oorgeslaan deur die admin' }); continue }
+      if (h && h.oorslaan) { leeg = { ...basis, episode: null, keuses: [], rede: 'oorgeslaan deur die admin' }; break }
       const alle = (bron.episodes || []).filter(e => e && e.url && e.duur > 60)
       const eps = alle.filter(e => e.duur <= ruimte)
       /* Reeksdele in volgorde: deel n mag eers speel ná deel n-1. */
@@ -298,13 +312,17 @@ export function beplan({ bronne = {}, van, dae = 31, geskiedenis = {}, hand = {}
           .sort((a, b) => (ouderdom(b) >= wag) - (ouderdom(a) >= wag) || laas.get(a.guid) - laas.get(b.guid) || (a.guid < b.guid ? -1 : 1))
         keuse = ou[0] || null
       }
-      if (!keuse) { plan.push({ ...basis, episode: null, keuses: [], rede: eps.length ? (herhaal ? 'alles het onlangs gespeel' : 'alles reeds gespeel (geen herhaling toegelaat nie)') : 'geen episode wat pas nie' }); continue }
+      if (!keuse) { leeg = leeg || { ...basis, episode: null, keuses: [], rede: eps.length ? (herhaal ? 'alles het onlangs gespeel' : 'alles reeds gespeel (geen herhaling toegelaat nie)') : 'geen episode wat pas nie' }; continue }
       /* Korter terugvalle uit dieselfde bron, as die gleuf laat begin. */
       const korter = eps.filter(e => e.guid !== keuse.guid && e.duur < keuse.duur && magNou(e) && (!laas.has(e.guid) || (herhaal && ouderdom(e) >= wag)))
         .sort((a, b) => b.duur - a.duur || (a.guid < b.guid ? -1 : 1)).slice(0, 3)
       laas.set(keuse.guid, dag)
       const vorm = e => ({ guid: e.guid, titel: e.titel, spreker: e.spreker || '', duur: e.duur, url: e.url, ...(e.gemeet === false ? { gemeet: false } : {}) })
       plan.push({ ...basis, episode: vorm(keuse), keuses: [keuse, ...korter].map(vorm), vasgepen: !!(h && h.guid && h.guid === keuse.guid), herhaling: geskiedenis[keuse.guid] !== undefined || undefined })
+      gevind = true
+      break
+      }
+      if (!gevind && leeg) plan.push(leeg)
     }
   }
   return plan.sort((a, b) => a.begin - b.begin)
