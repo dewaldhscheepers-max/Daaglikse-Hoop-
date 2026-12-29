@@ -147,7 +147,7 @@ node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000
 node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag + die intro nooit oorgeslaan + die gebed vir die week/naweek/maand, 702 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/hoopRadioMeng.toets.mjs         # die musiekmengsel: AF = greep vir greep die ou radio, 2:1 deur programme heen, musiektye + die weekrooster, 667 toetse
-node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, Woensdag se terugval, 424 toetse
+node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, Woensdag se terugval, Daily Hope, 426 toetse
 node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, JesusPOD se katalogus, agt dae vooruit, 128 toetse
 node --test src/data/radioBlok.toets.mjs      # Dewald se blok-wag: die hele blok met oorgange voor die beskermde tyd, 12 toetse
 node api/_hoopRadioEtikette.toets.mjs         # 'n liedjie se styl en die gasmusiek se krediet oor die draad, 12 toetse
@@ -3376,7 +3376,10 @@ daardie twee toetse nie.
   daarin sou op elke foon se netwerk-oortjie staan. Die krediet "Music by
   JesusPOD.com" wys by elke gasliedjie, in die weekrooster en onder die stasie.
 * **Die eksterne programme** (`src/data/radioEksterne.js`, suiwer):
-  13 bronne, 15 gleuwe. **'n Bron speel eers wanneer sy toestemming in die admin
+  14 bronne, 15 gleuwe. **Pastor Rick se Daily Hope** (29 Desember 2026, Dewald:
+  *"Wissel maar die podcast so met mekaar"*) wissel Maandag en Donderdag 10:30 met
+  Joyce Meyer (elke week een keer elk) en is die `terugval` van ELKE weeksdag-gleuf:
+  het die gewone bron niks, speel Daily Hope eerder as niks. **'n Bron speel eers wanneer sy toestemming in die admin
   aangeteken is** (`magSpeel`); die eindpunt weier "aan" daarsonder. Die plan
   (31 dae) word op die BEDIENER gebou en as items met soort `uitsending` in die
   GET gestuur; die foon kies op die werklike oomblik die eerste keuse wat nog

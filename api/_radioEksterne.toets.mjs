@@ -184,7 +184,7 @@ const rss = (bron, eps) => `<rss><channel><title>${BRON[bron].titel}</title><itu
 // ── Die 31 dae ──
 const SIMULASIE = { begin: '2027-01-04', dae: 31 }
 const EPS = {}
-const DUUR = { joyce15: [14, 15, 13, 16], encounter: [20, 18, 25, 22], equip_empower: [28, 30, 25, 33], talk_it_out: [50, 55, 45], therapy_theology: [50, 45, 52], back_porch: [40], lisa_bevere: [55, 50, 60], jesus_people: [45, 48, 52], girls_gone_bible: [58, 62, 55], life_church: [40, 45, 50], lakepointe: [38, 42, 47], church2819: [48, 52], transformation: [55, 50] }
+const DUUR = { joyce15: [14, 15, 13, 16], encounter: [20, 18, 25, 22], equip_empower: [28, 30, 25, 33], talk_it_out: [50, 55, 45], therapy_theology: [50, 45, 52], back_porch: [40], lisa_bevere: [55, 50, 60], jesus_people: [45, 48, 52], girls_gone_bible: [58, 62, 55], life_church: [40, 45, 50], lakepointe: [38, 42, 47], church2819: [48, 52], transformation: [55, 50], daily_hope: [25, 26, 24] }
 const net = valsNet()
 for (const b of BRONNE) {
   EPS[b.id] = Array.from({ length: 24 }, (_, i) => {
@@ -419,7 +419,7 @@ eis('middernag: die oorgang is werklik getoets (\'n item het oor middernag geloo
   do { r = await nagLopie(ctx('D')); t2 += 30e3; n++ } while (!r.klaar && n < 30)
   eis('ná verval neem die volgende oor en voltooi', r.klaar === true && dok(db2, 'hoopRadioPlan', 'huidig').plan, r.rede)
   const ids = [...db2.v.hoopRadioEpisodes.keys()]
-  eis('geen duplikaat-episodes ná al die onderbrekings nie', new Set(ids).size === ids.length && ids.length <= 13 * 24)
+  eis('geen duplikaat-episodes ná al die onderbrekings nie', new Set(ids).size === ids.length && ids.length <= BRONNE.length * 24)
 }
 
 // ── Die cron-eindpunt ──

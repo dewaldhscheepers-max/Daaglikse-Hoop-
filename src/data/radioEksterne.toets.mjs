@@ -11,7 +11,7 @@ const sa = s => Date.parse(s + '+02:00')
 const hm = ms => new Date(ms + 2 * 3600e3).toISOString().slice(11, 19)
 
 // ── Die bronne en gleuwe ──
-eis('13 bronne', BRONNE.length === 13 && new Set(BRONNE.map(b => b.id)).size === 13)
+eis('14 bronne', BRONNE.length === 14 && new Set(BRONNE.map(b => b.id)).size === 14)
 eis('15 gleuwe per week', GLEUWE.length === 15)
 eis('elke gleuf se bron bestaan', GLEUWE.every(g => g.bronne.every(b => BRONNE.some(x => x.id === b))))
 const g7 = GLEUWE.find(g => g.id === '7-pm')
@@ -266,7 +266,11 @@ for (const d of ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-0
   eis('terugval: Back Porch eerste', kandidateVirGleuf(g3, w1)[0] === 'back_porch')
   const a = kandidateVirGleuf(g3, w1)[1], b = kandidateVirGleuf(g3, w2)[1]
   eis('terugval: om die beurt per week', a !== b && ['jesus_people', 'girls_gone_bible'].includes(a) && ['jesus_people', 'girls_gone_bible'].includes(b), [a, b])
-  eis('terugval: ander gleuwe onveranderd', kandidateVirGleuf(GLEUWE.find(g => g.id === '5-pm'), w1).join() === 'jesus_people')
+  const ma = GLEUWE.find(g => g.id === '1-am'), dO = GLEUWE.find(g => g.id === '4-am')
+  const elkeWeek = [0, 1, 2, 3].map(w => [bronVirGleuf(ma, dagVanDatum('2027-01-04') + 7 * w), bronVirGleuf(dO, dagVanDatum('2027-01-07') + 7 * w)].sort().join())
+  eis('Daily Hope: Maandag en Donderdag wissel met Joyce, elke week een keer elk', elkeWeek.every(x => x === 'daily_hope,joyce15'), elkeWeek)
+  eis('Daily Hope: terugval van elke weeksdag-gleuf', GLEUWE.filter(g => g.dag < 7).every(g => kandidateVirGleuf(g, dagVanDatum('2027-01-04')).includes('daily_hope')))
+  eis('terugval: Vrydagaand eers Jesus People, dan Daily Hope', kandidateVirGleuf(GLEUWE.find(g => g.id === '5-pm'), w1).join() === 'jesus_people,daily_hope')
   const sonder = alleAan(); sonder.back_porch = { aan: true, regte, episodes: [] }
   const plan = beplan({ bronne: sonder, van: w1, dae: 14, beskerm: BESK })
   const wo = plan.filter(e => e.gleuf === '3-pm')

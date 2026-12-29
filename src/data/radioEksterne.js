@@ -37,6 +37,7 @@ export const BRONNE = [
   { id: 'lisa_bevere', titel: 'The Lisa Bevere Podcast', appleId: '1746604621', verwysing: 'https://messengerinternational.org/podcasts', sprekers: ['Lisa Bevere'] },
   { id: 'jesus_people', titel: 'Jesus People Podcast – Ryan Miller', appleId: '1768632876', verwysing: 'https://www.thejesuspeoplemovement.org/shows/jesus-people-podcast', sprekers: ['Ryan Miller'] },
   { id: 'girls_gone_bible', titel: 'Girls Gone Bible – Angela Halili & Arielle Reitsma', appleId: '1687349994', verwysing: 'https://www.girlsgonebible.com/', sprekers: ['Angela Halili', 'Arielle Reitsma', 'Girls Gone Bible'] },
+  { id: 'daily_hope', titel: "Pastor Rick's Daily Hope – Rick Warren", appleId: '631094342', verwysing: 'https://pastorrick.com/', sprekers: ['Rick Warren', 'Pastor Rick'] },
   { id: 'life_church', titel: 'Craig Groeschel – Life.Church', appleId: '73802266', verwysing: 'https://www.life.church/', sprekers: ['Craig Groeschel'], kerk: true },
   { id: 'lakepointe', titel: 'Josh Howerton – Lakepointe Church', appleId: '1459658332', verwysing: 'https://lakepointe.church/digital/', sprekers: ['Josh Howerton'], kerk: true },
   { id: 'church2819', titel: 'Philip Anthony Mitchell – 2819 Church', appleId: '1788235375', verwysing: 'https://2819church.org/', sprekers: ['Philip Anthony Mitchell', 'Philip Mitchell', 'Pastor Philip'], kerk: true },
@@ -44,21 +45,25 @@ export const BRONNE = [
 ]
 export const BRON = Object.fromEntries(BRONNE.map(b => [b.id, b]))
 
+/* Pastor Rick se Daily Hope (Dewald, 29 Desember 2026: "Wissel maar die podcast
+   so met mekaar"): Maandag en Donderdag 10:30 wissel hy met Joyce Meyer — elke
+   week een keer elk — en hy is die TERUGVAL van elke weeksdag-gleuf: het die
+   gewone bron niks (toevoer af, niks gemeet), speel Daily Hope eerder as niks. */
 export const GLEUWE = [
-  { id: '1-am', dag: 1, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15'] },
-  { id: '1-pm', dag: 1, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['therapy_theology'] },
-  { id: '2-am', dag: 2, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'] },
-  { id: '2-pm', dag: 2, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['talk_it_out'] },
-  { id: '3-am', dag: 3, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'] },
+  { id: '1-am', dag: 1, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15', 'daily_hope'], terugval: ['daily_hope', 'joyce15'] },
+  { id: '1-pm', dag: 1, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['therapy_theology'], terugval: ['daily_hope'] },
+  { id: '2-am', dag: 2, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'], terugval: ['daily_hope'] },
+  { id: '2-pm', dag: 2, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['talk_it_out'], terugval: ['daily_hope'] },
+  { id: '3-am', dag: 3, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'], terugval: ['daily_hope'] },
   /* Woensdagaand: Back Porch. Het hy niks (K-LOVE se toevoer weier ons, Des 2026),
      speel Jesus People of Girls Gone Bible om die beurt — Dewald se keuse. */
-  { id: '3-pm', dag: 3, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['back_porch'], terugval: ['jesus_people', 'girls_gone_bible'] },
-  { id: '4-am', dag: 4, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15'] },
-  { id: '4-pm', dag: 4, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['lisa_bevere'] },
-  { id: '5-am', dag: 5, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'] },
-  { id: '5-pm', dag: 5, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['jesus_people'] },
-  { id: '6-am', dag: 6, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'] },
-  { id: '6-pm', dag: 6, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['girls_gone_bible'] },
+  { id: '3-pm', dag: 3, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['back_porch'], terugval: ['jesus_people', 'girls_gone_bible', 'daily_hope'] },
+  { id: '4-am', dag: 4, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['daily_hope', 'joyce15'], terugval: ['joyce15', 'daily_hope'] },
+  { id: '4-pm', dag: 4, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['lisa_bevere'], terugval: ['daily_hope'] },
+  { id: '5-am', dag: 5, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'], terugval: ['daily_hope'] },
+  { id: '5-pm', dag: 5, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['jesus_people'], terugval: ['daily_hope'] },
+  { id: '6-am', dag: 6, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'], terugval: ['daily_hope'] },
+  { id: '6-pm', dag: 6, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['girls_gone_bible'], terugval: ['daily_hope'] },
   { id: '7-am', dag: 7, tyd: '10:30', laaste: '11:15', maks: 70, bronne: ['life_church'] },
   { id: '7-aft', dag: 7, tyd: '16:00', laaste: '16:45', maks: 70, bronne: ['lakepointe'] },
   /* Sondagaand: ná Dewald se eie 20:00-boodskap (die Daaglikse Hoop speel eerste,
@@ -85,7 +90,7 @@ export const datumVanDag = dag => new Date(dag * DAG_MS).toISOString().slice(0, 
 export const weekdagVan = dag => ((dag + 4) % 7 + 7) % 7         // 0 = Sondag
 const tydMs = (dag, hm) => dag * DAG_MS - SA_MS + minVan(hm) * 60000
 
-/* Watter bron speel in hierdie gleuf op hierdie dag? (Net Sondagaand wissel.) */
+/* Watter bron speel in hierdie gleuf op hierdie dag? (Maandag/Donderdag-oggend en Sondagaand wissel.) */
 export function bronVirGleuf(gleuf, dag, anker = ROTASIE_ANKER) {
   if (!gleuf || !gleuf.bronne.length) return null
   if (gleuf.bronne.length === 1) return gleuf.bronne[0]
