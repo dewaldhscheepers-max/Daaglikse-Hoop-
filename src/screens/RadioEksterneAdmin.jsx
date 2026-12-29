@@ -106,6 +106,7 @@ function NagStand({ data }) {
       </p>
       <p className="rde-klein">Musiek-invoerplek (Storage: <code>audio/inkomend/eie/…</code> en <code>audio/inkomend/jesuspod/…</code>): {ink.laas ? (() => { const l = JSON.parse(ink.laas); return `laaste stap: ${l.added} nuut, ${l.existing} reeds daar, ${l.excluded} uitgesluit, ${l.retry} wag` })() : 'nog nie gelees nie'}
         {ink.onbekend && JSON.parse(ink.onbekend).length ? ` · ⚠️ onbekende gids: ${JSON.parse(ink.onbekend).join(', ')}` : ''}{ink.gasUitgeput ? ' · ⚠️ geen gasliedjies nie' : ''}</p>
+      {data.jesuspod && <p className="rde-klein" data-toets="jpstand">JesusPOD (Music by JesusPOD.com, uit hulle katalogus{data.jesuspod.katalogus ? ` van ${data.jesuspod.katalogus}` : ''}): {data.jesuspod.liedjies} liedjies op die radio uit {data.jesuspod.totaal} wat pas{data.jesuspod.laasFout ? ` · ⚠️ ${data.jesuspod.laasFout}` : ''}</p>}
       {st.length > 0 && (
         <table className="rde-tabel">
           <thead><tr><th></th><th>7 dae</th><th>28 dae</th></tr></thead>

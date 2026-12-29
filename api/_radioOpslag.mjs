@@ -113,13 +113,13 @@ async function laaiOp(pad, grepe, tipe) {
 
 export const aflaaiUrl = (pad, teken) => `https://firebasestorage.googleapis.com/v0/b/${EMMER}/o/${encodeURIComponent(pad)}?alt=media&token=${teken}`
 const OBJ = pad => `https://storage.googleapis.com/storage/v1/b/${EMMER}/o/${encodeURIComponent(pad)}`
-const magPad = pad => /^audio\/(radio_ep_[A-Za-z0-9_]+\.(mp3|m4a)|inkomend\/.+)$/.test(String(pad || '')) && !String(pad).includes('..')
+const magPad = pad => /^audio\/(radio_ep_[A-Za-z0-9_]+\.(mp3|m4a)|inkomend\/.+|jesuspod\/.+)$/.test(String(pad || '')) && !String(pad).includes('..')
 
 /* Die Storage wat die nagtaak gebruik. Net onder audio/ — die diensketter kas
    daar nooit iets nie — en net die eie kopieë of die invoerplek. */
 export const berg = {
   async opslaan(pad, grepe, tipe) {
-    if (!/^audio\/radio_ep_[A-Za-z0-9_]+\.(mp3|m4a)$/.test(pad)) throw new Error('verkeerde pad')
+    if (!/^audio\/(radio_ep_[A-Za-z0-9_]+\.(mp3|m4a)|jesuspod\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9._-]*\.mp3)$/.test(pad) || pad.includes('..')) throw new Error('verkeerde pad')
     return laaiOp(pad, grepe, tipe)
   },
   async haal(pad) {

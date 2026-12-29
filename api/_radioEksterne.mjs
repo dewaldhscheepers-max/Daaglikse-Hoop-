@@ -39,6 +39,7 @@ import { BRONNE, BRON, magSpeel, ontleedToevoer, kanaalUit, geskik, beplan, saDa
 import { dagRooster, skoonInstellings, temas, WEEKGEBEDE, dagOorgang } from '../src/data/hoopRadio.js'
 import { meetKlank } from './_klankMeet.mjs'
 import { inkomendStap } from './_radioInkomend.mjs'
+import { jesuspodStap } from './_radioJesusPod.mjs'
 export { BRONNE }
 
 export const BRON_VERSAMELING = 'hoopRadioBronne'
@@ -460,6 +461,7 @@ function volgendeStap(ctx, toestand) {
     .sort((a, b) => (Number(a.laasSinkroon) || 0) - (Number(b.laasSinkroon) || 0))[0]
   if (sink) return { soort: 'sinkroon', bron: sink }
   if (!toestand.inkomendKlaar) return { soort: 'inkomend' }
+  if (!toestand.jesuspodKlaar && skoonInstellings(ctx.insRou).jesusPod === true && ctx.jesuspod !== false) return { soort: 'jesuspod' }
   const plan = toestand.plan
   const naby = plan ? JSON.parse(plan.plan || '[]').filter(e => e.episode && e.begin <= nou + KOPIEER_VOORUIT_MS && e.begin + 3 * 3600e3 >= nou) : []
   for (const e of naby) {
@@ -540,6 +542,15 @@ export async function nagLopie(o) {
           if (ctx.laaiItems) { const n = await ctx.laaiItems(); ctx.items = n.items; ctx.insRou = n.insRou }
           await slot.skryf([{ coll: PLAN_VERSAMELING, id: 'huidig', data: { vuil: true } }])
         }
+      } else if (st.soort === 'jesuspod') {
+        const j = await jesuspodStap(ctx)
+        r = { soort: 'jesuspod', ...j }
+        if (j.klaar) toestand.jesuspodKlaar = true
+        if (j.bygevoeg) {
+          await logboek(ctx.db, [{ soort: 'musiek', bron: 'jesuspod', nuut: j.bygevoeg, oorgeslaan: j.bestaan, afgekeur: j.uitgesluit }])
+          if (ctx.laaiItems) { const n = await ctx.laaiItems(); ctx.items = n.items; ctx.insRou = n.insRou }
+          await slot.skryf([{ coll: PLAN_VERSAMELING, id: 'huidig', data: { vuil: true } }])
+        }
       } else if (st.soort === 'meet') {
         r = { soort: 'meet', ...(await meetEpisode(ctx, st.ep)) }
         if (['korrup', 'weg', 'fout'].includes(r.status)) await logboek(ctx.db, [{ soort: 'fout', bron: st.ep.bron, titel: st.ep.titel, rede: `${r.status}: ${r.fout}` }])
@@ -552,7 +563,7 @@ export async function nagLopie(o) {
       } else if (st.soort === 'opruim') {
         r = { soort: 'opruim', ...(await ruimOp(ctx, st.ep)) }
       }
-      if (st.soort !== 'plan' && st.soort !== 'inkomend') toestand.plan = await ctx.db.leesDok(PLAN_VERSAMELING, 'huidig').catch(() => toestand.plan)
+      if (st.soort !== 'plan' && st.soort !== 'inkomend' && st.soort !== 'jesuspod') toestand.plan = await ctx.db.leesDok(PLAN_VERSAMELING, 'huidig').catch(() => toestand.plan)
       stappe.push(r)
     }
     return { klaar: false, stappe, rede: 'begroting op', werkOor: true }

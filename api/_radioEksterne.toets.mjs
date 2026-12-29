@@ -15,6 +15,7 @@
 import { nagLopie, Slot, sinkGrens, wagNa, epId, skoonRegte, isVerval, planItems, BRONNE, aandagNodig, stuurKennis } from './_radioEksterne.mjs'
 import { processPage, ontleedPad, naamUitLêer, albumNaam, keurOpname } from './_radioInkomend.mjs'
 import { commitLyf } from './_radioOpslag.mjs'
+import { kiesSnitte, isJpMp3, jesuspodStap, KATALOGUS, JP_VERSAMELING } from './_radioJesusPod.mjs'
 import cron, { volgendeSkakel } from './cron/hoop-radio.mjs'
 import { BRON, GLEUWE, saDagVan, datumVanDag, dagVanDatum } from '../src/data/radioEksterne.js'
 import { dagRooster, musiekEinde } from '../src/data/hoopRadio.js'
@@ -458,6 +459,64 @@ eis('middernag: die oorgang is werklik getoets (\'n item het oor middernag geloo
   eis('aandag: \'n toestemming wat binnekort verval', p.some(x => /joyce15|15 Minutes/.test(x.teks) && /verval/.test(x.teks)))
   eis('aandag: \'n fout van een uur is nog nie Dewald se probleem nie', !p.some(x => /Encounter/.test(x.teks)))
   eis('aandag: twee dae se fout wel', p.some(x => /Lakepointe/.test(x.teks) && /410/.test(x.teks)))
+}
+
+// ── JesusPOD se invoer: die katalogus → ons eie Storage, een keer per snit ──
+{
+  const jp = (a, t) => `https://jp-books.com/music/${a}/${t}.mp3`
+  const alb = (id, genre, lang, artist, tracks) => ({ id, title: id.replace(/-/g, ' '), artist, genre, lang, downloadAllowed: true, tracks: tracks.map(([tid, title, duration]) => ({ id: tid, title, duration, mp3: jp(id, tid) })) })
+  const kat = { updated: '2026-12-25', albums: [
+    alb('worship-on-jesuspod-vol-1', 'Worship', 'en', 'JesusPOD', [['01-holy', 'Holy', 30], ['02-nuut', 'Net hier', 31]]),
+    alb('holy-night', 'Worship', 'en', 'Grace Band', [['01-holy', 'Holy', 30], ['02-worthy', 'Worthy', 32]]),
+    alb('dust-road', 'Country', 'en', 'Lone Pine', [['01-road', 'Gravel Road', 33]]),
+    alb('quiet', 'Instrumental', 'both', 'Strings', [['01-still', 'Still', 34]]),
+    alb('bars', 'Rap & Hip-Hop', 'en', 'MC', [['01-x', 'X', 30]]),
+    alb('ninos', 'Kids', 'en', 'K', [['01-y', 'Y', 30]]),
+    alb('alabanza', 'Spanish Worship', 'es', 'S', [['01-z', 'Z', 30]]),
+    alb('boos', 'Worship', 'en', 'B', [['01-a', 'A', 30]]),
+  ] }
+  kat.albums[7].tracks[0].mp3 = 'https://jp-books.com.boos.net/music/boos/01-a.mp3'
+  const k = kiesSnitte(kat)
+  eis('jesuspod: net Worship, Country en Instrumental (en/both); rap, kinders en Spaans uit', k.every(x => ['holy-night', 'dust-road', 'quiet', 'worship-on-jesuspod-vol-1'].includes(x.album)), k.map(x => x.album))
+  eis('jesuspod: \'n snit in die versamelalbum EN sy eie album speel by sy EIE album', k.filter(x => x.titel === 'Holy').length === 1 && k.find(x => x.titel === 'Holy').album === 'holy-night')
+  eis('jesuspod: die versamelalbum se eie nuwe snit kom wel in', k.some(x => x.titel === 'Net hier'))
+  eis('jesuspod: style uit die genre', k.find(x => x.album === 'dust-road').styl === 'country' && k.find(x => x.album === 'quiet').styl === 'instrumentaal' && k.find(x => x.album === 'holy-night').styl === 'aanbidding')
+  eis('jesuspod: net jp-books.com/music/…mp3, presies die gasheer', isJpMp3(jp('a', 'b')) && !isJpMp3('https://jp-books.com.boos.net/music/a/b.mp3') && !isJpMp3('http://jp-books.com/music/a/b.mp3') && !isJpMp3('https://jp-books.com/partner/SLEUTEL/a/b.mp3') && !isJpMp3('https://jp-books.com/music/a/b.mp3?x=1') && !k.some(x => x.album === 'boos'))
+
+  const dbj = valsDb(), bj = valsBerg()
+  const grepe = { 'holy-night/01-holy': mp3(30), 'holy-night/02-worthy': mp3(32), 'dust-road/01-road': mp3(33), 'quiet/01-still': mp3(34), 'worship-on-jesuspod-vol-1/02-nuut': mp3(32) }   // "Net hier" is dieselfde OPNAME as Worthy
+  const versoeke = []
+  let katAf = false, eenKeerStukkend = 'dust-road/01-road'
+  const haalj = async url => {
+    versoeke.push(url)
+    if (url === KATALOGUS) return katAf ? { ok: false, status: 503 } : { ok: true, status: 200, json: async () => structuredClone(kat) }
+    const m = /^https:\/\/jp-books\.com\/music\/(.+)\.mp3$/.exec(url)
+    if (m && m[1] === eenKeerStukkend) { eenKeerStukkend = ''; throw new Error('ECONNRESET') }
+    if (m && grepe[m[1]]) { const b = grepe[m[1]]; return { ok: true, status: 200, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) } }
+    return { ok: false, status: 404 }
+  }
+  let tj = sa('2027-01-04T02:20:00')
+  const ctxj = () => { const s = new Slot(dbj, 'jp' + tj, () => tj); return { s, ctx: { db: dbj, berg: bj, haal: haalj, klok: () => (tj += 500), sinkGrens, slot: s } } }
+  let { s, ctx } = ctxj(); await s.neem()
+  let j = await jesuspodStap(ctx)
+  const items = () => [...(dbj.v.hoopRadio || new Map())].map(([id, d]) => ({ id, ...d.data })).filter(i => i.soort === 'gasLiedjie')
+  eis('jesuspod: eerste lopie — 3 bygevoeg, 1 dieselfde opname, 1 netwerkfout wag', j.klaar && j.bygevoeg === 3 && j.bestaan === 1 && j.wag === 1, j)
+  const it = items()
+  eis('jesuspod: elke gasliedjie in ONS Storage onder audio/jesuspod/, met die krediet, die styl en die gemete lengte', it.length === 3 && it.every(i => /audio%2Fjesuspod%2F/.test(i.url) && i.krediet === 'Music by JesusPOD.com' && i.styl && i.taal === 'en' && i.duurMs > 29000 && i.kunstenaar), it)
+  eis('jesuspod: geen jp-books-adres in \'n item nie', !JSON.stringify(it).includes('jp-books'))
+  j = await jesuspodStap(ctx)
+  eis('jesuspod: dieselfde nag weer → niks', j.klaar && j.bygevoeg === 0 && versoeke.filter(u => u === KATALOGUS).length === 1)
+  tj = sa('2027-01-05T02:20:00'); ({ s, ctx } = ctxj()); await s.neem()
+  const voor = versoeke.length
+  j = await jesuspodStap(ctx)
+  eis('jesuspod: die volgende nag — net die mislukte snit word weer gehaal, en kom in', j.bygevoeg === 1 && items().length === 4 && versoeke.slice(voor).filter(u => u !== KATALOGUS).length === 1, { j, nuut: versoeke.slice(voor) })
+  kat.albums[2].tracks.push({ id: '02-new', title: 'New Release', duration: 31, mp3: jp('dust-road', '02-new') }); grepe['dust-road/02-new'] = mp3(31.5)
+  tj = sa('2027-01-06T02:20:00'); ({ s, ctx } = ctxj()); await s.neem()
+  j = await jesuspodStap(ctx)
+  eis('jesuspod: \'n nuwe uitreiking in die katalogus kom vanself in', j.bygevoeg === 1 && items().some(i => i.naam === 'New Release'))
+  katAf = true; tj = sa('2027-01-07T02:20:00'); ({ s, ctx } = ctxj()); await s.neem()
+  j = await jesuspodStap(ctx)
+  eis('jesuspod: die katalogus af → die musiek wat reeds hier is, bly; geen fout wat die nag stop nie', j.klaar && items().length === 5 && /503/.test(j.fout || ''))
 }
 
 console.log(`${goed} goed, ${sleg} sleg`)

@@ -308,6 +308,8 @@ export default async function handler(req, res) {
         radioDb.leesDok(PLAN_VERSAMELING, 'huidig'), radioDb.leesDok(PLAN_VERSAMELING, 'log'), radioDb.leesDok(PLAN_VERSAMELING, 'hand'),
         radioDb.leesDok(WERK_VERSAMELING, 'nag'), radioDb.leesDok(WERK_VERSAMELING, 'inkomend'), lysDokke(STAT_VERSAMELING, { grootte: 100, maks: 400 }),
       ])
+      const jp = await radioDb.leesDok(WERK_VERSAMELING, 'jesuspod').catch(() => null)
+      const jpLiedjies = jp ? (await lysDokke(VERSAMELING, { grootte: 300, maks: 6000 })).filter(d => d.soort === 'gasLiedjie').length : 0
       const per = new Map(bronDokke.map(d => [d.id, d]))
       const nou = Date.now()
       return res.status(200).json({
@@ -329,6 +331,7 @@ export default async function handler(req, res) {
         hand: hand && hand.keuses ? JSON.parse(hand.keuses) : {},
         nag: nag ? { laasSukses: Number(nag.laasSukses) || 0, stappe: Number(nag.stappe) || 0 } : null,
         inkomend: inkomend ? { laas: inkomend.laas || '', onbekend: inkomend.onbekend || '[]', gasUitgeput: inkomend.gasUitgeput === true } : null,
+        jesuspod: jp ? { katalogus: jp.katalogus || '', totaal: Number(jp.totaal) || 0, laasFout: jp.laasFout || '', liedjies: jpLiedjies } : null,
         statistiek: stat.sort((a, b) => a.dag - b.dag).slice(-28).map(({ id, ...s }) => s),
       })
     }

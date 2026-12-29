@@ -148,7 +148,7 @@ node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon d
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/hoopRadioMeng.toets.mjs         # die musiekmengsel: AF = greep vir greep die ou radio, 2:1 deur programme heen, musiektye + die weekrooster, 667 toetse
 node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, 403 toetse
-node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, 116 toetse
+node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, JesusPOD se katalogus, 128 toetse
 node --test src/data/radioBlok.toets.mjs      # Dewald se blok-wag: die hele blok met oorgange voor die beskermde tyd, 12 toetse
 node api/_hoopRadioEtikette.toets.mjs         # 'n liedjie se styl en die gasmusiek se krediet oor die draad, 12 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
@@ -3417,6 +3417,21 @@ daardie twee toetse nie.
   het hy SELF verklaar: *"Ek het toestemming vir alles vir altyd. So sit alles in
   en sit dit live."* Dit is die rekord by al 13 (in sy woorde, onbeperk, met
   stoorreg), deur `skrifte/radio-regte.mjs`.
+* **JesusPOD kom VANSELF in** (`api/_radioJesusPod.mjs`, stap `jesuspod` in die
+  nagtaak, net met die mengsel aan). Die nagtaak lees elke dag JesusPOD se eie
+  katalogus (`https://jesuspod.com/data/music.json` — elke album, snit, genre,
+  taal en MP3), kies Worship, Country en Instrumental in Engels (`GENRE_STYL`;
+  kinders, rap, reggaeton, K-pop, rock, Kersfees en Spaans pas nie), en kopieer
+  elke NUWE snit een keer na `audio/jesuspod/<album>/<snit>.mp3`. Dit is die
+  lisensie se Opsie B (self gehuisves, net stroom); die vennootsleutel word
+  nêrens gebruik nie. Versamelalbums kom laaste, dus speel 'n snit by sy eie
+  album, en die inhoud word saam met die invoerplek ontdubbel. Net
+  `jp-books.com/music/…mp3`, presies die gasheer. Die eerste vul het op GitHub
+  geloop (`skrifte/radio-jesuspod.mjs`).
+* **Back Porch Theology** se toevoer (K-LOVE, `podcasts.klove.com`, die adres
+  wat Apple gee) antwoord ons bediener met 'n 403 van CloudFront — die TOEVOER,
+  nie 'n klanklêer nie. Die gleuf (Woensdag 20:30) bly; tot K-LOVE ons deurlaat,
+  speel die gewone musiek en boodskappe daar.
 * **Toestemming** speel net met `onbeperk: true` of 'n einddatum — 'n onbekende
   einde is NOOIT onbeperk nie. `HOOP_RADIO_REGTE` (privaat, Vercel) kan die rekords
   een keer invoer. 'n Bron wat Dewald self afskakel (`afgeskakel`) bly af; een met
