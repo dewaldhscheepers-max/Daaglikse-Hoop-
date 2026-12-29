@@ -1,0 +1,19 @@
+# Hoop Radio terug ná "Sit alles aan" (skrifte/radio-terug.mjs), plus 'n
+# leesdiagnose van Back Porch Theology se toevoer.
+name: Hoop Radio – terug na werklike toestemming
+on:
+  push:
+    branches: [main]
+    paths: ['skrifte/radio-terug.mjs', '.github/workflows/radio-terug.yml']
+  workflow_dispatch:
+jobs:
+  terug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node skrifte/radio-terug.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
