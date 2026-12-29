@@ -3315,8 +3315,9 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
 * **Die agtergrond is Dewald se eie prent** (`public/beelde/hoop-radio.webp`,
   23 KB: die ateljee met die kruis en die mikrofoon) as 'n CSS-`background-image`
   op 'n ondeursigtige houer, nooit 'n `<img>` nie. Die mikrofoon vul die boonste
-  derde, dus staan die woorde en die knoppie ONDER (`justify-content: flex-end`),
-  met minder spasie op 'n kort foon sodat die titel nie aan die mikrofoon raak nie.
+  derde, dus BEGIN die woorde ONDER hom (`padding-top: 31svh`, `flex-start`) en
+  groei af. Met `flex-end` het elke reël wat by kom (wat speel, die kunstenaar,
+  vandag se programme) die titel op tot oor die mikrofoon gedruk.
 * **Die skenk-kaart staan direk ONDER die speler** (`.hr-steun`, Dewald se
   ontwerp van 4 Desember 2026): *"Help ons om hoop uit te saai"* met EEN goue
   knoppie, **♡ Ondersteun Hoop Radio**; 'n druk vou die twee keuses oop
@@ -3374,7 +3375,10 @@ daardie twee toetse nie.
 * **Die JesusPOD-lêers lê in ONS Storage** (admin-oplaai, soos die liedjies).
   `JESUSPOD_PARTNER_KEY` word NIE gebruik nie: 'n vennootskakel met die sleutel
   daarin sou op elke foon se netwerk-oortjie staan. Die krediet "Music by
-  JesusPOD.com" wys by elke gasliedjie, in die weekrooster en onder die stasie.
+  JesusPOD.com" (die lisensie vra dit) staan in die weekrooster en onderaan die
+  blad — NIE meer by die speler nie (Dewald, 29 Desember 2026: *"Haal die sin uit
+  wat sê music by jesus pod"*). Haal dit nie heeltemal af nie sonder om JesusPOD
+  se lisensie te herlees.
 * **Die eksterne programme** (`src/data/radioEksterne.js`, suiwer):
   14 bronne, 15 gleuwe. **Pastor Rick se Daily Hope** (29 Desember 2026, Dewald:
   *"Wissel maar die podcast so met mekaar"*) wissel Maandag en Donderdag 10:30 met

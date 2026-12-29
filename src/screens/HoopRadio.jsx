@@ -486,8 +486,9 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
     const op = programNou(pr, Date.now())
     return op ? { titel: op.program.titel, nou: true } : { titel: pr[1].titel, nou: false, verby: Date.now() > pr[1].begin }
   })()
-  /* Die JesusPOD-krediet: op die stasie solank die mengsel aan is, en by die
-     liedjie self wanneer een van hulle speel (die lisensie vra dit). */
+  /* Die JesusPOD-krediet (die lisensie vra dit): onderaan die blad en in die
+     weekrooster solank die mengsel aan is — NIE by die speler nie (Dewald, 29
+     Desember 2026: "Haal die sin uit wat sê music by jesus pod"). */
   const gasAan = !!(inhoud && mengSiklus(insNou, inhoud))
   const gasNou = speel && nou && nou.soort === 'gasLiedjie'
   /* Die weekrooster: uit dieselfde reëls as die uitsending (weekRooster). */
@@ -561,7 +562,6 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
                   {speel && nou.rol === 'ekstern' && nou.spreker && <span className="hr-nou-kunstenaar">{nou.spreker}</span>}
                   {speel && nou.rol === 'ekstern' && nou.krediet && <span className="hr-nou-kunstenaar hr-nou-krediet">{nou.krediet}</span>}
                   {gasNou && nou.kunstenaar && <span className="hr-nou-kunstenaar">{nou.kunstenaar}</span>}
-                  {gasNou && <a className="hr-krediet" href="https://jesuspod.com" target="_blank" rel="noopener noreferrer">Music by JesusPOD.com</a>}
                 </>
               )}
               {!speel && <span className="hr-nou-etiket">Druk speel om in te skakel</span>}
