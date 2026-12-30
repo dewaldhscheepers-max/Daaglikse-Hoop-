@@ -194,6 +194,9 @@
 .hr-vandag li { display: flex; gap: 12px; align-items: baseline; font-size: 15px; line-height: 1.35; text-align: left; }
 .hr-vandag-tyd { flex: 0 0 auto; min-width: 46px; color: #E7C77A; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hr-vandag-wat { flex: 1 1 auto; min-width: 0; color: rgba(244, 237, 225, 0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Wat vandag reeds verby is, bly in die lys maar dof — net kleur. */
+.hr-vandag-verby .hr-vandag-tyd { color: rgba(231, 199, 122, 0.45); }
+.hr-vandag-verby .hr-vandag-wat { color: rgba(244, 237, 225, 0.42); }
 .hr-weekknop {
   margin-top: 16px; min-height: 44px; padding: 10px 18px; border-radius: 22px;
   background: transparent; border: 1px solid rgba(226, 184, 102, 0.6); color: #f6e7c4;

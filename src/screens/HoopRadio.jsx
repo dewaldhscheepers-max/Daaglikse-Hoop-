@@ -497,13 +497,14 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
   const week = lys ? weekRooster(lys.items, lys.instellings, Date.now()) : []
   const nouHM = (() => { const d = new Date(Date.now() + 2 * 3600e3); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` })()
   /* Vandag se programme bo die weekrooster-knoppie (Dewald, 29 Desember 2026):
-     wat VANDAG nog kom, uit dieselfde weekRooster — hoogstens drie, een reël elk.
-     Is vandag s'n verby, wys môre se eerste. */
+     die HELE dag, uit dieselfde weekRooster, een reël elk; wat reeds verby is,
+     staan dof. Dewald, 30 Desember 2026: *"Dit wys nie vandag se hele program
+     nie"* — dit was hoogstens drie. Is vandag s'n verby, wys môre s'n. */
   const kortTitel = t => /Daaglikse Hoop/.test(t) && !/^Tema/.test(t) ? 'Daaglikse Hoop' : (/^Tema · /.test(t) ? t : t.split(' · ')[0])
-  const vandagNog = week.length ? week[0].rye.filter(r => r.soort === 'program' && r.tyd > nouHM) : []
-  const programLys = vandagNog.length
-    ? { wanneer: 'Vandag op Hoop Radio', rye: vandagNog.slice(0, 3) }
-    : (week[1] ? { wanneer: 'Môre op Hoop Radio', rye: week[1].rye.filter(r => r.soort === 'program').slice(0, 3) } : null)
+  const vandagAl = week.length ? week[0].rye.filter(r => r.soort === 'program') : []
+  const programLys = vandagAl.some(r => r.tyd > nouHM)
+    ? { wanneer: 'Vandag op Hoop Radio', rye: vandagAl.map(r => ({ ...r, verby: r.tyd <= nouHM })) }
+    : (week[1] ? { wanneer: 'Môre op Hoop Radio', rye: week[1].rye.filter(r => r.soort === 'program') } : null)
 
   return (
     <>
@@ -580,7 +581,7 @@ export default function HoopRadio({ onClose, sigbaar = true, onToe, onToon, onSp
                 <span className="hr-vandag-kop">{programLys.wanneer}</span>
                 <ul>
                   {programLys.rye.map((r, k) => (
-                    <li key={k}>
+                    <li key={k} className={r.verby ? 'hr-vandag-verby' : undefined}>
                       <span className="hr-vandag-tyd">{r.label ? r.label.replace(/^Ná die /, 'ná ') : r.tyd}</span>
                       <span className="hr-vandag-wat">{kortTitel(r.titel)}</span>
                     </li>

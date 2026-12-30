@@ -3237,8 +3237,10 @@ hoeveel liedjies tussen boodskappe speel."* Die volgorde is syne:
   DIE LUG"), die TEMA as die grootste reël — die onderwerp laat 'n mens besluit
   om in te skakel — en "Vandag om 15:00" daaronder.
   Bo "Sien die weekrooster" staan **vandag se programme** (`.hr-vandag`, Dewald,
-  29 Desember 2026): hoogstens drie wat nog kom, uit dieselfde `weekRooster`, een
-  reël elk met net die program se naam; is vandag s'n verby, môre se eerste drie.
+  29 Desember 2026): die HELE dag uit dieselfde `weekRooster`, een reël elk met
+  net die program se naam, en wat verby is, dof (`.hr-vandag-verby`, net kleur).
+  Dit was hoogstens drie — Dewald, 30 Desember: *"Dit wys nie vandag se hele
+  program nie"*. Is vandag s'n verby, môre s'n.
   Dit vervang die ou "speel weer om"- en "Volgende:"-reëls.
 * **Die lys** is `api/hoop-radio.mjs`: GET is oop en rand-gekas (2 min), POST is
   admin (`voegBy`, `verwyder`, `instellings`, `lees`). Die `hoopRadio`-versameling
