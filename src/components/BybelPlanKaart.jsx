@@ -9,6 +9,7 @@
  * plan oop en `storage` vuur nie in dieselfde oortjie nie.
  */
 import { useEffect, useState } from 'react'
+import { voorlaai } from '../data/jaarplanLaai'
 import './BybelPlanKaart.css'
 
 /* Gee { stand, bestaande }. `bestaande` is waar as daar ENIGIETS van die plan
@@ -30,6 +31,9 @@ function leesStand() {
 
 export default function BybelPlanKaart() {
   const [{ stand, bestaande }, setStand] = useState(leesStand)
+  /* 'n Bestaande leser se plan en volgende hoofstuk word vooraf gehaal sodra
+     die Bybel oopmaak; 'n nuwe leser s'n sodra sy die knoppie aanraak. */
+  useEffect(() => { if (bestaande) voorlaai(stand) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const op = () => setStand(leesStand())
     window.addEventListener('b365-stand', op)
@@ -55,7 +59,7 @@ export default function BybelPlanKaart() {
           <span className="bpk-2">Sien die plan</span>
         </button>
       ) : (
-        <button className="bpk-knop" onClick={() => oop('verder')}>
+        <button className="bpk-knop" onPointerDown={() => voorlaai(stand)} onClick={() => oop('verder')}>
           <span className="bpk-1">{begin ? `Begin Dag ${dag}` : 'Lees verder'}</span>
           <span className="bpk-2">{stand && stand.naam ? `${stand.naam}${stand.volgende && stand.volgende.v > 1 ? ` · vers ${stand.volgende.v}` : ''}` : begin ? 'Die hele Bybel in 365 dae' : onbekend ? 'Waar jy laas was' : `Dag ${dag}`}</span>
         </button>

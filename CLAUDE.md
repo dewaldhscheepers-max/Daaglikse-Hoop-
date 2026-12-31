@@ -554,7 +554,20 @@ sertifikaat) wag op sy goedkeuring van week een.
   dieselfde vers bo (`b365_letter`, 22px verstek, reëlhoogte 1,6).
 * **Klaar gelees** het 'n slot en ignoreer 'n druk binne 900ms nadat 'n gedeelte
   oopgegaan het (Psalm 117 is twee verse: die volgende knoppie kan onder die
-  vinger land). Die toast "Genesis 1 is afgemerk · Maak ongedaan" bly 8s.
+  vinger land).
+* **Eenvoudiger vir ouer mense** (Dewald, dieselfde aand): GEEN balk oor die
+  teks nie — die "Maak ongedaan"-toast is weg; 'n merkie word op die DAGBLAD
+  afgehaal met **Verwyder merkie**. Die welkom het geen knoppie nie, staan BO
+  die teks (nooit daaroor) en gaan ná 8s vanself weg; die lyf rol dan met sy
+  hoogte terug sodat die vers nie spring nie. **Begin Dag 1 / Lees verder maak
+  ALTYD die teks oop**, ook van die e-boekblad en Leesplanne af — net "Sien die
+  leesplan" (`doen: 'dag'`) wys die dagblad. Die kaart laai die plan en die
+  volgende hoofstuk vooraf (`jaarplanLaai.js`). Kan iets nie gestoor word nie,
+  sê niks op die skerm "Jou plek is gestoor" nie (`kanNieStoor`).
+* **'n Programmatiese rol stoor nooit 'n plek nie** (`eieRol`). Die hervat-sprong
+  sit vers 11 bo vir 'n plek by vers 12; sou daardie rol tel, kruip elke oopmaak
+  sonder lees een vers agteruit. `kykGevalle.mjs` maak drie keer oop en toe en
+  eis vers 12.
 * **Die begeleiding** (`public/b365/begeleiding.json`) hoort by 'n dag se SKRIF:
   dieselfde gedeeltes op die ander rooster kry dieselfde teks, ander gedeeltes
   niks (`begeleidingVir`). `b365Begeleiding.toets.mjs` eis dat elke verwysing

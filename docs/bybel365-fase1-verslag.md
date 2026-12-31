@@ -14,7 +14,7 @@ lewendige app nie.** Fase 2 begin eers wanneer jy week een goedgekeur het.
 4. Ná die laaste gedeelte: **"Dag 1 is klaar. Jou plek is gestoor."**, die begeleiding vir die dag, en
    **Klaar vir vandag**. Dag 2 begin nie vanself nie; **Begin Dag 2** staan onder **Meer opsies**.
 
-Na elke merkie verskyn **"Genesis 1 is afgemerk · Maak ongedaan"**. **Meer opsies** bevat:
+**Meer opsies** (alles opsioneel) bevat:
 * *Gaan na 'n ander dag*: 'n kalender met ✓ klaar, ◐ begin, ○ nog nie en 📍 jou plek, met woorde en nie
   net kleure nie;
 * *Waar ek was*;
@@ -24,14 +24,40 @@ Na elke merkie verskyn **"Genesis 1 is afgemerk · Maak ongedaan"**. **Meer opsi
 * *Jou jaar*;
 * *Deel die leesplan*.
 
-## 2. Die sewe gevalle — 50 van 50 metings slaag
+## 1b. Ná jou terugvoer (dieselfde aand)
+
+* Die swart balk met **Maak ongedaan** is weg. 'n Merkie haal 'n mens nou op die dagblad af met
+  **Verwyder merkie**, by elke gedeelte wat gelees is.
+* Die welkom-boodskap het geen knoppie meer nie. Dit staan bo die teks, nooit daaroor nie, en gaan ná
+  8 sekondes vanself weg. Die teks spring nie wanneer dit weggaan nie (gemeet).
+* **Begin Dag 1** en **Lees verder** maak altyd die regte gedeelte dadelik oop, ook van die e-boekblad
+  en Leesplanne af. Die dagblad is net daar as jy **Sien die leesplan** of **Terug na Dag N** druk.
+  Die plan en die volgende hoofstuk word vooraf gelaai sodra die Bybel oopmaak.
+* Daar staan nooit "Jou plek is gestoor" as iets nie gestoor kon word nie.
+* Die begeleiding is toegevou op die klaar-skerm.
+* Die taal is hersien. Voorbeelde:
+
+  | Was | Nou |
+  |---|---|
+  | "Ongeveer 10 minute se lees" | "Leestyd: ongeveer 10 minute" |
+  | "Volgende · Levitikus 1" | "Volgende: Levitikus 1" |
+  | "Onvoltooide dae" | "Dae wat nog oop is" |
+  | "Kyk of jy aanlyn is" | "Kyk of jou foon internet het, en probeer weer" |
+  | "Om oor te dink" | "Dink hieroor" |
+
+  Die verduidelikings in die begeleiding is in korter, eenvoudiger sinne herskryf. Die Bybelteks en
+  elke aanhaling daaruit is nie aangeraak nie; die toets eis dit steeds.
+* Ek het ook 'n fout gevind: die leesplek het elke keer wat die plan oopmaak een vers agteruit gekruip.
+  Dit is reggemaak en getoets.
+
+ — 50 van 50 metings slaag
 
 | # | Geval | Uitslag |
 |---|---|---|
 | 1 | Tuisblad → Bybel → **Begin Dag 1**, voltooi die dag, maak weer oop | Twee tikke tot by Genesis 1. Die toast verskyn, "Dag 1 is klaar. Jou plek is gestoor.", Dag 2 begin nie vanself nie, en die kaart sê daarna **Lees verder · Genesis 2**. Ná 'n herlaai maak dit Genesis 2 oop. |
 | 2 | Groot letters op Dag 2 | Drie keer groter (22 → 31px): vers 10 bly bo. Die grootte word onthou. By 320px met 40px letters is daar geen sywaartse rol nie. |
 | 3 | Stop by Genesis 3:12 | Die plek word gestoor as Dag 3 · Genesis 3 · vers 12. Die kaart sê "Genesis 3 · vers 12", en sy hervat by vers 11, met vers 12 in sig. |
-| 4 | Dubbeltik + ongedaan + herlaai | 'n Dubbeltik plus 'n derde vinnige tik merk **een** gedeelte. "Maak ongedaan" vat haar terug na Genesis 4, en dit bly so ná die herlaai. |
+| 4 | Dubbeltik + verwyder + herlaai | 'n Dubbeltik plus 'n derde vinnige tik merk **een** gedeelte. **Verwyder merkie** op die dagblad haal net daardie merkie af, en dit bly so ná die herlaai. |
 | 5 | Swak sein en stoor misluk | Ná 10 sekondes: "Ons kon nie die leesplan laai nie" met **Probeer weer**. Dieselfde geld vir 'n hoofstuk sonder sein. As stoor misluk: **"Ons kon jou plek nie stoor nie"** met **Probeer weer**, en die ou data bly ongeskonde. |
 | 6 | 14 dae weg | "Welkom terug. 🌻 / Jy het by Dag 23 opgehou. / Jou plek is gestoor." Dag 100 kon bekyk word, met "Terug na Dag 23" in woorde, en 'n kruisverwysing met **Terug na Markus 10**. Die hervatplek én die Bybel se eie boekmerk het onveranderd gebly. Die foon se terug-knoppie stap terug: Dag 100 → Dag 23 → toe. |
 | 7 | Voltooi Dag 7 | Die terugblik op die eerste week maak oop. Dag 8 staan gereed met 4 gedeeltes (Genesis 8, Levitikus 8, Matteus 8, Hebreërs 1). |

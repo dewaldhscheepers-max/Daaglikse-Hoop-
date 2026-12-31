@@ -35,21 +35,12 @@ import { leesRou, toestandUit, skryf, v2Beskikbaar, herstel } from '../data/jaar
 import { gabVerse, gabVerwysings, GAB_ERKENNING } from '../data/gab'
 import { boekNaam } from '../data/bybelBoeke'
 import { sharePlan } from '../shareUtil'
+import { haal } from '../data/jaarplanLaai'
 import './Bybel365.css'
 
 const OORLAP = 1            // begin een vers voor die laaste een wat sy gesien het
-const TOAST_MS = 8000
-const TYDGRENS_MS = 10000
+const WELKOM_MS = 8000
 
-/* Een keer per sessie gehaal. */
-const kas = {}
-function haal(pad) {
-  if (kas[pad]) return Promise.resolve(kas[pad])
-  return Promise.race([
-    fetch(pad).then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
-    new Promise((_, nee) => setTimeout(() => nee(new Error('tydgrens')), TYDGRENS_MS)),
-  ]).then(d => { kas[pad] = d; return d })
-}
 
 const naam = g => J.verwysing(g, boekNaam)
 const saDatum = () => {
@@ -71,7 +62,6 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
   const [rooster, setRooster] = useState(begin.r)
   const [stukkend, setStukkend] = useState(begin.stukkend)
   const [nie, setNie] = useState(null)              // 'n skryf wat misluk het: { veranderinge }
-  const [toast, setToast] = useState(null)
   const [aansig, setAansig] = useState({ soort: 'laai' })
   const [data, setData] = useState(null)            // { plan, ander, woorde, verse, beg }
   const [laaiFout, setLaaiFout] = useState(false)
@@ -80,6 +70,10 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
      enkele skryf sy tyd verander. */
   const welkomTyd = useRef(begin.plek)
   const [welkomWeg, setWelkomWeg] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setWelkomWeg(true), WELKOM_MS)
+    return () => clearTimeout(t)
+  }, [])
 
   /* ── Laai die rooster(s), die woorde en die begeleiding ── */
   useEffect(() => {
@@ -134,7 +128,9 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
   /* Die eerste aansig sodra die plan daar is. */
   useEffect(() => {
     if (!data || aansig.soort !== 'laai') return
-    if (opdrag && opdrag.doen === 'verder' && lv && lv.gedeelte) {
+    /* Begin Dag 1 / Lees verder maak die TEKS oop, van waar ook al. Net
+       "Sien die leesplan" (`doen: 'dag'`) wys die dagblad. */
+    if (!(opdrag && opdrag.doen === 'dag') && lv && lv.gedeelte) {
       setAansig({ soort: 'lees', dag: lv.dag, indeks: lv.indeks, vers: lv.vers, welkom: true })
     } else {
       setAansig({ soort: 'dag', dag: hervatDag })
@@ -159,7 +155,7 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
   }, [data])   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Merk 'n gedeelte as gelees ── */
-  const merkSleutels = useCallback((sleutels, dag, { toastTeks, volgende } = {}) => {
+  const merkSleutels = useCallback((sleutels, dag, { volgende } = {}) => {
     let n1 = v1, n2 = v2
     for (const s of sleutels) {
       if (rooster === 'v2') n2 = J.voegBy(n2, s)
@@ -181,33 +177,20 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
     if (rooster === 'v2' && !begin.rou[J.K.rooster]) ver[J.K.rooster] = 'v2'
     setV1(n1); setV2(n2); setPlek(np); setDatums(nd)
     skryfNou(ver)
-    if (toastTeks) setToast({ teks: toastTeks, sleutels, dag, id: Date.now() })
     return { klaar, stel: s }
   }, [v1, v2, datums, rooster, data, standVir, skryfNou, begin.rou])
 
-  const ongedaan = useCallback(() => {
-    if (!toast) return
-    let lyste = { v1, v2 }
-    for (const sl of toast.sleutels) {
-      const g = J.ontleedSleutel(sl)
-      if (g) lyste = J.haalAf(lyste, g, data.verse, rooster)
-    }
-    const gs = J.gedeeltesVan(data.plan, toast.dag, data.woorde)
-    const i = Math.max(0, gs.findIndex(g => g.sleutel === toast.sleutels[0]))
-    const np = { r: rooster, dag: toast.dag, s: gs[i] ? gs[i].sleutel : toast.sleutels[0], v: 0, t: Date.now() }
+  /* ── 'n Merkie verwyder (op die dagblad, nooit 'n balk oor die teks nie) ──
+     Dewald: *"Verwyder die swart balk met Maak ongedaan... Behou die vermoë om
+     'n merkie op die dagblad te verwyder."* Ook 'n merkie wat deur 'n groter
+     sleutel gedek is, gaan af — sien haalAf. */
+  const verwyderMerkie = useCallback((g, dag) => {
+    const lyste = J.haalAf({ v1, v2 }, g, data.verse, rooster)
+    const np = { r: rooster, dag, s: g.sleutel, v: 0, t: Date.now() }
     const st = standVir(lyste.v1, lyste.v2, np)
     setV1(lyste.v1); setV2(lyste.v2); setPlek(np)
     skryfNou({ [J.K.gelees]: lyste.v1, [J.K.geleesV2]: lyste.v2, [J.K.plek]: np, [J.K.stand]: st })
-    setToast(null)
-    if (toast.sleutels.length === 1) setAansig({ soort: 'lees', dag: toast.dag, indeks: i, vers: 0, einde: true })
-    else setAansig({ soort: 'dag', dag: toast.dag })
-  }, [toast, v1, v2, data, rooster, standVir, skryfNou])
-
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), TOAST_MS)
-    return () => clearTimeout(t)
-  }, [toast])
+  }, [v1, v2, data, rooster, standVir, skryfNou])
 
   /* ── Die leesplek, terwyl sy lees ── */
   const stoorPlek = useCallback((dag, sleutel, vers) => {
@@ -244,7 +227,7 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
     return (
       <Raam onClose={onClose}>
         <div className="b365-sentrum">
-          <p className="b365-boodskap">Ons kon nie die leesplan laai nie. Kyk of jy aanlyn is.</p>
+          <p className="b365-boodskap">Die leesplan wil nie oopmaak nie. Kyk of jou foon internet het, en probeer weer.</p>
           <button className="b365-hoof" onClick={() => setPoging(p => p + 1)}>Probeer weer</button>
         </div>
       </Raam>
@@ -255,18 +238,23 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
   }
 
   const totaal = J.totaalDae(data.plan)
-  const welkom = !welkomWeg ? J.welkom({
+  /* Nooit twee teenstrydige boodskappe nie: kon iets nie gestoor word nie, sê
+     die welkom nie "Jou plek is gestoor" nie. */
+  const kanNieStoor = !!(nie || stukkend.v1 || stukkend.v2)
+  const welkomRou = !welkomWeg ? J.welkom({
     plek: welkomTyd.current, nou: Date.now(), dag: hervatDag,
     dagBegin: !!(lv && (lv.vers > 0 || J.gedeeltesVan(data.plan, hervatDag, data.woorde).some(g => J.isGelees(g, stel, data.verse)))),
   }) : null
+  const welkom = welkomRou && kanNieStoor
+    ? { reels: welkomRou.reels.filter(r => !/gestoor/.test(r)) }
+    : welkomRou
 
   const gemeen = {
-    data, stel, rooster, plek, hervatDag, lv, totaal, letter, welkom,
-    sluitWelkom: () => setWelkomWeg(true),
+    data, stel, rooster, plek, hervatDag, lv, totaal, letter, welkom, verwyderMerkie,
     gaan: setAansig, onClose,
   }
 
-  const foutBalk = (nie || stukkend.v1 || stukkend.v2) && (
+  const foutBalk = kanNieStoor && (
     <div className="b365-foutbalk" role="alert">
       <span>Ons kon jou plek nie stoor nie.</span>
       <button onClick={() => {
@@ -284,12 +272,6 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
     </div>
   )
 
-  const toastEl = toast && (
-    <div className="b365-toast" role="status">
-      <span>{toast.teks}</span>
-      <button onClick={ongedaan}>Maak ongedaan</button>
-    </div>
-  )
 
   let lyf
   if (aansig.soort === 'lees') {
@@ -298,7 +280,7 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
   } else if (aansig.soort === 'kyk') {
     lyf = <Kykie aansig={aansig} letter={letter} gaan={setAansig} />
   } else if (aansig.soort === 'klaar') {
-    lyf = <Klaar {...gemeen} dag={aansig.dag} nie={!!nie} />
+    lyf = <Klaar {...gemeen} dag={aansig.dag} nie={kanNieStoor} />
   } else if (aansig.soort === 'meer') {
     lyf = <Meer {...gemeen} dag={aansig.dag} merk={merkSleutels} v2Oop={begin.v2}
                 datums={datums} wissel={r => {
@@ -324,7 +306,6 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
     <Raam onClose={onClose} terug={kopTerug} aansig={aansig.soort}>
       {foutBalk}
       {lyf}
-      {toastEl}
     </Raam>
   )
 }
@@ -345,7 +326,7 @@ function Raam({ onClose, terug = null, aansig = '', children }) {
 }
 
 /* ── Die dagblad ── */
-function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, sluitWelkom, gaan, dag, onClose }) {
+function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, gaan, dag, onClose, verwyderMerkie }) {
   const gs = J.dagStatus(J.gedeeltesVan(data.plan, dag, data.woorde), stel, data.verse, plek && plek.r && plek.dag === dag ? plek : null)
   const beg = begeleidingVir(data, dag)
   const woorde = gs.reduce((a, g) => a + (g.woorde || 0), 0)
@@ -368,7 +349,7 @@ function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, sluitWelkom, gaa
     knop = (
       <button className="b365-hoof" onClick={() => gaan({ soort: 'lees', dag, indeks: i, vers: v })}>
         <span className="b365-hoof-1">{begin ? `Begin Dag ${dag}` : isHervat ? 'Lees verder' : `Lees Dag ${dag}`}</span>
-        {g && <span className="b365-hoof-2">{naam(g)}{v > 0 ? ` · vanaf vers ${Math.max((g.van || 1), v - OORLAP)}` : ''}</span>}
+        {g && <span className="b365-hoof-2">{naam(g)}{v > 0 ? `, by vers ${v}` : ''}</span>}
       </button>
     )
   }
@@ -377,14 +358,13 @@ function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, sluitWelkom, gaa
     <div className="b365-lyf" ref={lyfRef}>
       <div className="b365-blad">
         {welkom && isHervat && (
-          <div className="b365-welkom">
+          <div className="b365-welkom" role="status">
             {welkom.reels.map((r, k) => <p key={k}>{r}</p>)}
-            <button className="b365-stil" onClick={sluitWelkom}>Dankie</button>
           </div>
         )}
         <p className="b365-dagnr">Dag {dag} <span>van {totaal}</span></p>
         {beg && beg.titel && <h1 className="b365-dagtitel">{beg.titel}</h1>}
-        {woorde > 0 && <p className="b365-leestyd">{J.leestyd(woorde)} se lees</p>}
+        {woorde > 0 && <p className="b365-leestyd">Leestyd: {J.leestyd(woorde).toLowerCase()}</p>}
         {beg && beg.kyk && (
           <p className="b365-kyk"><b>Kyk hiervoor:</b> {beg.kyk}</p>
         )}
@@ -397,10 +377,16 @@ function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, sluitWelkom, gaa
                 <span className="b365-ry-afd">{J.afdelingVan(g.boek)}</span>
                 <span className="b365-ry-stand">
                   {g.gelees ? <><span aria-hidden="true">✓ </span>Gelees</>
-                    : g.halfpad ? <><span aria-hidden="true">◐ </span>Halfpad · vers {g.halfpad}</>
+                    : g.halfpad ? <><span aria-hidden="true">◐ </span>Halfpad, by vers {g.halfpad}</>
                     : <><span aria-hidden="true">○ </span>Nog nie gelees nie</>}
                 </span>
               </button>
+              {g.gelees && (
+                <button className="b365-verwyder" onClick={() => verwyderMerkie(g, dag)}
+                        aria-label={`Verwyder die merkie by ${naam(g)}`}>
+                  Verwyder merkie
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -439,7 +425,7 @@ function Begeleiding({ beg, oop = false }) {
         <div className="b365-beg-lyf">
           {v && v.teks.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
           {beg.vraag && <>
-            <h3>Om oor te dink</h3>
+            <h3>Dink hieroor</h3>
             <p>{beg.vraag}</p>
             {beg.antwoord && (antw
               ? <p className="b365-antw">{beg.antwoord}</p>
@@ -472,7 +458,7 @@ function Help({ help }) {
 }
 
 /* ── Die leser ── */
-function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, merk, stoorPlek, stelLetter, gaan }) {
+function Leser({ data, stel, hervatDag, aansig, letter, welkom, merk, stoorPlek, stelLetter, gaan }) {
   const { dag, indeks } = aansig
   const gs = J.gedeeltesVan(data.plan, dag, data.woorde)
   const g = gs[indeks]
@@ -487,6 +473,24 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
   const anker = useRef(null)
   const gesprong = useRef(false)
   const plekTyd = useRef(null)
+  /* Waar ONS die lyf laas heen gerol het. 'n Rol-gebeurtenis op presies daardie
+     plek is nie die leser nie — anders stoor die hervat-sprong (een vers
+     vroeër) self 'n nuwe plek, en elke oopmaak kruip sy een vers agteruit. */
+  const eieRol = useRef(-1)
+  const rolNa = y => { const l = lyfRef.current; if (!l) return; l.scrollTop = y; eieRol.current = l.scrollTop }
+
+  /* Die welkom staan BO die teks (nooit daaroor nie) en gaan vanself weg. Wanneer
+     dit weggaan, skuif die rol-lyf met presies sy hoogte, sodat die vers wat sy
+     lees nie een pixel spring nie. */
+  const wysWelkom = !!(aansig.welkom && welkom && dag === hervatDag)
+  const welkomRef = useRef(null)
+  const welkomHoogte = useRef(0)
+  useLayoutEffect(() => {
+    if (wysWelkom) { welkomHoogte.current = welkomRef.current ? welkomRef.current.offsetHeight : 0; return }
+    const h = welkomHoogte.current
+    welkomHoogte.current = 0
+    if (h && lyfRef.current) rolNa(Math.max(0, lyfRef.current.scrollTop - h))
+  }, [wysWelkom])
 
   useEffect(() => {
     let lewendig = true
@@ -506,11 +510,11 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
     if (!verse || gesprong.current || !lyfRef.current) return
     gesprong.current = true
     const lyf = lyfRef.current
-    if (aansig.einde) { lyf.scrollTop = lyf.scrollHeight; return }
+    if (aansig.einde) { rolNa(lyf.scrollHeight); return }
     const doel = aansig.vers > van ? Math.max(van, aansig.vers - OORLAP) : 0
-    if (!doel) { lyf.scrollTop = 0; return }
+    if (!doel) { rolNa(0); return }
     const el = lyf.querySelector(`[data-v="${doel}"]`)
-    if (el) lyf.scrollTop = el.offsetTop - 8
+    if (el) rolNa(el.offsetTop - 8)
   }, [verse])   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Watter vers staan bo-aan? */
@@ -523,6 +527,9 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
   }, [])
 
   const opRol = useCallback(() => {
+    const l = lyfRef.current
+    if (l && Math.abs(l.scrollTop - eieRol.current) < 2) return
+    eieRol.current = -1
     clearTimeout(plekTyd.current)
     plekTyd.current = setTimeout(() => {
       const v = boVers()
@@ -547,7 +554,7 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
     if (!lyf || !a) return
     anker.current = null
     const el = lyf.querySelector(`[data-v="${a.v}"]`)
-    if (el) lyf.scrollTop = el.offsetTop - a.d
+    if (el) rolNa(el.offsetTop - a.d)
   }, [letter])
 
   const gelees = J.isGelees(g, stel, data.verse)
@@ -560,7 +567,7 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
        volgende knoppie kan presies onder die vinger land). */
     if (besig.current || Date.now() - geland.current < 900) return
     besig.current = true
-    const { klaar } = merk([g.sleutel], dag, { toastTeks: `${naam(g)} is afgemerk`, volgende })
+    const { klaar } = merk([g.sleutel], dag, { volgende })
     if (klaar) gaan({ soort: 'klaar', dag })
     else if (volgende) gaan({ soort: 'lees', dag, indeks: ni, vers: 0 })
     else gaan({ soort: 'dag', dag })
@@ -583,15 +590,14 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
       </div>
       {/* Die welkom staan BUITE die rol-lyf: sy hervat dalk by vers 9, en 'n
           welkom bo-aan die teks sou dan buite sig wees. */}
-      {aansig.welkom && welkom && dag === hervatDag && (
-        <div className="b365-welkom b365-welkom-bo" role="status">
-          <div>{welkom.reels.map((r, k) => <p key={k}>{r}</p>)}</div>
-          <button onClick={sluitWelkom}>Dankie</button>
+      {wysWelkom && (
+        <div className="b365-welkom b365-welkom-bo" role="status" ref={welkomRef}>
+          {welkom.reels.map((r, k) => <p key={k}>{r}</p>)}
         </div>
       )}
       <div className="b365-lyf b365-leeslyf" ref={lyfRef} onScroll={opRol}>
         <div className="b365-blad">
-          <p className="b365-leeskop">Dag {dag} · {indeks + 1} van {gs.length}{gelees ? ' · ✓ Gelees' : ''}</p>
+          <p className="b365-leeskop">Dag {dag} · gedeelte {indeks + 1} van {gs.length}{gelees ? ' · ✓ gelees' : ''}</p>
           <h1 className="b365-leestitel">{naam(g)}</h1>
           <p className="b365-ry-afd">{J.afdelingVan(g.boek)}</p>
 
@@ -606,7 +612,7 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
 
           {fout && (
             <div className="b365-sentrum">
-              <p className="b365-boodskap">Ons kon nie hierdie gedeelte laai nie. Kyk of jy aanlyn is.</p>
+              <p className="b365-boodskap">Hierdie gedeelte wil nie oopmaak nie. Kyk of jou foon internet het, en probeer weer.</p>
               <button className="b365-hoof" onClick={() => setPoging(p => p + 1)}>Probeer weer</button>
             </div>
           )}
@@ -629,7 +635,7 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
             <>
               <button className="b365-hoof b365-klaarknop" onClick={klaarGelees}>
                 <span className="b365-hoof-1">Klaar gelees</span>
-                <span className="b365-hoof-2">{volgende ? `Volgende · ${naam(volgende)}` : `Voltooi Dag ${dag}`}</span>
+                <span className="b365-hoof-2">{volgende ? `Volgende: ${naam(volgende)}` : `Dit voltooi Dag ${dag}`}</span>
               </button>
               <p className="b365-erkenning">
                 {GAB_ERKENNING.naam} · konsep · &copy; {GAB_ERKENNING.kopiereg}<br />
@@ -646,9 +652,9 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, sluitWelkom, mer
           <div className="b365-vel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${naam(g)}:${blad.vers}`}>
             <p className="b365-vel-kop">{boekNaam(g.boek)} {g.hoofstuk}:{blad.vers}</p>
             {blad.lys.length === 0
-              ? <p className="b365-boodskap">Geen kruisverwysings vir hierdie vers nie.</p>
+              ? <p className="b365-boodskap">Daar is geen verwante verse by hierdie vers nie.</p>
               : <>
-                <p className="b365-vel-sub">Kruisverwysings — jou plek in die plan bly gestoor.</p>
+                <p className="b365-vel-sub">Verse wat hiermee saamhang. Tik op een om dit te lees.</p>
                 <div className="b365-vel-lys">
                   {blad.lys.map(([k, h, v, t]) => (
                     <button key={`${k}${h}${v}${t}`} onClick={() => { const bo = boVers(); setBlad(null); gaan({ soort: 'kyk', boek: k, hoofstuk: h, van: v, tot: t || v, terugNaam: naam(g), vanAansig: { ...aansig, vers: bo ? bo + OORLAP : 0, einde: false, welkom: false } }) }}>
@@ -676,18 +682,15 @@ function Kykie({ aansig, letter, gaan }) {
   return (
     <div className="b365-lyf">
       <div className="b365-blad">
-        <p className="b365-leeskop">Kruisverwysing</p>
+        <p className="b365-leeskop">Verwante vers</p>
         <h1 className="b365-leestitel">{boekNaam(aansig.boek)} {aansig.hoofstuk}:{van}{tot > van ? `–${tot}` : ''}</h1>
-        {fout && <p className="b365-boodskap">Ons kon nie hierdie vers laai nie.</p>}
+        {fout && <p className="b365-boodskap">Hierdie vers wil nie oopmaak nie. Kyk of jou foon internet het.</p>}
         {verse && (
           <div className="b365-teks" style={{ fontSize: `${letter}px` }}>
             {verse.slice(van - 1, tot).map((t, i) => <p key={i} className="b365-vers"><sup>{van + i}</sup>{t}</p>)}
           </div>
         )}
-        <button className="b365-hoof" onClick={() => gaan(aansig.vanAansig)}>
-          <span className="b365-hoof-1">Terug na {aansig.terugNaam}</span>
-          <span className="b365-hoof-2">Waar jy was</span>
-        </button>
+        <button className="b365-hoof" onClick={() => gaan(aansig.vanAansig)}>Terug na {aansig.terugNaam}</button>
         <p className="b365-erkenning">
           {GAB_ERKENNING.naam} · konsep · &copy; {GAB_ERKENNING.kopiereg}<br />
           {GAB_ERKENNING.lisensie} · onveranderd weergegee
@@ -710,11 +713,11 @@ function Klaar({ data, stel, dag, totaal, gaan, onClose, nie }) {
           <p className="b365-klaar-kop">Dag {dag} is klaar.</p>
           {!nie && <p className="b365-klaar-sub">Jou plek is gestoor.</p>}
         </div>
-        {beg && <Begeleiding beg={beg} oop />}
+        {beg && <Begeleiding beg={beg} />}
         {terugblik && (
           <button className="b365-ry" onClick={() => gaan({ soort: 'terugblik', week, dag })}>
             <span className="b365-ry-naam">{terugblik.titel}</span>
-            <span className="b365-ry-stand">Een ontdekking en een vraag</span>
+            <span className="b365-ry-stand">Kyk terug na die week</span>
           </button>
         )}
         <button className="b365-hoof" onClick={onClose}>Klaar vir vandag</button>
@@ -735,7 +738,7 @@ function Terugblik({ data, week, dag, gaan }) {
       <div className="b365-blad">
         <h1 className="b365-dagtitel">{t.titel}</h1>
         <p className="b365-para">{t.ontdekking}</p>
-        <h3 className="b365-h3">Om oor te dink</h3>
+        <h3 className="b365-h3">Dink hieroor</h3>
         <p className="b365-para">{t.vraag}</p>
         <button className="b365-hoof" onClick={() => gaan({ soort: 'klaar', dag })}>Terug</button>
       </div>
@@ -764,12 +767,12 @@ function Meer({ data, stel, rooster, dag, hervatDag, totaal, gaan, merk, v2Oop, 
         <h1 className="b365-dagtitel">Meer opsies</h1>
         <div className="b365-opsies">
           <button onClick={() => gaan({ soort: 'kalender', dag })}><span aria-hidden="true">📅 </span>Gaan na 'n ander dag</button>
-          {dag !== hervatDag && <button onClick={() => gaan({ soort: 'dag', dag: hervatDag })}><span aria-hidden="true">📍 </span>Waar ek was · Dag {hervatDag}</button>}
-          <button onClick={() => gaan({ soort: 'onvoltooi', dag })}><span aria-hidden="true">○ </span>Onvoltooide dae</button>
+          {dag !== hervatDag && <button onClick={() => gaan({ soort: 'dag', dag: hervatDag })}><span aria-hidden="true">📍 </span>Terug na my plek (Dag {hervatDag})</button>}
+          <button onClick={() => gaan({ soort: 'onvoltooi', dag })}><span aria-hidden="true">○ </span>Dae wat nog oop is</button>
           {!klaar && (
             <button onClick={() => {
               const oop = gs.filter(g => !J.isGelees(g, stel, data.verse)).map(g => g.sleutel)
-              merk(oop, dag, { toastTeks: `Dag ${dag} is afgemerk` })
+              merk(oop, dag)
               gaan({ soort: 'dag', dag })
             }}><span aria-hidden="true">✓ </span>Merk Dag {dag} as gelees<small>As jy uit jou eie Bybel gelees het</small></button>
           )}
@@ -786,7 +789,7 @@ function Meer({ data, stel, rooster, dag, hervatDag, totaal, gaan, merk, v2Oop, 
         </div>
 
         <h3 className="b365-h3">Jou jaar</h3>
-        <p className="b365-para">{klaarDae} van {totaal} dae klaar · {hoofstukke} van 1 189 hoofstukke</p>
+        <p className="b365-para">Jy het al {klaarDae} van die {totaal} dae gelees, en {hoofstukke} van die 1 189 hoofstukke.</p>
 
         {v2Oop && anderPlan && (
           <section className="b365-beg">
@@ -834,7 +837,7 @@ function Kalender({ data, stel, plek, hervatDag, totaal, gaan }) {
     <div className="b365-lyf" ref={lyfRef}>
       <div className="b365-blad">
         <h1 className="b365-dagtitel">Gaan na 'n ander dag</h1>
-        <p className="b365-legende"><span>✓ klaar</span><span>◐ begin</span><span>○ nog nie</span><span>📍 jou plek</span></p>
+        <p className="b365-legende"><span>✓ klaar</span><span>◐ begin</span><span>○ nog nie gelees</span><span>📍 jou plek</span></p>
         {blokke.map(b => (
           <div key={b.van}>
             <h3 className="b365-h3">Dag {b.van}–{b.tot}</h3>
@@ -870,7 +873,7 @@ function Onvoltooi({ data, stel, hervatDag, totaal, gaan }) {
   return (
     <div className="b365-lyf">
       <div className="b365-blad">
-        <h1 className="b365-dagtitel">Onvoltooide dae</h1>
+        <h1 className="b365-dagtitel">Dae wat nog oop is</h1>
         {dae.length === 0 && <p className="b365-para">Jy het geen dae oorgeslaan nie.</p>}
         {dae.map(({ d, oop }) => (
           <button key={d} className="b365-ry" onClick={() => gaan({ soort: 'dag', dag: d })}>
