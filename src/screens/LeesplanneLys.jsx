@@ -68,6 +68,8 @@ const PLANS = [
     meta:         '365 dae · gratis',
     standKey:     'b365_stand',
     total:        365,
+    /* Eers die DAGBLAD, nie reguit die teks nie (Dewald, 31 Desember 2026). */
+    detail:       { doen: 'dag' },
   },
   /* Die e-boeke as leesplanne (25 Desember 2026). Hulle deel een skerm,
      BoekLeesplan.jsx; sien src/data/boekPlanne.js. Nuut, dus bo. */
@@ -382,7 +384,7 @@ export default function LeesplanneLys({ onClose }) {
         body: JSON.stringify({ bookId: plan.bookId }),
       }).catch(() => {})
     }
-    window.dispatchEvent(new CustomEvent(plan.event, plan.planId ? { detail: plan.planId } : undefined))
+    window.dispatchEvent(new CustomEvent(plan.event, plan.planId ? { detail: plan.planId } : plan.detail ? { detail: plan.detail } : undefined))
   }
 
   return (
