@@ -435,3 +435,8 @@
 
 /* 'n Dubbeltik op 'n knoppie mag nie teks op die skerm blou kies nie. */
 .b365 button { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* Die halfvol sirkel by "Jy is by vers 9": die lettertipe se ◐ was te klein. */
+.b365-half { display: inline-block; width: 0.72em; height: 0.72em; margin-right: 0.4em; vertical-align: -0.05em;
+  border: 2px solid currentColor; border-radius: 50%; box-sizing: border-box;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%); }

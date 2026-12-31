@@ -124,6 +124,11 @@ console.log('\n── Die leesplek ──')
   is('n onmoontlike plek val terug op die huidige dag', lv4.gedeelte.sleutel, 'GEN 3')
   is('halfpad-status', dagStatus(gedeeltesVan(V1, 3), st, VERSE, { s: 'GEN 3', v: 12 })[0].halfpad, 12)
   is('vers 1 is nie halfpad nie', dagStatus(gedeeltesVan(V1, 3), st, VERSE, { s: 'GEN 3', v: 1 })[0].halfpad, 0)
+  const deels = dagStatus(gedeeltesVan(V1, 3), saam([...st, 'GEN 3:1-10'], []), VERSE)[0]
+  is('n deels gemerkte hoofstuk sonder plek is "reeds begin"', [deels.gelees, deels.halfpad, deels.begin], [false, 0, true])
+  const deelsPlek = dagStatus(gedeeltesVan(V1, 3), saam([...st, 'GEN 3:1-10'], []), VERSE, { s: 'GEN 3', v: 11 })[0]
+  is('met n plek noem dit die vers, nie "reeds begin" nie', [deelsPlek.halfpad, deelsPlek.begin], [11, false])
+  is('niks gemerk is nie "reeds begin" nie', dagStatus(gedeeltesVan(V1, 3), st, VERSE)[0].begin, false)
 }
 
 console.log('\n── Merk is idempotent: dubbeltik gee nie dubbele krediet nie ──')

@@ -148,7 +148,12 @@ export function dagStatus(gedeeltes, stel, verse, plek = null) {
   return gedeeltes.map(g => {
     const gelees = isGelees(g, stel, verse)
     const halfpad = !gelees && plek && plek.s === g.sleutel && Number(plek.v) > (g.van || 1) ? Number(plek.v) : 0
-    return { ...g, gelees, halfpad }
+    // "Reeds begin": 'n deel van die gedeelte is gemerk, maar ons weet nie die
+    // presiese vers nie. Dan noem die skerm nooit 'n vers wat ons raai nie.
+    const s = stel instanceof Set ? stel : new Set(stel || [])
+    const van = g.van || 1, tot = g.tot || Infinity
+    const begin = !gelees && !halfpad && reekseVir(s, g.boek, g.hoofstuk).some(([a, b]) => a <= tot && b >= van)
+    return { ...g, gelees, halfpad, begin }
   })
 }
 

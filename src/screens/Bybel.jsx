@@ -612,7 +612,7 @@ export default function Bybel({ onClose, beginBy = null }) {
                   className="byb-soek"
                   value={soek}
                   onChange={e => setSoek(e.target.value)}
-                  placeholder={sleutel === GAB_AFK ? "Soek 'n woord of vers — bv. vergifnis" : "Soek 'n vers — bv. Joh 3:16"}
+                  placeholder={sleutel === GAB_AFK ? "Soek ’n woord of vers" : "Soek ’n vers"}
                   autoComplete="off"
                   spellCheck="false"
                   onKeyDown={e => {

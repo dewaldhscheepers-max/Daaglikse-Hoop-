@@ -150,6 +150,20 @@ Daarby is daar inleidings vir Genesis, Levitikus en Matteus, en die terugblik op
 * **Gaan asseblief elke vers en elke bewering self na.** Die verbande is getoets dat hulle in die teks
   staan, maar die teologiese oordeel is joune.
 
+## 6b. Laaste verfynings van Fase 1 (31 Desember 2026, middag)
+
+* Die soekveld sê "Soek ’n woord of vers" en pas heel op 320px.
+* Die lys sê "Jy is by vers 9", of "Reeds begin" as die presiese vers onbekend is.
+* Die terugblik se slotvraag staan sonder die opskrif "Dink hieroor"; daar is nêrens meer 'n
+  daaglikse vraag-en-antwoord nie.
+* Dag 1–7 en die Levitikus-inleiding herskryf volgens Dewald se opdrag: nuwe titels vir Dag 1 en 5,
+  Levitikus 1:4 op Dag 1, Herodes se woorde teenoor die wyse manne se daad op Dag 2, die duiwel wat
+  Psalm 91 aanhaal op Dag 4, Henog en die treurendes op Dag 5 sonder 'n gedwonge verband, die
+  werklike vuur op Dag 6, en Genesis 7:5 saam met Matteus 7:24 op Dag 7. Matteus 1:21 lui in die
+  GAB "verlos", nie "red" nie — die aanhaling volg die GAB.
+* "Help my verstaan": 8 vrae (Dag 1: 2, Dag 2: 1, Dag 3: 2, Dag 4: 1, Dag 5: 1, Dag 6: 1, Dag 7: 0).
+  Die vorige verslag het verkeerdelik 7 gesê; die dokument tel dit nou self.
+
 ## 7. Vergelyking met ander planne
 
 Ek kon nie die openbare bladsye van The Bible Recap, BibleProject, Bible in One Year (Gumbel) of

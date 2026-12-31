@@ -88,11 +88,11 @@ node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
 node src/data/bybel365V1Vas.toets.mjs         # die OORSPRONKLIKE rooster greep vir greep vasgehou, 18 toetse
-node src/data/jaarplan.toets.mjs              # die leesplan se reëls: lees verder, plek, ongedaan, wie is nuut, 108 toetse
+node src/data/jaarplan.toets.mjs              # die leesplan se reëls: lees verder, plek, ongedaan, wie is nuut, "Reeds begin", 111 toetse
 node src/data/jaarplanBerging.toets.mjs       # rugsteun voor die eerste skryf, stukkende data, eerlike mislukking, 25 toetse
 node src/data/bybel365V2.toets.mjs            # die nuwe rooster vers vir vers + die beskermde pare, 51 toetse
 node src/data/jaarplanOpdatering.toets.mjs    # opdatering EN terugrol: die ou app en die nuwe op een berging, halwe hoofstukke bly, 28 toetse
-node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, tot ~200 woorde, geen ekstra vrae, 152 toetse
+node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, tot ~200 woorde, geen ekstra vrae, 159 toetse
 node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4262 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
@@ -577,6 +577,14 @@ sertifikaat) wag op sy goedkeuring van week een.
   die verband tussen die gedeeltes), een toepassing en 'n kort gebed. GEEN
   "Dink hieroor"-vraag en antwoord nie; "Help my verstaan" net waar 'n gedeelte
   dit werklik nodig het (hoogstens twee, toegevou) — die toets eis dit.
+  "Kyk 'n bietjie nader" (`soort: 'nader'`) waar daar geen egte verband is nie;
+  'n woord wat twee keer voorkom, is nog nie 'n vervulling nie. Die terugblik se
+  slotvraag staan sonder 'n opskrif.
+* **Die lys sê "Jy is by vers 9"** (die werklike vers uit `b365_plek`), en
+  **"Reeds begin"** (`begin` in `dagStatus`) as 'n deel gemerk is maar ons die
+  vers nie weet nie — nooit 'n geraaide vers nie. Die halfvol sirkel is CSS
+  (`.b365-half`); die lettertipe se ◐ was te klein. Die Bybel se soekveld sê
+  net "Soek ’n woord of vers" — die ou voorbeeld is op 320px afgesny.
 * **Die begeleiding** (`public/b365/begeleiding.json`) hoort by 'n dag se SKRIF:
   dieselfde gedeeltes op die ander rooster kry dieselfde teks, ander gedeeltes
   niks (`begeleidingVir`). `b365Begeleiding.toets.mjs` eis dat elke verwysing
@@ -590,9 +598,11 @@ sertifikaat) wag op sy goedkeuring van week een.
   word UIT `begeleiding.json` gebou — nooit met die hand nie:
   `node skrifte/b365-dokument-inhoud.mjs <uit.json>` en dan
   `python3 skrifte/b365-dokument-bou.py <uit.json> <dok.docx>`. Verander die
-  begeleiding, bou dit weer.
-* Blaaiertoetse in die scratchpad: `kykGevalle.mjs` (Dewald se sewe gevalle, 62
-  metings), `kykLuister.mjs` (Luister voor/ná — pixel-identies) en
+  begeleiding, bou dit weer. Die dokument tel die "Help my verstaan"-vrae self,
+  sit 'n bladsybreuk OP elke dag se opskrif (los breuke het leë PDF-bladsye
+  gelaat) en hou elke vraag by sy antwoord (`keep_with_next`).
+* Blaaiertoetse in die scratchpad: `kykGevalle.mjs` (Dewald se gevalle, 76
+  metings, ook 'n hele dag op 320px met 31px letters sonder die begeleiding), `kykLuister.mjs` (Luister voor/ná — pixel-identies) en
   `kykBestaande.mjs` (bestaande lesers bly op V1, met 'n rugsteun).
 
 Die paragrawe hieronder beskryf die OU skerm (tot 31 Desember 2026). Wat oor die

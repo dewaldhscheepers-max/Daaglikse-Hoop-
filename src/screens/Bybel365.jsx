@@ -377,7 +377,8 @@ function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, gaan, dag, onClo
                 <span className="b365-ry-afd">{J.afdelingVan(g.boek)}</span>
                 <span className="b365-ry-stand">
                   {g.gelees ? <><span aria-hidden="true">✓ </span>Gelees</>
-                    : g.halfpad ? <><span aria-hidden="true">◐ </span>Halfpad, by vers {g.halfpad}</>
+                    : g.halfpad ? <><span className="b365-half" aria-hidden="true" />Jy is by vers {g.halfpad}</>
+                    : g.begin ? <><span className="b365-half" aria-hidden="true" />Reeds begin</>
                     : <><span aria-hidden="true">○ </span>Nog nie gelees nie</>}
                 </span>
               </button>
@@ -415,7 +416,6 @@ function begeleidingVir(data, dag) {
 
 function Begeleiding({ beg, oop = false }) {
   const [wys, setWys] = useState(oop)
-  const [antw, setAntw] = useState(false)
   const v = beg.verband
   return (
     <section className="b365-beg">
@@ -426,13 +426,6 @@ function Begeleiding({ beg, oop = false }) {
       {wys && (
         <div className="b365-beg-lyf">
           {v && v.teks.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
-          {beg.vraag && <>
-            <h3>Dink hieroor</h3>
-            <p>{beg.vraag}</p>
-            {beg.antwoord && (antw
-              ? <p className="b365-antw">{beg.antwoord}</p>
-              : <button className="b365-stil" onClick={() => setAntw(true)}>Wys die antwoord</button>)}
-          </>}
           {beg.doen && <><h3>Doen dit vandag</h3><p>{beg.doen}</p></>}
           {beg.gebed && <><h3>Gebed</h3><p className="b365-gebed">{beg.gebed}</p></>}
           {Array.isArray(beg.help) && beg.help.length > 0 && <Help help={beg.help} />}
@@ -722,8 +715,7 @@ function Terugblik({ data, week, dag, gaan }) {
       <div className="b365-blad">
         <h1 className="b365-dagtitel">{t.titel}</h1>
         <p className="b365-para">{t.ontdekking}</p>
-        <h3 className="b365-h3">Dink hieroor</h3>
-        <p className="b365-para">{t.vraag}</p>
+        <p className="b365-para b365-slotvraag">{t.vraag}</p>
         <button className="b365-hoof" onClick={() => gaan({ soort: 'klaar', dag })}>Terug</button>
       </div>
     </div>
