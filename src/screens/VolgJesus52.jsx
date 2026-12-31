@@ -16,6 +16,7 @@
  * nog in die kode en hulle data bly in Firestore — die app maak hulle net nie
  * meer oop nie.
  */
+import { merkVolgJesusOopgemaak } from '../data/volgJesus52Skuif'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { huidigeDag, naKlaar, DAE, isGeldigeDag } from '../data/volgJesus52'
 import { merkKlaar, merkBegin } from '../data/volgJesus52Berging'
@@ -86,6 +87,9 @@ export default function VolgJesus52({ onClose, opdrag, terugRef }) {
   useEffect(() => {
     if (gekies.current) return
     gekies.current = true
+    /* Sy het die program op sy nuwe plek gevind: die e-boekblad hoef haar
+       nie meer te sê waar dit is nie. */
+    merkVolgJesusOopgemaak()
     tel('oop')
     const doen = opdrag && opdrag.doen
     /* 'n Ou week-skakel (/go/volg-jesus?week=N) of 'n uitnodiging. Die

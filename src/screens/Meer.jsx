@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { BOOKS as STATIC_BOOKS, UITGEHAAL } from '../data/books'
 import { db } from '../firebase'
-import { wysSkuifNota } from '../data/volgJesus52Skuif'
+import { moetSkuifNotaWys, merkSkuifNotaGesien } from '../data/volgJesus52Skuif'
+import Bybel365Kaart from '../components/Bybel365Kaart'
 import Speel, { SPELETJIES } from './Speel'
 import { eboekTotale } from '../data/eboekTotale'
 import { boekSkakel, deelBoodskap as boekDeelBoodskap } from '../data/boekSkakel'
@@ -124,6 +125,12 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
     }
   }
 
+  /* "VOLG JESUS is nou onder Leesplanne." — EEN keer, net vir wie dit die
+     afgelope vier weke gedoen het (volgJesus52Skuif.js). Een keer gelees by
+     die oopmaak, sodat die reël vir hierdie besoek bly staan en daarna nooit
+     weer kom nie. */
+  const [skuifNota] = useState(() => moetSkuifNotaWys())
+  useEffect(() => { if (skuifNota) merkSkuifNotaGesien() }, [skuifNota])
   const [bookOverrides,       setBookOverrides]       = useState({})
   /* ── Die twee groot getalle bo-aan ──
 
@@ -423,22 +430,26 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
         {/* ── VOLG JESUS staan nou onder Leesplanne ──
             Die kaart wat hier gestaan het, het op 31 Desember 2026 na
             Leesplanne geskuif (Dewald: "Verwyder die VOLG JESUS-kaart van die
-            hoof-e-boekblad en plaas dit onder Leesplanne"). Vir die eerste 14
-            dae staan daar net hierdie stil reël, met Leesplanne tikbaar; dan
-            verdwyn dit vanself. Sien volgJesus52Skuif.js. */}
-        {wysSkuifNota(Date.now()) && (
+            hoof-e-boekblad en plaas dit onder Leesplanne"). Daar staan net
+            hierdie stil reël, met Leesplanne tikbaar — EEN keer, en net vir wie
+            VOLG JESUS die afgelope vier weke gedoen het. Sien volgJesus52Skuif.js. */}
+        {skuifNota && (
           <p className="vj-skuif-nota">
-            VOLG JESUS en die Bybel in 365 dae is nou onder{' '}
+            VOLG JESUS is nou onder{' '}
             <button type="button" className="vj-skuif-skakel" onClick={() => setShowLeesplanne(true)}>
               Leesplanne.
             </button>
           </p>
         )}
 
-        {/* Die Bybel in 365 dae se kaart het ook op 31 Desember 2026 na
-            Leesplanne geskuif, direk onder VOLG JESUS (Dewald: "Die kaart van
-            lees die bybel in 365 da kan ook onder die leesplanne wees"). Die
-            reël hierbo noem albei. */}
+        {/* ── Die hele Bybel in 365 dae ──
+            Hier EN bo-aan Leesplanne (Dewald, 31 Desember 2026: "Dit moet
+            nogsteeds onder eboeke wees en onder lees planne"). Dieselfde kaart,
+            dieselfde gebeurtenis, een plan, een vordering. */}
+        <div className="b365-kaart-meer">
+          <Bybel365Kaart />
+        </div>
+
         {/* ── Kinder promo card ── */}
         <div
           className="kinder-promo"

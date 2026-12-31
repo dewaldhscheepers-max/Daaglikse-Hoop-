@@ -68,7 +68,7 @@ node src/data/volgJesusWeek19.toets.mjs       # Week 19 "Vyf brode. Twee visse. 
 node src/data/volgJesusWeek20.toets.mjs       # Week 20 "Twaalf jaar en niks het beter geword nie" — KYK TERUG WYS Dag 1 se antwoord (geen skryfkassie op Dag 5), 207
 node src/data/volgJesus52.toets.mjs           # VOLG JESUS · 52 dae: weke → dae, migrasie twee keer = een keer, ná KLAAR, 279 toetse
 node src/data/volgJesus52Inhoud.toets.mjs     # die 52 dae teen Dewald se lêer, woord vir woord + elke vers teen die GAB, 497 toetse
-node src/data/volgJesus52Skuif.toets.mjs      # "VOLG JESUS is nou onder Leesplanne" net 14 dae, 9 toetse
+node src/data/volgJesus52Skuif.toets.mjs      # "VOLG JESUS is nou onder Leesplanne": een keer, net wie aktief is, 18 toetse
 node src/data/volgJesusHerskryf.toets.mjs     # 'n herskrewe week se OU dag-merkies, 26 toetse
 node src/data/volgJesusOpenbaar.toets.mjs     # wat die publiek mag sien, 76 toetse
 node api/_volgJesusOpenbaar.toets.mjs         # die openbare eindpunt se hek, 50 toetse
@@ -647,11 +647,10 @@ onderskei, en dit is waarom niemand negentig dae lank net Levitikus kry nie.
 
 ### Die kaart op die e-boekblad
 
-*(Sedert 31 Desember 2026 staan hierdie kaart BO-AAN Leesplanne, direk onder
-VOLG JESUS, en NIE meer op die e-boekblad nie — Dewald: "Die kaart in die
-leesplanne lyk lelik." Die gewone lys-kaart vir die 365 dae val daar weg
-(`PLANS.filter`); die inskrywing bly vir die vordering. Die e-boekblad se
-14-dae-reël noem albei.)*
+*(Sedert 31 Desember 2026 staan hierdie kaart OOK bo-aan Leesplanne, direk
+onder VOLG JESUS — Dewald: "Die kaart in die leesplanne lyk lelik" en "Dit moet
+nogsteeds onder eboeke wees en onder lees planne". Die gewone lys-kaart vir die
+365 dae val daar weg (`PLANS.filter`); die inskrywing bly vir die vordering.)*
 
 Dewald, 9 September 2026, met sy eie kunswerk aangeheg: *"sit ook die lees die
 Bybel in 365 dae op die e-boekblad net onderkant volg Jesus se kaart... en dan
@@ -812,9 +811,16 @@ die app maak dit nie meer oop nie.
   bewoording is nie, is aan Dewald gerapporteer en hy het besluit om hulle te
   los soos hulle is (31 Desember 2026).
 * **Die skerm** `VolgJesus52.jsx` (z 240, onder die Bybel), die kaart
-  `VolgJesus52Kaart.jsx` BO-AAN Leesplanne. Die e-boekblad dra net 14 dae lank
-  "VOLG JESUS en die Bybel in 365 dae is nou onder Leesplanne." (`VRYSTELLING = '2026-12-31'` in
-  `volgJesus52Skuif.js`, dus tot 14 Januarie 2027).
+  `VolgJesus52Kaart.jsx` BO-AAN Leesplanne, met die Bybel in 365 dae se
+  prent-kaart direk daaronder (die 365-kaart staan OOK nog op die e-boekblad).
+* **"VOLG JESUS is nou onder Leesplanne."** op die e-boekblad wys EEN keer
+  (`vj52_skuif_gesien`), net vir wie die 52 dae nog nie oopgemaak het nie
+  (`vj52_oopgemaak`), en net vir wie dit die afgelope VIER WEKE gedoen het
+  (Dewald, 31 Desember 2026). Die ou program het geen tyd gestoor nie, dus
+  geld die datum waarop die jongste week waaraan sy gewerk het in die app
+  gekom het (`WEEK_DATUM` in `volgJesus52Skuif.js`): die vroegste moontlike
+  laaste aktiwiteit. Wie lankal opgehou het, sien dit nooit; wie onlangs 'n
+  OU week gedoen het, mis dit — die veilige kant.
 * **Vordering** (suiwer `volgJesus52.js`, skrywes `volgJesus52Berging.js`):
   `vj52_klaar` (dae), `vj52_plek`, `vj52_begin`, `vj52_migrasie`,
   `vj52_rugsteun` (die rou ou sleutels, een keer, nooit oorskryf). Die OU
@@ -839,8 +845,8 @@ die app maak dit nie meer oop nie.
   Die ou `VolgJesusAdmin.jsx` en sy eindpunte staan nog in die kode, onbereikbaar.
 * **Firebase is net GELEES** (`skrifte/vj-rugsteun.mjs`, werkvloei
   `vj-rugsteun.yml`: tellings en vingerafdrukke, geen privaat data in die log).
-* Blaaiertoetse in die scratchpad (`vj52/`): `kykVj52.mjs` (62 metings: nuwe
-  gebruiker, Week 10, ou skakels, die Bybel, al 52 dae, oorblywende dae, stoor
+* Blaaiertoetse in die scratchpad (`vj52/`): `kykVj52.mjs` (72 metings: nuwe
+  gebruiker, die eenmalige reël, Week 10, ou skakels, die Bybel, al 52 dae, oorblywende dae, stoor
   misluk, 320/390/130%) en `kykAflyn.mjs` (egte diensketter, vanlyn).
 
 ## VOLG JESUS is lewendig terwyl dit groei
