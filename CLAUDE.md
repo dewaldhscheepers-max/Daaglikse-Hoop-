@@ -561,8 +561,9 @@ en is NIE op `main` nie; dit wag op Dewald se goedkeuring om te publiseer.
   knoppie, en dit val weg sodra sy 'n gedeelte oopmaak. Op die dagblad staan die groot
   groen knoppie BO die lys gedeeltes. 'n Los `0` het op die klaar-skerm gestaan
   (`{week && …}` met week 0): `kykGevalle.mjs` eis nou dat daar geen is nie. **Begin Dag 1 / Lees verder maak
-  ALTYD die teks oop**, ook van die e-boekblad en Leesplanne af — net "Sien die
-  leesplan" (`doen: 'dag'`) wys die dagblad. Die kop-knoppie laai die plan en
+  ALTYD die teks oop**, ook van Leesplanne af. **Die kaart op die e-boekblad
+  maak die DAGBLAD oop** (`doen: 'dag'`, Dewald, 31 Desember 2026: *"moet dit
+  nie die bybel dadelik wys nie"*), net soos die knoppie in die Bybel. Die kop-knoppie laai die plan en
   die volgende hoofstuk vooraf by `pointerdown` (`jaarplanLaai.js`) — niks vir
   wie hom nooit druk nie. Kan iets nie gestoor word nie,
   sê niks op die skerm "Jou plek is gestoor" nie (`kanNieStoor`).

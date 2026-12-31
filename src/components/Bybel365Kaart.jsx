@@ -51,7 +51,9 @@ export default function Bybel365Kaart() {
   return (
     <button
       className="b365k"
-      onClick={() => window.dispatchEvent(new CustomEvent('open-bybel-365'))}
+      /* Die kaart maak die DAGBLAD oop, nie reguit die teks nie (Dewald,
+         31 Desember 2026: "moet dit nie die bybel dadelik wys nie"). */
+      onClick={() => window.dispatchEvent(new CustomEvent('open-bybel-365', { detail: { doen: 'dag' } }))}
     >
       {/* Die sluier lê NET oor die onderste strook. Die kunswerk dra sy eie
           woorde bo-aan — anders as VOLG JESUS se prent — en 'n sluier oor die
