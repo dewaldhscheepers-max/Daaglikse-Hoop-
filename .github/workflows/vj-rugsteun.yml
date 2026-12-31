@@ -1,0 +1,21 @@
+# VOLG JESUS se bestaande data, LEESALLEEN gekeur (skrifte/vj-rugsteun.mjs).
+# Dewald het op 31 Desember 2026 toestemming gegee vir leesalleen-toegang.
+# Die teken het net lees-bestekke; die log dra net getalle en afdrukke.
+name: VOLG JESUS – leesalleen-keuring
+on:
+  push:
+    branches: [claude/daaglikse-hoop-pwa-SSew4]
+    paths: ['skrifte/vj-rugsteun.mjs', '.github/workflows/vj-rugsteun.yml']
+  workflow_dispatch:
+jobs:
+  keur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node skrifte/vj-rugsteun.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
