@@ -1,0 +1,49 @@
+/* Die leesplan bo-aan die Bybel. Geen transform/opacity op :active nie —
+   net kleur (CLAUDE.md, die Android-strepe). Hoofknoppie ≥ 56px. */
+.bpk {
+  background: #FFFFFF;
+  border: 1px solid #DED6C9;
+  border-radius: 14px;
+  padding: 12px 12px 6px;
+  margin: 0 0 16px;
+}
+.bpk-kop {
+  margin: 0 2px 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #5E574F;
+}
+.bpk-kop b { color: #231F1B; }
+.bpk-knop {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: #3F5537;
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.bpk-knop:active { background: #2F4129; }
+.bpk-1 { font-size: 21px; font-weight: 700; }
+.bpk-2 { font-size: 16px; color: #E9EFE6; }
+.bpk-plan {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  color: #3F5537;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bpk-plan:active { color: #2F4129; }

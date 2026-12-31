@@ -200,6 +200,8 @@ export default function App() {
   const [showGrense,             setShowGrense]             = useState(false)
   const [boekPlan,               setBoekPlan]               = useState(null)
   const [showBybel365,           setShowBybel365]           = useState(false)
+  const [b365Opdrag, setB365Opdrag] = useState(null)
+  const b365TerugRef = useRef(null)
   const [showHuise, setShowHuise]                 = useState(false)
   const [showBybel, setShowBybel]                 = useState(false)
   const [bybelBeginBy, setBybelBeginBy]           = useState(null)
@@ -1104,14 +1106,14 @@ export default function App() {
     return () => window.removeEventListener('open-grense', onOpen)
   }, [])
 
-  /* ── Die hele Bybel in 365 dae ──
+  /* ── Die Bybelleesplan in 365 dae ──
    *
-   * Anders as die ander leesplanne maak hierdie een die APP se Bybel oop
-   * (z-index 250) en sit self op 239. Dit bly dus OOP agter die Bybel, en 'n
-   * mens kom by die Bybel se eie terug-knoppie weer hier uit — presies waar
-   * hy was. */
+   * Die plan wys nou SELF die GAB-teks en sit op z-index 255, BO die Bybel
+   * (250): die kaart bo-aan die Bybel maak dit oop, en wie die plan toemaak,
+   * staan weer in die Bybel. `detail.doen === 'verder'` gaan reguit na die
+   * teks — Dewald se twee tikke: BYBEL, LEES VERDER. */
   useEffect(() => {
-    function onOpen() { setShowBybel365(true) }
+    function onOpen(e) { setB365Opdrag((e && e.detail) || null); setShowBybel365(true) }
     window.addEventListener('open-bybel-365', onOpen)
     return () => window.removeEventListener('open-bybel-365', onOpen)
   }, [])
@@ -1945,8 +1947,10 @@ export default function App() {
     /* Die leesplanne maak die Bybel BO-OP hulle oop (z-index 239 teen 250):
        'n terug-druk maak eers die Bybel toe en die mens staan weer by die dag. */
     { oop: !!boekPlan,              toe: () => setBoekPlan(null) },
-    { oop: showBybel365,            toe: () => setShowBybel365(false) },
     { oop: showBybel,               toe: () => setShowBybel(false) },
+    /* BO die Bybel: 'n terug-druk stap eers BINNE die plan (leser → dag →
+       toe), en eers dan is die Bybel agter hom weer bo. */
+    { oop: showBybel365,            toe: () => { if (b365TerugRef.current && b365TerugRef.current()) return 'bly'; setShowBybel365(false) } },
     { oop: showArk,                 toe: () => setShowArk(false) },
     { oop: showVrugtefees,          toe: () => setShowVrugtefees(false) },
     { oop: showVredepad,            toe: () => setShowVredepad(false) },
@@ -2378,7 +2382,7 @@ export default function App() {
       )}
 
       {showBybel365 && (
-        <Bybel365 onClose={() => setShowBybel365(false)} />
+        <Bybel365 onClose={() => setShowBybel365(false)} opdrag={b365Opdrag} terugRef={b365TerugRef} />
       )}
 
       {showToksies && (

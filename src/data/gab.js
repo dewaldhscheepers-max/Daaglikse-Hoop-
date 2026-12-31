@@ -175,6 +175,16 @@ export async function gabTeks(kode, nr) {
   return { content: dele.join('\n'), gab: true, weergawe: d.weergawe || null }
 }
 
+/* Die verse self, as 'n lys stringe (vers 1 is [0]). Vir die 365-dae-plan se
+   eie leesblad, wat 'n deel van 'n hoofstuk wys en elke vers moet kan meet.
+   Dieselfde kas en dieselfde lêer as gabTeks — geen tweede aflaai nie. */
+export async function gabVerse(kode, nr) {
+  const d = await haalBoek(kode)
+  const verse = d.hoofstukke[nr - 1]
+  if (!Array.isArray(verse)) throw new Error('onbekende hoofstuk')
+  return verse
+}
+
 /* Hoeveel hoofstukke het hierdie boek? Word gebruik om 'n verwysing te
    keur voordat ons daarheen spring. */
 export async function gabHoofstukAantal(kode) {

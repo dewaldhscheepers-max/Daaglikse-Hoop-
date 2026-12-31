@@ -1,281 +1,452 @@
-/* ── DIE HELE BYBEL IN 365 DAE ──
+/* ── BYBELLEESPLAN ──
  *
- * z-index 239: BO die blad en die nav, ONDER die Bybel se 250.
+ * z-index 255: BO die Bybel se 250 (die kaart bo-aan die Bybel maak hierdie
+ * skerm oop en die Bybel bly agter hom), ONDER die Bybel se velle (260).
  *
- * Die ander leesplanne sit op 400 (`DaeVanVrede.css`) en dit is reg vir hulle
- * — hulle wys hul teks inlyn. Hierdie een stuur mense NA die Bybel, en 'n
- * Bybel wat agter die skerm oopmaak, is 'n knoppie wat niks doen nie.
- * VolgJesusLewe het presies hier geval; sien CLAUDE.md.
+ * Vir 'n leser van 85 (Dewald se opdrag, 31 Desember 2026):
+ *   · teks ~22px, reëlhoogte 1,6, en sy kies self groter;
+ *   · die hoofknoppie minstens 56px hoog, ander teikens minstens 48 × 48 met
+ *     8px tussen hulle;
+ *   · kontras minstens 4,5 : 1 — die sagste grys hier is #5E574F op room
+ *     (6,6 : 1), en die hoofknoppie is wit op #3F5537 (8,1 : 1);
+ *   · toestand word met 'n SIMBOOL en WOORDE gewys, nooit net met kleur nie.
  *
- * Die reëls uit CLAUDE.md wat hier geld:
- *   · `100svh`, nooit `100dvh`;
- *   · geen `transform` of `opacity` op `:active` nie — net kleur;
- *   · elke element wat 'n laag kan kry, dra 'n ONDEURSIGTIGE agtergrond.
+ * Die reëls uit CLAUDE.md wat hier geld: `100svh`, nooit `100dvh`; geen
+ * `transform` of `opacity` op `:active` nie — net kleur; geen
+ * `backdrop-filter`; ondeursigtige grond.
  */
 
 .b365 {
-  --grond: #FAF8F4;
+  --grond: #FAF7F1;
   --kaart: #FFFFFF;
-  --ink:   #2A2622;
-  --sag:   #7C756C;
-  --rand:  #E6E0D6;
-  --merk:  #5F7355;
+  --ink:   #231F1B;
+  --sag:   #5E574F;
+  --rand:  #DED6C9;
+  --groen: #3F5537;
+  --groen-druk: #2F4129;
+  --goud:  #8A5A12;
 
   position: fixed;
-  inset: 0;
-  top: 0; right: 0; bottom: 0; left: 0;   /* vir blaaiers sonder inset */
-  z-index: 239;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 255;
   background: var(--grond);
   color: var(--ink);
   display: flex;
   flex-direction: column;
   height: 100svh;
   overflow: hidden;
+  font-family: var(--font-body);
 }
 
-/* ── Die kop ── */
-
+/* ── Kop ── */
 .b365-kop {
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: 40px 1fr 40px;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 4px 4px 12px;
+  padding-top: calc(4px + env(safe-area-inset-top, 0px));
   background: var(--kaart);
   border-bottom: 1px solid var(--rand);
 }
-
+.b365-titel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--sag);
+  padding-left: 4px;
+}
+.b365-terug {
+  min-height: 48px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--groen);
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.b365-terug span { font-size: 26px; line-height: 0; vertical-align: -2px; margin-right: 2px; }
+.b365-terug:active { color: var(--groen-druk); }
 .b365-x {
-  width: 40px;
-  height: 40px;
+  width: 48px; height: 48px;
+  flex: 0 0 48px;
   border: 0;
   background: transparent;
   color: var(--sag);
-  font-size: 17px;
-  line-height: 1;
-  padding: 0;
+  font-size: 20px;
   cursor: pointer;
 }
 .b365-x:active { color: var(--ink); }
-.b365-kop-leeg { width: 40px; }
 
-.b365-titel {
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  color: var(--sag);
-}
-
-/* ── Die lyf ── */
-
+/* ── Lyf ── */
 .b365-lyf {
   flex: 1 1 auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  background: var(--grond);
 }
-
 .b365-blad {
-  max-width: 460px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 18px 18px 44px;
-  padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  padding: 20px 18px calc(110px + env(safe-area-inset-bottom, 0px));
 }
+.b365-sentrum { padding: 32px 18px; text-align: center; }
+.b365-boodskap { font-size: 19px; line-height: 1.6; color: var(--sag); text-align: center; margin: 24px 0; }
 
-.b365-laai {
-  text-align: center;
-  color: var(--sag);
-  font-size: 15px;
-  padding: 42px 24px;
-  line-height: 1.6;
-}
-
-/* ── Vordering ── */
-
-.b365-vorder { margin-bottom: 20px; }
-
-.b365-vorder-balk {
-  height: 6px;
-  border-radius: 6px;
-  background: var(--rand);
-  overflow: hidden;
-}
-.b365-vorder-vul {
-  height: 100%;
-  background: var(--merk);
-  border-radius: 6px;
-  /* Geen `transform` nie — 'n breedte-oorgang skep geen saamgestelde laag. */
-  transition: width 240ms ease-out;
-}
-
-.b365-vorder-teks {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  color: var(--sag);
-  text-align: center;
-}
-.b365-vorder-teks b { color: var(--ink); font-weight: 700; }
-
-/* ── Klaar met die hele Bybel ── */
-
-.b365-klaar-blok {
-  background: #EEF2EA;
-  border: 1px solid #D6E0CE;
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 18px;
-  text-align: center;
-}
-.b365-klaar-kop {
-  margin: 0 0 6px;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 700;
-  color: #3E5136;
-}
-.b365-klaar-lyf { margin: 0; font-size: 13.5px; line-height: 1.6; color: #55634C; }
-
-/* ── Die dag se kop, met die twee pyle ── */
-
-.b365-dagkop {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.b365-pyl {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--rand);
-  border-radius: 50%;
-  background: var(--kaart);
-  color: var(--ink);
-  font-size: 19px;
-  line-height: 1;
-  padding: 0;
-  cursor: pointer;
-}
-.b365-pyl:active:not(:disabled) { background: #F0ECE4; }
-.b365-pyl:disabled { color: #CFC8BE; border-color: #F0ECE4; }
-
-.b365-dagnaam { text-align: center; }
+/* ── Dagblad ── */
 .b365-dagnr {
-  display: block;
   font-family: var(--font-serif);
-  font-size: 25px;
+  font-size: 34px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  margin: 4px 0 2px;
+  color: var(--ink);
 }
-.b365-dagvan { display: block; font-size: 12.5px; color: var(--sag); margin-top: 1px; }
-
-/* ── Die spore ── */
-
-.b365-groep { margin-bottom: 16px; }
-
-.b365-spoor {
-  font-family: var(--font-body);
-  font-size: 10.5px;
+.b365-dagnr span { font-size: 20px; font-weight: 500; color: var(--sag); }
+.b365-dagtitel {
+  font-family: var(--font-serif);
+  font-size: 27px;
+  line-height: 1.25;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--sag);
-  margin: 0 0 7px 2px;
+  margin: 4px 0 8px;
 }
+.b365-leestyd { font-size: 17px; color: var(--sag); margin: 0 0 14px; }
+.b365-kyk {
+  font-size: 19px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: #F3EEE3;
+  border-left: 4px solid var(--goud);
+  border-radius: 6px;
+}
+.b365-para { font-size: 19px; line-height: 1.6; margin: 0 0 16px; }
+.b365-h3 { font-size: 17px; font-weight: 700; color: var(--sag); margin: 22px 0 10px; letter-spacing: 0.02em; }
 
-/* ── Een hoofstuk ──
- *
- * Twee knoppies langs mekaar in EEN ry: die merkie, en die res. Hulle is
- * aparte teikens omdat hulle aparte dinge doen — 'n mens moet 'n merkie kan
- * regmaak sonder om die Bybel oop te maak. */
+.b365-lys { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
 .b365-ry {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.b365-merk {
-  flex: 0 0 auto;
-  width: 44px;
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--kaart);
   border: 1px solid var(--rand);
   border-radius: 12px;
-  background: var(--kaart);
-  color: transparent;
-  font-size: 17px;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.b365-lys .b365-ry { margin-bottom: 0; }
+.b365-ry:active { background: #F1ECE2; }
+.b365-ry-naam { font-family: var(--font-serif); font-size: 22px; font-weight: 700; }
+.b365-ry-afd { font-size: 15px; color: var(--sag); margin: 0; }
+.b365-ry-stand { font-size: 17px; color: var(--sag); }
+.b365-ry.gelees .b365-ry-stand { color: var(--groen); font-weight: 700; }
+
+/* ── Die een groot knoppie ── */
+.b365-hoof {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 8px 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--groen);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 21px;
   font-weight: 700;
-  line-height: 1;
-  padding: 0;
   cursor: pointer;
 }
-.b365-ry.gedoen .b365-merk {
-  background: var(--merk);
-  border-color: var(--merk);
-  color: #fff;
-}
-.b365-merk:active { background: #F0ECE4; }
-.b365-ry.gedoen .b365-merk:active { background: #52643F; }
+.b365-hoof:active { background: var(--groen-druk); }
+.b365-hoof-1 { font-size: 21px; font-weight: 700; }
+.b365-hoof-2 { font-size: 16px; font-weight: 500; color: #E9EFE6; }
 
-.b365-oop {
-  flex: 1 1 auto;
+.b365-meer, .b365-stil {
+  width: 100%;
+  min-height: 48px;
+  margin: 8px 0;
+  border: 2px solid var(--groen);
+  border-radius: 12px;
+  background: var(--kaart);
+  color: var(--groen);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.b365-meer:active, .b365-stil:active { background: #EEF2EC; }
+
+/* ── Welkom terug ── */
+.b365-welkom {
+  background: #FFF6DE;
+  border: 1px solid #E8D49C;
+  border-radius: 14px;
+  padding: 14px 16px 6px;
+  margin: 0 0 18px;
+}
+.b365-welkom p { font-size: 20px; line-height: 1.5; margin: 0 0 4px; }
+.b365-welkom p:first-child { font-weight: 700; }
+.b365-welkom-bo {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  margin: 0;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding: 8px 12px 8px 16px;
+}
+.b365-welkom-bo p { font-size: 18px; margin: 0; }
+.b365-welkom-bo button {
+  flex: 0 0 auto;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--groen);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--groen);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.b365-welkom-bo button:active { background: #EEF2EC; }
+
+/* ── Begeleiding ── */
+.b365-beg { margin: 18px 0; border: 1px solid var(--rand); border-radius: 12px; background: var(--kaart); }
+.b365-beg-kop, .b365-help-kop {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.b365-beg-kop span:last-child, .b365-help-kop span { font-size: 26px; color: var(--groen); }
+.b365-beg-kop:active, .b365-help-kop:active { background: #F6F2EA; }
+.b365-beg-lyf { padding: 0 16px 14px; }
+.b365-beg-lyf p { font-size: 19px; line-height: 1.6; margin: 0 0 14px; }
+.b365-beg-lyf h3 { font-size: 16px; color: var(--sag); margin: 18px 0 6px; letter-spacing: 0.03em; }
+.b365-gebed { font-style: italic; }
+.b365-antw { background: #F3EEE3; padding: 10px 12px; border-radius: 8px; }
+.b365-help { border-top: 1px solid var(--rand); margin-top: 10px; }
+.b365-help-kop { padding-left: 0; padding-right: 0; font-size: 18px; }
+.b365-intro { margin-top: 10px; }
+
+/* ── Die leser ── */
+.b365-letters {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--kaart);
+  border-bottom: 1px solid var(--rand);
+}
+.b365-letters button {
+  flex: 1 1 0;
+  min-height: 48px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: var(--grond);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.b365-letters button span { color: var(--groen); margin-right: 4px; }
+.b365-letters button:active { background: #EFE9DD; }
+.b365-letters button:disabled { color: #8F877C; }
+
+.b365-leeskop { font-size: 16px; color: var(--sag); margin: 0; font-weight: 700; }
+.b365-leestitel { font-family: var(--font-serif); font-size: 30px; font-weight: 700; margin: 2px 0 0; line-height: 1.2; }
+.b365-teks {
+  font-family: Georgia, 'Noto Serif', 'Droid Serif', 'Times New Roman', serif;
+  line-height: 1.6;
+  color: #1E1A16;
+  margin: 18px 0 20px;
+}
+.b365-vers { margin: 0 0 0.55em; cursor: pointer; }
+.b365-vers sup {
+  font-family: var(--font-body);
+  font-size: 0.6em;
+  font-weight: 700;
+  color: var(--goud);
+  margin-right: 0.3em;
+  vertical-align: 0.45em;
+  line-height: 0;
+}
+.b365-vers:active { background: #F2EBDC; }
+.b365-klaarknop { margin-top: 24px; min-height: 72px; }
+.b365-erkenning {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sag);
+  text-align: center;
+  margin: 18px 0 0;
+}
+.b365-erkenning a { color: var(--sag); }
+
+/* ── Vel met kruisverwysings ── */
+.b365-blad-agter {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(20, 16, 12, 0.55);
+  display: flex;
+  align-items: flex-end;
+  z-index: 3;
+}
+.b365-vel {
+  width: 100%;
+  max-height: 80svh;
+  overflow-y: auto;
+  background: var(--kaart);
+  border-radius: 18px 18px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.b365-vel-kop { font-family: var(--font-serif); font-size: 24px; font-weight: 700; margin: 0 0 4px; }
+.b365-vel-sub { font-size: 16px; color: var(--sag); margin: 0 0 12px; }
+.b365-vel-lys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.b365-vel-lys button {
+  min-height: 48px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: var(--grond);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+.b365-vel-lys button:active { background: #EFE9DD; }
+
+/* ── Klaar ── */
+.b365-klaar {
+  text-align: center;
+  padding: 28px 12px 12px;
+}
+.b365-klaar-kop { font-family: var(--font-serif); font-size: 32px; font-weight: 700; margin: 0 0 6px; }
+.b365-klaar-sub { font-size: 20px; color: var(--sag); margin: 0; text-align: center; }
+
+/* ── Meer opsies ── */
+.b365-opsies { display: grid; gap: 8px; margin: 10px 0 8px; }
+.b365-opsies button {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10px 16px;
   border: 1px solid var(--rand);
   border-radius: 12px;
   background: var(--kaart);
   color: var(--ink);
-  padding: 14px 14px;
-  font-family: var(--font-body);
-  font-size: 15.5px;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
-.b365-oop:active { background: #F0ECE4; }
+.b365-opsies button small { font-size: 15px; font-weight: 500; color: var(--sag); margin-top: 2px; }
+.b365-opsies button:active { background: #F1ECE2; }
 
-.b365-verwysing { font-weight: 600; }
-.b365-ry.gedoen .b365-verwysing { color: var(--sag); }
-.b365-lees { flex: 0 0 auto; font-size: 13px; color: var(--merk); font-weight: 700; }
-
-/* ── Knoppies ── */
-
-.b365-knop {
-  display: block;
-  width: 100%;
-  border: 0;
-  border-radius: 999px;
-  background: var(--merk);
-  color: #fff;
-  padding: 15px 18px;
-  margin-top: 16px;
-  font-family: var(--font-body);
-  font-size: 15.5px;
+/* ── Kalender ── */
+.b365-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 16px; color: var(--sag); margin: 0 0 6px; }
+.b365-rooster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+.b365-dagknop {
+  min-width: 48px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: var(--kaart);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 17px;
   font-weight: 700;
   cursor: pointer;
 }
-.b365-knop:active { background: #52643F; }
+.b365-dagknop small { font-size: 17px; line-height: 1.1; color: var(--sag); }
+.b365-dagknop.klaar { background: #EAF0E6; border-color: #B7C7AE; }
+.b365-dagknop.klaar small { color: var(--groen); }
+.b365-dagknop.hier { border: 3px solid var(--goud); }
+.b365-dagknop:active { background: #EFE9DD; }
 
-.b365-knop-uit {
-  background: var(--kaart);
-  color: var(--merk);
-  border: 1px solid var(--merk);
+/* ── Toast en foutbalk ── */
+.b365-toast {
+  position: absolute;
+  left: 12px; right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  background: #2B2724;
+  color: #FFFFFF;
+  border-radius: 14px;
+  font-size: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
-.b365-knop-uit:active { background: #EEF2EA; }
-
-.b365-stil {
-  display: block;
-  width: 100%;
-  border: 0;
+.b365-toast button, .b365-foutbalk button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid #FFFFFF;
+  border-radius: 10px;
   background: transparent;
-  padding: 13px 8px;
-  margin-top: 4px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sag);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
   cursor: pointer;
 }
-.b365-stil:active { color: var(--ink); }
+.b365-toast button:active, .b365-foutbalk button:active { background: #4A4440; }
+.b365-foutbalk {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px 8px 16px;
+  background: #8E2A1E;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@media (max-width: 359px) {
+  .b365-letters button { font-size: 15px; }
+  .b365-letters button span { margin-right: 2px; }
+}

@@ -85,8 +85,10 @@ import { isEersteAktivering } from './data/herlaaiBesluit.js'
  *     die URL. Die eerste aflaai werk, elke een daarna is stukkend, en dit
  *     bly so vir dertig dae — "Can't open PDF file", ook ná 'n nuwe oplaai,
  *     want die fout sit op die FOON. Hierdie nommer is die enigste ding wat
- *     daardie stukkende inskrywing van elke foon af haal. */
-const SPOEL = 27
+ *     daardie stukkende inskrywing van elke foon af haal.
+ * 28: die Bybelleesplan in 365 dae lees sy rooster en begeleiding ook sonder
+ *     internet (/bybel365.json en /b365/ in die leesplanne-kas). */
+const SPOEL = 28
 
 async function spoelLooptyd() {
   const hou = new Set([cacheNames.precache, cacheNames.googleAnalytics, 'dh-spoel'])
@@ -216,7 +218,8 @@ registerRoute(
   })
 )
 
-/* Die e-boeke se leesplanne (/leesplanne/*.json) en Bid Nou se gebede.
+/* Die e-boeke se leesplanne (/leesplanne/*.json), Bid Nou se gebede, en die
+   Bybelleesplan in 365 dae se rooster en begeleiding (/bybel365.json, /b365/).
 
    Dieselfde rede as die GAB: nie vooraf gekas nie (365 Dae van Hoop alleen is
    ~800 KB), maar 'n dag wat een keer gelaai is, lees 'n mens ook sonder
@@ -225,7 +228,8 @@ registerRoute(
    Net 'n volledige 200 — geen Range, geen klank, geen PDF. */
 registerRoute(
   ({ url }) => url.origin === self.location.origin &&
-    (url.pathname.startsWith('/leesplanne/') || url.pathname === '/gebede.json'),
+    (url.pathname.startsWith('/leesplanne/') || url.pathname === '/gebede.json' ||
+     url.pathname === '/bybel365.json' || url.pathname.startsWith('/b365/')),
   new StaleWhileRevalidate({
     cacheName: 'leesplanne',
     plugins: [

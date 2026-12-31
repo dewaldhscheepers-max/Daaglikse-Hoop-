@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import './Bybel.css'
+import BybelPlanKaart from '../components/BybelPlanKaart'
 import { BOEKE, boekNaam, NT_EERSTE } from '../data/bybelBoeke'
 import { bibleSaSkakel } from '../data/bibleSa'
 import {
@@ -565,6 +566,10 @@ export default function Bybel({ onClose, beginBy = null }) {
 
         <div className="byb-body" ref={bodyRef}>
 
+          {/* Die leesplan staan HEEL BO, en teken sonder om iets te laai — dit
+              is Dewald se tweede tik (BYBEL, dan LEES VERDER). */}
+          {view === 'boeke' && !soek.trim() && <BybelPlanKaart />}
+
           {/* Vertaling — altyd sigbaar */}
           {weergawe && (
             <button className="byb-vertaling-kaart" onClick={() => setBlad(true)}>
@@ -648,7 +653,9 @@ export default function Bybel({ onClose, beginBy = null }) {
 
               {!soek.trim() && laaste && BOEKE[laaste.boek] && (
                 <button className="byb-voort" onClick={() => springNa(laaste.boek, laaste.hoofstuk)}>
-                  <span className="byb-voort-label">Gaan voort waar jy was</span>
+                  {/* "My Bybelboekmerk", nie "gaan voort" nie: die leesplan het sy
+                      eie "Lees verder" heel bo, en die twee is TWEE plekke. */}
+                  <span className="byb-voort-label">My Bybelboekmerk</span>
                   <span className="byb-voort-plek">{boekNaam(laaste.boek)} {laaste.hoofstuk} →</span>
                 </button>
               )}
