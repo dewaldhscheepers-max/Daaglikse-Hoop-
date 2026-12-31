@@ -787,7 +787,7 @@ Blaaiertoets: `kykBoekPlanne.mjs` (54 metings: die lys, Dag 1/middel/laaste,
 groot teks, merk en hervat, die slotskerm, Bid Nou op 320px, die belskakel,
 vanlyn met die egte diensketter, en die ou planne met hulle vordering).
 
-## VOLG JESUS · 52 dae (31 Desember 2026 — WAG op Dewald se goedkeuring)
+## VOLG JESUS · 52 dae (lewendig sedert 31 Desember 2026)
 
 Dewald: *"Die doel is eenvoud: 52 dae om Jesus beter te leer ken en Hom te
 volg."* Een leesboodskap per dag. Geen stemboodskappe, wallpapers, groepe,
@@ -803,11 +803,12 @@ die app maak dit nie meer oop nie.
   die leesplanne-kas, dus lees 'n dag wat een keer oop was ook vanlyn.
   `volgJesus52Inhoud.toets.mjs` bou die JSON terug na die md en eis elke vers in
   die GAB. Moenie 'n woord verander nie; aanhalings wat nie presies die GAB se
-  bewoording is nie, is aan Dewald gerapporteer en NIE verander nie.
+  bewoording is nie, is aan Dewald gerapporteer en hy het besluit om hulle te
+  los soos hulle is (31 Desember 2026).
 * **Die skerm** `VolgJesus52.jsx` (z 240, onder die Bybel), die kaart
   `VolgJesus52Kaart.jsx` BO-AAN Leesplanne. Die e-boekblad dra net 14 dae lank
-  "VOLG JESUS is nou onder Leesplanne." (`VRYSTELLING` in
-  `volgJesus52Skuif.js` — **stel dit op die publikasiedatum**).
+  "VOLG JESUS is nou onder Leesplanne." (`VRYSTELLING = '2026-12-31'` in
+  `volgJesus52Skuif.js`, dus tot 14 Januarie 2027).
 * **Vordering** (suiwer `volgJesus52.js`, skrywes `volgJesus52Berging.js`):
   `vj52_klaar` (dae), `vj52_plek`, `vj52_begin`, `vj52_migrasie`,
   `vj52_rugsteun` (die rou ou sleutels, een keer, nooit oorskryf). Die OU
@@ -826,8 +827,10 @@ die app maak dit nie meer oop nie.
 * **Tellers**: `d52begin`, `d52dag<n>`, `d52klaarDae`, `d52voltooi`,
   `d52gemigreer` (`toenames` in `_volgJesusTelVelde.js`); 'n gemigreerde dag
   tel as voltooi maar nie as 'n nuwe begin nie. Die ou weekgetalle bly as
-  geskiedenis. Admin → VOLG JESUS (`VolgJesus52Admin.jsx`) wys Dag 1–52, die
-  getalle op 'n knoppie, en die ou weke-admin as 'n argief.
+  geskiedenis. **Daar is GEEN VOLG JESUS-oortjie in die admin nie** (Dewald, 31
+  Desember 2026: *"Haal volg jesus uit admin ook uit"*). Die getalle staan steeds
+  op `tellers/volgJesus` en `GET /api/volg-jesus-telling` (admin-geheim) gee hulle.
+  Die ou `VolgJesusAdmin.jsx` en sy eindpunte staan nog in die kode, onbereikbaar.
 * **Firebase is net GELEES** (`skrifte/vj-rugsteun.mjs`, werkvloei
   `vj-rugsteun.yml`: tellings en vingerafdrukke, geen privaat data in die log).
 * Blaaiertoetse in die scratchpad (`vj52/`): `kykVj52.mjs` (62 metings: nuwe

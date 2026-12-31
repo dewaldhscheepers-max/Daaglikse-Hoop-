@@ -9,7 +9,7 @@
  * die dag van publikasie gestel — sien CLAUDE.md, "VOLG JESUS · 52 dae".
  *
  * Suiwer: die klok kom van buite. */
-export const VRYSTELLING = '2027-01-01'
+export const VRYSTELLING = '2026-12-31'
 export const SKUIF_DAE = 14
 
 /* Die SA-datum (UTC+2, geen somertyd) as 'YYYY-MM-DD'. */
