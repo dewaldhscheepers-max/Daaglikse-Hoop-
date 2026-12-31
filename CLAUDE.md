@@ -647,6 +647,12 @@ onderskei, en dit is waarom niemand negentig dae lank net Levitikus kry nie.
 
 ### Die kaart op die e-boekblad
 
+*(Sedert 31 Desember 2026 staan hierdie kaart BO-AAN Leesplanne, direk onder
+VOLG JESUS, en NIE meer op die e-boekblad nie — Dewald: "Die kaart in die
+leesplanne lyk lelik." Die gewone lys-kaart vir die 365 dae val daar weg
+(`PLANS.filter`); die inskrywing bly vir die vordering. Die e-boekblad se
+14-dae-reël noem albei.)*
+
 Dewald, 9 September 2026, met sy eie kunswerk aangeheg: *"sit ook die lees die
 Bybel in 365 dae op die e-boekblad net onderkant volg Jesus se kaart... en dan
 kan jy net self skryf bo op hierdie kaart elke dag, soos dag 1 van dit, dag 2
@@ -807,7 +813,7 @@ die app maak dit nie meer oop nie.
   los soos hulle is (31 Desember 2026).
 * **Die skerm** `VolgJesus52.jsx` (z 240, onder die Bybel), die kaart
   `VolgJesus52Kaart.jsx` BO-AAN Leesplanne. Die e-boekblad dra net 14 dae lank
-  "VOLG JESUS is nou onder Leesplanne." (`VRYSTELLING = '2026-12-31'` in
+  "VOLG JESUS en die Bybel in 365 dae is nou onder Leesplanne." (`VRYSTELLING = '2026-12-31'` in
   `volgJesus52Skuif.js`, dus tot 14 Januarie 2027).
 * **Vordering** (suiwer `volgJesus52.js`, skrywes `volgJesus52Berging.js`):
   `vj52_klaar` (dae), `vj52_plek`, `vj52_begin`, `vj52_migrasie`,

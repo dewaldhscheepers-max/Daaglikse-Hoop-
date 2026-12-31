@@ -4,6 +4,7 @@ import { doc, setDoc, increment } from 'firebase/firestore'
 import { sharePlan } from '../shareUtil'
 import { BOEK_PLANNE, asKaart } from '../data/boekPlanne'
 import VolgJesus52Kaart from '../components/VolgJesus52Kaart'
+import Bybel365Kaart from '../components/Bybel365Kaart'
 import './LeesplanneLys.css'
 
 /* ── Ikone: dun lyn-ikone in plaas van emoji's ── */
@@ -409,7 +410,16 @@ export default function LeesplanneLys({ onClose }) {
             <VolgJesus52Kaart />
           </div>
 
-          {PLANS.map(plan => {
+          {/* Die Bybel in 365 dae met sy EIE prent-kaart, direk onder VOLG
+              JESUS (Dewald, 31 Desember 2026: "Die kaart van lees die bybel in
+              365 dae kan ook onder die leesplanne wees. Die kaart in die
+              leesplanne lyk lelik."). Die gewone lys-kaart vir dieselfde plan
+              val dus hier weg; die inskrywing in PLANS bly vir die vordering. */}
+          <div className="lpl-vj">
+            <Bybel365Kaart />
+          </div>
+
+          {PLANS.filter(plan => plan.id !== 'bybel-365').map(plan => {
             const p = progress[plan.id]
             const pct = Math.min(100, (p.klaarDae / plan.total) * 100)
             const inProgress = p.klaarDae > 0 && !p.done

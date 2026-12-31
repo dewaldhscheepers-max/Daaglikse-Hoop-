@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { BOOKS as STATIC_BOOKS, UITGEHAAL } from '../data/books'
 import { db } from '../firebase'
 import { wysSkuifNota } from '../data/volgJesus52Skuif'
-import Bybel365Kaart from '../components/Bybel365Kaart'
 import Speel, { SPELETJIES } from './Speel'
 import { eboekTotale } from '../data/eboekTotale'
 import { boekSkakel, deelBoodskap as boekDeelBoodskap } from '../data/boekSkakel'
@@ -429,25 +428,17 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
             verdwyn dit vanself. Sien volgJesus52Skuif.js. */}
         {wysSkuifNota(Date.now()) && (
           <p className="vj-skuif-nota">
-            VOLG JESUS is nou onder{' '}
+            VOLG JESUS en die Bybel in 365 dae is nou onder{' '}
             <button type="button" className="vj-skuif-skakel" onClick={() => setShowLeesplanne(true)}>
-              Leesplanne
-            </button>.
+              Leesplanne.
+            </button>
           </p>
         )}
 
-        {/* ── Die hele Bybel in 365 dae ──
-            Dewald: "sit ook die lees die Bybel in 365 dae op die e-boekblad
-            net onderkant volg Jesus se kaart."
-
-            Dit gaan na presies dieselfde skerm as die inskrywing onder
-            Leesplanne — een gebeurtenis, een plan, een vordering. Anders as
-            VOLG JESUS s'n wys hierdie kaart ALTYD: die plan het niks om te
-            publiseer nie, hy is klaar en hy is 365 dae lank daar. */}
-        <div className="b365-kaart-meer">
-          <Bybel365Kaart />
-        </div>
-
+        {/* Die Bybel in 365 dae se kaart het ook op 31 Desember 2026 na
+            Leesplanne geskuif, direk onder VOLG JESUS (Dewald: "Die kaart van
+            lees die bybel in 365 da kan ook onder die leesplanne wees"). Die
+            reël hierbo noem albei. */}
         {/* ── Kinder promo card ── */}
         <div
           className="kinder-promo"
