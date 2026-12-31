@@ -77,7 +77,7 @@ die Bybel oop- en toegemaak word, speel dit steeds. 'n Gepouseerde boodskap bly 
 * `src/data/gab.js`: `gabVerse`, wat dieselfde lêers en kas as die Bybel gebruik.
 * `src/sw.js`: die plan werk ook sonder internet (SPOEL 28).
 
-Die volgende is nuut: `BybelPlanKaart`, `jaarplan.js`, `jaarplanBerging.js`, `public/b365/`, die bouskrifte
+Die volgende is nuut: die knoppie in die Bybel se kop, `jaarplan.js`, `jaarplanBerging.js`, `public/b365/`, die bouskrifte
 en die toetse. Geen ander skerm is aangeraak nie.
 
 ## 4. Bestaande lesers

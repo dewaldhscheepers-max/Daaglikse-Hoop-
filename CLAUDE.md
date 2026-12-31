@@ -92,7 +92,7 @@ node src/data/jaarplan.toets.mjs              # die leesplan se reëls: lees ver
 node src/data/jaarplanBerging.toets.mjs       # rugsteun voor die eerste skryf, stukkende data, eerlike mislukking, 25 toetse
 node src/data/bybel365V2.toets.mjs            # die nuwe rooster vers vir vers + die beskermde pare, 51 toetse
 node src/data/jaarplanOpdatering.toets.mjs    # opdatering EN terugrol: die ou app en die nuwe op een berging, halwe hoofstukke bly, 28 toetse
-node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, tot ~200 woorde, 171 toetse
+node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, tot ~200 woorde, geen ekstra vrae, 152 toetse
 node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4262 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
@@ -528,15 +528,15 @@ sertifikaat) wag op sy goedkeuring van week een.
   gedeelte en by elke kruisverwysing; geen karakter van die teks verander nie.
   Net die GAB — 'n leser wat 'n Engelse vertaling in die Bybel gekies het, lees
   die plan steeds in die GAB.
-* **z-index 255**, BO die Bybel (250): die kaart bo-aan die Bybel
-  (`BybelPlanKaart.jsx`) maak die plan oop, en toemaak sit haar terug in die
-  Bybel. In `oorlegLae` staan `showBybel365` NOU ná `showBybel`, en die foon se
+* **z-index 255**, BO die Bybel (250). **In die Bybel is daar GEEN kaart nie**
+  — net 'n stil knoppie "365-dae-leesplan" regs in die kop (`.byb-plan`, net op
+  die boeke-aansig). Dewald, 1 Januarie 2027: *"mense gebruik hierdie Bybel ook
+  Sondae in die kerk. Hulle moet onmiddellik toegang tot hulle Bybelboeke,
+  soekfunksie en boekmerk hê."* Die knoppie maak die plan op vandag se DAGBLAD
+  oop (`doen: 'dag'`); toemaak sit haar terug in die Bybel. Moenie 'n kaart,
+  welkom of banier in die Bybel terugsit nie. In `oorlegLae` staan `showBybel365` NOU ná `showBybel`, en die foon se
   terug-knoppie stap binne die plan (`b365TerugRef`: leser → dag → hervatdag →
   toe). `detail.doen === 'verder'` gaan reguit na die teks — die twee tikke.
-* **Die kaart teken sinchroon uit `b365_stand`** en skryf niks. Is daar ENIGIETS
-  van die plan op die foon maar geen opsomming nie, sê hy "Lees verder · Waar jy
-  laas was" sonder 'n dagnommer — nooit "Begin Dag 1" vir 'n bestaande leser nie
-  (die blaaiertoets het presies dit gevang).
 * **Twee roosters, en niemand word geskuif nie.** V1 = `public/bybel365.json`,
   greep vir greep vasgehou (`bybel365V1Vas.toets.mjs`). V2 = `public/b365/v2.json`
   (`skrifte/bou-bybel365-v2.mjs`, verslag in `docs/bybel365-v2-verslag.md`). V2
@@ -558,19 +558,25 @@ sertifikaat) wag op sy goedkeuring van week een.
   vinger land).
 * **Eenvoudiger vir ouer mense** (Dewald, dieselfde aand): GEEN balk oor die
   teks nie — die "Maak ongedaan"-toast is weg; 'n merkie word op die DAGBLAD
-  afgehaal met **Verwyder merkie**. Die welkom staan in die BYBEL, op die kaart
-  bo **Lees verder** (`BybelPlanKaart.jsx`, 1 Januarie 2027) — nooit in die plan
-  en nooit by die teks nie, en sonder 'n knoppie. Op die dagblad staan die groot
+  afgehaal met **Verwyder merkie**. Die welkom staan op die plan se DAGBLAD bo
+  **Lees verder** — nooit in die gewone Bybel en nooit by die teks nie, sonder 'n
+  knoppie, en dit val weg sodra sy 'n gedeelte oopmaak. Op die dagblad staan die groot
   groen knoppie BO die lys gedeeltes. 'n Los `0` het op die klaar-skerm gestaan
   (`{week && …}` met week 0): `kykGevalle.mjs` eis nou dat daar geen is nie. **Begin Dag 1 / Lees verder maak
   ALTYD die teks oop**, ook van die e-boekblad en Leesplanne af — net "Sien die
-  leesplan" (`doen: 'dag'`) wys die dagblad. Die kaart laai die plan en die
-  volgende hoofstuk vooraf (`jaarplanLaai.js`). Kan iets nie gestoor word nie,
+  leesplan" (`doen: 'dag'`) wys die dagblad. Die kop-knoppie laai die plan en
+  die volgende hoofstuk vooraf by `pointerdown` (`jaarplanLaai.js`) — niks vir
+  wie hom nooit druk nie. Kan iets nie gestoor word nie,
   sê niks op die skerm "Jou plek is gestoor" nie (`kanNieStoor`).
 * **'n Programmatiese rol stoor nooit 'n plek nie** (`eieRol`). Die hervat-sprong
   sit vers 11 bo vir 'n plek by vers 12; sou daardie rol tel, kruip elke oopmaak
   sonder lees een vers agteruit. `kykGevalle.mjs` maak drie keer oop en toe en
   eis vers 12.
+* **Die begeleiding se vorm** (Dewald, 1 Januarie 2027): 'n titel, EEN
+  besonderheid ("Kyk hiervoor"), "Hoekom lees ons dit saam?" (die sterkste deel:
+  die verband tussen die gedeeltes), een toepassing en 'n kort gebed. GEEN
+  "Dink hieroor"-vraag en antwoord nie; "Help my verstaan" net waar 'n gedeelte
+  dit werklik nodig het (hoogstens twee, toegevou) — die toets eis dit.
 * **Die begeleiding** (`public/b365/begeleiding.json`) hoort by 'n dag se SKRIF:
   dieselfde gedeeltes op die ander rooster kry dieselfde teks, ander gedeeltes
   niks (`begeleidingVir`). `b365Begeleiding.toets.mjs` eis dat elke verwysing

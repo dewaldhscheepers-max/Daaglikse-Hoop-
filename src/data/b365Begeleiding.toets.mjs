@@ -46,7 +46,7 @@ function bestaan(r) {
   try { const v = boek(r.boek).hoofstukke[r.hoofstuk - 1]; return !!v && r.van >= 1 && r.tot <= v.length && r.tot >= r.van } catch { return false }
 }
 
-const gebruik = { titel: new Map(), gebed: new Map(), doen: new Map(), kyk: new Map(), vraag: new Map() }
+const gebruik = { titel: new Map(), gebed: new Map(), doen: new Map(), kyk: new Map() }
 
 for (const [n, d] of Object.entries(B.dae)) {
   console.log(`\n── Dag ${n}: ${d.titel} ──`)
@@ -55,11 +55,17 @@ for (const [n, d] of Object.entries(B.dae)) {
   const v2 = gedeeltesVan(V2, n).map(g => g.sleutel)
   is('en V2 se Dag ' + n + ' is dieselfde Skrif (dus geld dit op albei)', JSON.stringify(v2) === JSON.stringify(v1), true)
 
-  for (const k of ['titel', 'kyk', 'vraag', 'antwoord', 'doen', 'gebed']) waar(`${k} bestaan`, String(d[k] || '').trim().length > 5)
+  for (const k of ['titel', 'kyk', 'doen', 'gebed']) waar(`${k} bestaan`, String(d[k] || '').trim().length > 5)
+  /* Dewald, 1 Januarie 2027: titel, een besonderheid, "Hoekom lees ons dit
+     saam?", een toepassing, 'n kort gebed. GEEN ekstra vrae en antwoorde nie;
+     "Help my verstaan" net waar 'n gedeelte dit werklik nodig het. */
+  waar('geen "Dink hieroor"-vraag en antwoord nie', !('vraag' in d) && !('antwoord' in d))
+  waar(`"Help my verstaan" hoogstens twee, elkeen 'n vraag (${(d.help || []).length})`,
+    (d.help || []).length <= 2 && (d.help || []).every(h => /\?(\s*\(.*\))?$/.test(h.kop.trim()) && w(h.teks) <= 70))
   waar('verband het teks', d.verband && d.verband.teks && ['saam', 'nader'].includes(d.verband.soort))
   waar('gebed begin met "Vader"', /^Vader,/.test(d.gebed))
   waar('gebed eindig met "In Jesus se Naam. Amen."', d.gebed.endsWith('In Jesus se Naam. Amen.'))
-  const kern = w(d.kyk) + w(d.verband.teks) + w(d.vraag) + w(d.doen) + w(d.gebed)
+  const kern = w(d.kyk) + w(d.verband.teks) + w(d.doen) + w(d.gebed)
   /* Dewald, 1 Januarie 2027: "tot ongeveer 200 woorde indien die inhoud dit
      regverdig. Moenie uitstekende Bybelse leringe verloor bloot om die
      woordtelling te verminder nie." */
@@ -74,7 +80,7 @@ for (const [n, d] of Object.entries(B.dae)) {
   }
 
   // Elke verwysing bestaan; elke aanhaling staan in die teks.
-  const velde = [d.kyk, d.verband.teks, d.vraag, d.antwoord, d.doen, ...(d.help || []).map(h => h.teks)]
+  const velde = [d.kyk, d.verband.teks, d.doen, ...(d.help || []).map(h => h.teks)]
   for (const t of velde) {
     for (const r of verwysings(t)) waar(`verwysing bestaan: ${r.teks}`, r.boek && bestaan(r))
     const hoofstukke = new Set([...d.skrif.map(s => s.split(':')[0]), ...verwysings(t).map(r => `${r.boek} ${r.hoofstuk}`)])

@@ -62,6 +62,27 @@
   white-space: nowrap;
 }
 
+/* Die leesplan in die kop: groot genoeg om maklik te druk (44px hoog), maar
+   stil — 'n dun pers rand, geen kleurvlak. Net kleur op :active. */
+.byb-plan {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-right: 2px;
+  border: 1.5px solid rgba(107, 92, 165, 0.45);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--byb-pers);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.byb-plan:active { background: rgba(107, 92, 165, 0.12); }
+@media (max-width: 340px) { .byb-plan { font-size: 14px; padding: 0 10px; } }
+
 /* ── Lyf ── */
 .byb-body {
   flex: 1;

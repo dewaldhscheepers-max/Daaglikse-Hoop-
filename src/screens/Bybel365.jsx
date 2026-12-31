@@ -56,6 +56,10 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
   const [v1, setV1] = useState(begin.v1)
   const [v2, setV2] = useState(begin.v2)
   const [plek, setPlek] = useState(begin.plek)
+  /* Die welkom hoort aan die plek SOOS DIT BY OOPMAAK WAS. Sodra sy weer lees
+     (die plek verander), is sy nie meer "terug" nie en die welkom val weg. */
+  const plekBy = useRef(begin.plek)
+  const [gelees, setGelees] = useState(false)
   const [datums, setDatums] = useState(begin.datums)
   const [letter, setLetter] = useState(begin.letter)
   const [rooster, setRooster] = useState(begin.r)
@@ -212,6 +216,8 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
     return false
   }, [aansig, hervatDag])
   useEffect(() => { if (terugRef) terugRef.current = terug }, [terug, terugRef])
+  /* Sodra sy 'n gedeelte oopgemaak het, is sy nie meer "terug" nie. */
+  useEffect(() => { if (aansig.soort === 'lees') setGelees(true) }, [aansig.soort])
   /* 'n Dubbeltik kan teks blou kies; dit mag nie na die volgende skerm saamkom nie. */
   useEffect(() => { try { window.getSelection().removeAllRanges() } catch { /* ou blaaier */ } }, [aansig])
 
@@ -232,9 +238,19 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
 
   const totaal = J.totaalDae(data.plan)
   const kanNieStoor = !!(nie || stukkend.v1 || stukkend.v2)
+  /* Die welkom staan op die DAGBLAD bo Lees verder (Dewald, 1 Januarie 2027:
+     die gewone Bybel bly skoon), nooit by die Bybelteks nie. Kon iets nie
+     gestoor word nie, sê dit nie "Jou plek is gestoor" nie. */
+  const welkomRou = !gelees && plek === plekBy.current ? J.welkom({
+    plek: plekBy.current, nou: Date.now(), dag: hervatDag,
+    dagBegin: !!(lv && (lv.vers > 0 || J.gedeeltesVan(data.plan, hervatDag, data.woorde).some(g => J.isGelees(g, stel, data.verse)))),
+  }) : null
+  const welkom = welkomRou && kanNieStoor
+    ? { reels: welkomRou.reels.filter(r => !/gestoor/.test(r)) }
+    : welkomRou
 
   const gemeen = {
-    data, stel, rooster, plek, hervatDag, lv, totaal, letter, verwyderMerkie,
+    data, stel, rooster, plek, hervatDag, lv, totaal, letter, welkom, verwyderMerkie,
     gaan: setAansig, onClose,
   }
 
@@ -310,7 +326,7 @@ function Raam({ onClose, terug = null, aansig = '', children }) {
 }
 
 /* ── Die dagblad ── */
-function Dag({ data, stel, plek, hervatDag, lv, totaal, gaan, dag, onClose, verwyderMerkie }) {
+function Dag({ data, stel, plek, hervatDag, lv, totaal, welkom, gaan, dag, onClose, verwyderMerkie }) {
   const gs = J.dagStatus(J.gedeeltesVan(data.plan, dag, data.woorde), stel, data.verse, plek && plek.r && plek.dag === dag ? plek : null)
   const beg = begeleidingVir(data, dag)
   const woorde = gs.reduce((a, g) => a + (g.woorde || 0), 0)
@@ -346,6 +362,11 @@ function Dag({ data, stel, plek, hervatDag, lv, totaal, gaan, dag, onClose, verw
         {woorde > 0 && <p className="b365-leestyd">Leestyd: {J.leestyd(woorde).toLowerCase()}</p>}
         {/* Die groot knoppie EERS, bo die lys — dit is al wat die meeste lesers
             nodig het (Dewald: "Hou dit ongelooflik eenvoudig vir ouer mense"). */}
+        {welkom && isHervat && (
+          <div className="b365-welkom" role="status">
+            {welkom.reels.map((r, k) => <p key={k}>{r}</p>)}
+          </div>
+        )}
         {knop}
 
         <ul className="b365-lys">

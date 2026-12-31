@@ -31,9 +31,9 @@ nota(f"Hierdie dokument is outomaties uit die program se eie inhoudslêer gemaak
 
 doc.add_heading('Hoe dit op die skerm lyk', 2)
 for t in [
-    "Die dagblad wys bo-aan “Dag N van 365”, die dag se opskrif, die leestyd en die groot groen knoppie. Daaronder staan die Skrifgedeeltes, dan “Kyk hiervoor”, dan “Meer opsies”, en heel onder die begeleiding.",
-    "Die begeleiding staan toegevou onder “Hoekom lees ons dit saam?” (op Dag 6: “Kyk 'n bietjie nader”). Wie dit oopmaak, sien die lering, “Dink hieroor”, “Doen dit vandag”, “Gebed” en “Help my verstaan”. Dieselfde begeleiding staan ook toegevou op die skerm ná die dag klaar is.",
-    "Die antwoord by “Dink hieroor” is weggesteek agter 'n knoppie “Wys die antwoord”.",
+    "In die gewone Bybel is daar net 'n klein knoppie “365-dae-leesplan” regs bo. Dit maak die leesplan op vandag se dagblad oop.",
+    "Die dagblad wys bo-aan “Dag N van 365”, die dag se opskrif en die leestyd. Is iemand lank weg, staan die welkom daaronder. Dan kom die groot groen knoppie (Begin Dag N / Lees verder), die Skrifgedeeltes, “Kyk hiervoor”, “Meer opsies”, en heel onder die begeleiding.",
+    "Die begeleiding staan toegevou onder “Hoekom lees ons dit saam?” (op Dag 6: “Kyk 'n bietjie nader”). Wie dit oopmaak, sien die lering, “Doen dit vandag”, “Gebed” en, net waar nodig, “Help my verstaan”. Dieselfde begeleiding staan ook toegevou op die skerm ná die dag klaar is. Niemand hoef iets daarvan te lees om verder te lees nie.",
     "Elke vraag onder “Help my verstaan” is 'n knoppie; die verduideliking wys eers wanneer 'n mens daarop druk.",
     "'n Boekinleiding wys bo-aan die eerste hoofstuk van die boek, op die dag waar die boek die eerste keer gelees word, toegevou onder “Oor die boek …”.",
     "Die terugblik is opsioneel: dit word aangebied ná Dag 7 is klaar.",
@@ -62,17 +62,20 @@ for x in d['dae']:
     doc.add_heading(x['kop'], 2)
     v = x['verband']
     for para in v['teks'].split('\n\n'): p(para)
-    doc.add_heading('Dink hieroor', 3); p(x['vraag'])
-    if x.get('antwoord'):
-        nota('Die antwoord (weggesteek agter die knoppie “Wys die antwoord”):'); p(x['antwoord'])
+    if x.get('vraag'):
+        doc.add_heading('Dink hieroor', 3); p(x['vraag'])
+        if x.get('antwoord'):
+            nota('Die antwoord (weggesteek agter die knoppie “Wys die antwoord”):'); p(x['antwoord'])
     doc.add_heading('Doen dit vandag', 3); p(x['doen'])
     doc.add_heading('Gebed', 3); p(x['gebed'], kursief=True)
     if x.get('help'):
         doc.add_heading('Help my verstaan', 3)
+        nota('Opsioneel en toegevou: elke vraag is ’n knoppie; die verduideliking wys eers wanneer ’n mens daarop druk.')
         for h in x['help']:
             p(h['kop'], vet=True); p(h['teks'])
-    nota(f"Woordtelling (net vir u beoordeling): {woorde(x['kyk'], v['teks'], x['vraag'], x['doen'], x['gebed'])} woorde in Kyk hiervoor, die lering, Dink hieroor, Doen dit vandag en die gebed saam; "
-         f"die antwoord is {woorde(x.get('antwoord'))} woorde en Help my verstaan {woorde(*[h['kop'] + ' ' + h['teks'] for h in x.get('help', [])])}.")
+    hw = woorde(*[h['kop'] + ' ' + h['teks'] for h in x.get('help', [])])
+    nota(f"Woordtelling (net vir jou beoordeling): {woorde(x['kyk'], v['teks'], x['doen'], x['gebed'])} woorde in Kyk hiervoor, Hoekom lees ons dit saam?, Doen dit vandag en die gebed saam"
+         + (f"; Help my verstaan (opsioneel) {hw}." if hw else "; geen Help my verstaan vandag nie."))
 
 doc.add_page_break()
 t = d['terugblik']['1']

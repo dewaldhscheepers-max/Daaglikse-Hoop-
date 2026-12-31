@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import './Bybel.css'
-import BybelPlanKaart from '../components/BybelPlanKaart'
+import { voorlaai } from '../data/jaarplanLaai'
 import { BOEKE, boekNaam, NT_EERSTE } from '../data/bybelBoeke'
 import { bibleSaSkakel } from '../data/bibleSa'
 import {
@@ -195,6 +195,14 @@ function Steun() {
       </button>
     </div>
   )
+}
+
+/* Laai die leesplan voor solank die vinger nog op die knoppie is. Niks word
+   gelaai vir wie die knoppie nooit druk nie — die kerk-Bybel bly lig. */
+function voorlaaiPlan() {
+  let stand = null
+  try { stand = JSON.parse(localStorage.getItem('b365_stand') || 'null') } catch { /* stukkend */ }
+  voorlaai(stand)
 }
 
 export default function Bybel({ onClose, beginBy = null }) {
@@ -561,14 +569,21 @@ export default function Bybel({ onClose, beginBy = null }) {
             </svg>
           </button>
           <span className="byb-titel">{titel}</span>
+          {/* Die leesplan is 'n KNOPPIE in die kop, nie 'n kaart oor die boeke
+              nie (Dewald, 1 Januarie 2027: mense gebruik hierdie Bybel Sondae
+              in die kerk — die boeke, die soek en die boekmerk moet eerste
+              wees). Die plan maak op sy dagblad oop: daar staan die welkom en
+              Lees verder. */}
+          {view === 'boeke' && (
+            <button className="byb-plan" onPointerDown={voorlaaiPlan}
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-bybel-365', { detail: { doen: 'dag', van: 'bybel' } }))}>
+              365-dae-leesplan
+            </button>
+          )}
           <button className="byb-sluit" onClick={onClose} aria-label="Sluit">✕</button>
         </div>
 
         <div className="byb-body" ref={bodyRef}>
-
-          {/* Die leesplan staan HEEL BO, en teken sonder om iets te laai — dit
-              is Dewald se tweede tik (BYBEL, dan LEES VERDER). */}
-          {view === 'boeke' && !soek.trim() && <BybelPlanKaart />}
 
           {/* Vertaling — altyd sigbaar */}
           {weergawe && (
