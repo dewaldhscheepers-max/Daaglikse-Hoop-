@@ -91,7 +91,8 @@ node src/data/bybel365V1Vas.toets.mjs         # die OORSPRONKLIKE rooster greep 
 node src/data/jaarplan.toets.mjs              # die leesplan se reëls: lees verder, plek, ongedaan, wie is nuut, 108 toetse
 node src/data/jaarplanBerging.toets.mjs       # rugsteun voor die eerste skryf, stukkende data, eerlike mislukking, 25 toetse
 node src/data/bybel365V2.toets.mjs            # die nuwe rooster vers vir vers + die beskermde pare, 51 toetse
-node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, 170 toetse
+node src/data/jaarplanOpdatering.toets.mjs    # opdatering EN terugrol: die ou app en die nuwe op een berging, halwe hoofstukke bly, 28 toetse
+node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, tot ~200 woorde, 171 toetse
 node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4262 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
@@ -557,9 +558,11 @@ sertifikaat) wag op sy goedkeuring van week een.
   vinger land).
 * **Eenvoudiger vir ouer mense** (Dewald, dieselfde aand): GEEN balk oor die
   teks nie — die "Maak ongedaan"-toast is weg; 'n merkie word op die DAGBLAD
-  afgehaal met **Verwyder merkie**. Die welkom het geen knoppie nie, staan BO
-  die teks (nooit daaroor) en gaan ná 8s vanself weg; die lyf rol dan met sy
-  hoogte terug sodat die vers nie spring nie. **Begin Dag 1 / Lees verder maak
+  afgehaal met **Verwyder merkie**. Die welkom staan in die BYBEL, op die kaart
+  bo **Lees verder** (`BybelPlanKaart.jsx`, 1 Januarie 2027) — nooit in die plan
+  en nooit by die teks nie, en sonder 'n knoppie. Op die dagblad staan die groot
+  groen knoppie BO die lys gedeeltes. 'n Los `0` het op die klaar-skerm gestaan
+  (`{week && …}` met week 0): `kykGevalle.mjs` eis nou dat daar geen is nie. **Begin Dag 1 / Lees verder maak
   ALTYD die teks oop**, ook van die e-boekblad en Leesplanne af — net "Sien die
   leesplan" (`doen: 'dag'`) wys die dagblad. Die kaart laai die plan en die
   volgende hoofstuk vooraf (`jaarplanLaai.js`). Kan iets nie gestoor word nie,
@@ -577,7 +580,12 @@ sertifikaat) wag op sy goedkeuring van week een.
   twee of meer kruisverwysings op een dag.
 * **SPOEL 28**: `/bybel365.json` en `/b365/` is in die leesplanne-kas
   (StaleWhileRevalidate) sodat die plan sonder internet oopmaak.
-* Blaaiertoetse in die scratchpad: `kykGevalle.mjs` (Dewald se sewe gevalle, 50
+* **Die dokument vir Dewald** (`docs/bybel365-dag1-7-begeleiding.docx` + `.pdf`)
+  word UIT `begeleiding.json` gebou — nooit met die hand nie:
+  `node skrifte/b365-dokument-inhoud.mjs <uit.json>` en dan
+  `python3 skrifte/b365-dokument-bou.py <uit.json> <dok.docx>`. Verander die
+  begeleiding, bou dit weer.
+* Blaaiertoetse in die scratchpad: `kykGevalle.mjs` (Dewald se sewe gevalle, 62
   metings), `kykLuister.mjs` (Luister voor/ná — pixel-identies) en
   `kykBestaande.mjs` (bestaande lesers bly op V1, met 'n rugsteun).
 

@@ -47,3 +47,13 @@
   cursor: pointer;
 }
 .bpk-plan:active { color: #2F4129; }
+
+.bpk-welkom {
+  background: #FFF6DE;
+  border: 1px solid #E8D49C;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 10px;
+}
+.bpk-welkom p { margin: 0; font-family: var(--font-body); font-size: 18px; line-height: 1.45; color: #231F1B; }
+.bpk-welkom p:first-child { font-weight: 700; }

@@ -60,7 +60,10 @@ for (const [n, d] of Object.entries(B.dae)) {
   waar('gebed begin met "Vader"', /^Vader,/.test(d.gebed))
   waar('gebed eindig met "In Jesus se Naam. Amen."', d.gebed.endsWith('In Jesus se Naam. Amen.'))
   const kern = w(d.kyk) + w(d.verband.teks) + w(d.vraag) + w(d.doen) + w(d.gebed)
-  waar(`kern-begeleiding ongeveer 100–190 woorde (${kern})`, kern >= 100 && kern <= 195)
+  /* Dewald, 1 Januarie 2027: "tot ongeveer 200 woorde indien die inhoud dit
+     regverdig. Moenie uitstekende Bybelse leringe verloor bloot om die
+     woordtelling te verminder nie." */
+  waar(`kern-begeleiding ongeveer 100–210 woorde (${kern})`, kern >= 100 && kern <= 210)
   waar('“Kyk hiervoor” is EEN sin', (d.kyk.match(/[.?!](\s|$)/g) || []).length <= 2)
   waar('geen naam van Dewald onder versinde verhale', !/Dewald/.test(JSON.stringify(d)))
 
