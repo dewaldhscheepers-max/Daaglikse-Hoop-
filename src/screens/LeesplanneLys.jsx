@@ -5,6 +5,7 @@ import { sharePlan } from '../shareUtil'
 import { BOEK_PLANNE, asKaart } from '../data/boekPlanne'
 import VolgJesus52Kaart from '../components/VolgJesus52Kaart'
 import Bybel365Kaart from '../components/Bybel365Kaart'
+import { sinskas } from '../data/inkleurBoeke'
 import './LeesplanneLys.css'
 
 /* ── Ikone: dun lyn-ikone in plaas van emoji's ── */
@@ -319,19 +320,54 @@ function leesAlles() {
   return p
 }
 
-function ctaLabel(plan, p) {
+/* ── Wat die knoppie sê ──
+ * Een helder sin per toestand, en die dag se plek in die hele plan: 'n mens
+ * van 70 moet nie hoef te raai wat gebeur as sy druk nie. */
+function knoppieTeks(plan, p) {
   if (!p.lastDay && p.klaarDae === 0) return 'Begin die plan'
   if (p.done) return 'Lees weer'
-  const nextDay = p.completed.includes(p.lastDay) ? p.lastDay + 1 : p.lastDay
-  return `Gaan voort — dag ${nextDay}`
+  const nextDay = Math.min(plan.total, p.completed.includes(p.lastDay) ? p.lastDay + 1 : (p.lastDay || 1))
+  return `Gaan voort · Dag ${nextDay} van ${plan.total}`
 }
 
-function PlanIcon({ plan }) {
+/* Titels kom in twee vorms (party in HOOFLETTERS). Op 'n kaart langs mekaar
+   lees dit soos 'n fout, dus word net 'n HOOFLETTER-titel in sinskas gewys.
+   Die data self word nie aangeraak nie. */
+const TITEL_SELF = { 'BID NOU': 'Bid Nou' }
+function kaartTitel(titel) {
+  const t = String(titel || '').trim()
+  if (TITEL_SELF[t]) return TITEL_SELF[t]
+  const letters = t.replace(/[^A-Za-zÀ-ÿ]/g, '')
+  return letters.length > 1 && letters === letters.toUpperCase() ? sinskas(t) : t
+}
+
+/* Die kleurvlak se donker kant: die plan se eie lynkleur, na swart gemeng.
+   In JS en nie met color-mix() nie — ouer Android-WebViews ken dit nie. */
+function donkerder(hex, f = 0.32) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
+  if (!m) return '#4A4060'
+  const n = parseInt(m[1], 16)
+  const k = c => Math.round(c * (1 - f)).toString(16).padStart(2, '0')
+  return `#${k(n >> 16)}${k((n >> 8) & 255)}${k(n & 255)}`
+}
+
+function PlanVlak({ plan, children }) {
+  const lig = plan.stroke || '#6B5C9E'
   return (
-    <div className="lpl-tile" style={{ background: plan.tint }}>
-      <svg viewBox="0 0 24 24" fill="none" stroke={plan.stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <div
+      className="lpl-vlak"
+      style={{ backgroundColor: donkerder(lig), backgroundImage: `linear-gradient(135deg, ${lig} 0%, ${donkerder(lig)} 100%)` }}
+    >
+      {/* Die groot ikoon as 'n watermerk regs; die klein een in 'n ring links. */}
+      <svg className="lpl-vlak-merk" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {ICONS[plan.icon]}
       </svg>
+      <div className="lpl-vlak-ikoon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          {ICONS[plan.icon]}
+        </svg>
+      </div>
+      {children}
     </div>
   )
 }
@@ -419,59 +455,82 @@ export default function LeesplanneLys({ onClose }) {
             <Bybel365Kaart />
           </div>
 
-          {PLANS.filter(plan => plan.id !== 'bybel-365').map(plan => {
-            const p = progress[plan.id]
-            const pct = Math.min(100, (p.klaarDae / plan.total) * 100)
-            const inProgress = p.klaarDae > 0 && !p.done
-
-            return (
-              <button key={plan.id} className="lpl-card" onClick={() => openPlan(plan)}>
-                <PlanIcon plan={plan} />
-
-                <div className="lpl-card-info">
-                  <div className="lpl-card-title">{plan.title}</div>
-                  <div className="lpl-card-desc">{plan.desc}</div>
-
-                  <div className="lpl-card-foot">
-                    <span className={`lpl-pill${p.done ? ' done' : ''}`}>
-                      {p.done ? 'Voltooi' : plan.meta}
+          {(() => {
+            const lys = PLANS.filter(plan => plan.id !== 'bybel-365')
+            /* Wat sy BESIG is om te lees, staan bo; die res bly in hulle
+               eie volgorde. Iemand wat niks begin het nie, sien die lys
+               presies soos altyd. */
+            const besig = lys.filter(plan => { const p = progress[plan.id]; return p.klaarDae > 0 && !p.done })
+            const res = lys.filter(plan => !besig.includes(plan))
+            const kaart = plan => {
+              const p = progress[plan.id]
+              const pct = Math.min(100, (p.klaarDae / plan.total) * 100)
+              const inProgress = p.klaarDae > 0 && !p.done
+              const lig = plan.stroke || '#6B5C9E'
+              return (
+                <div key={plan.id} className="lpl-card" data-plan={plan.id} onClick={() => openPlan(plan)}>
+                  <PlanVlak plan={plan}>
+                    <span className="lpl-dae">
+                      {p.done ? '✓ Voltooi' : inProgress ? 'Besig' : plan.meta.replace(' · gratis', '')}
                     </span>
-                    <span className="lpl-cta">{ctaLabel(plan, p)}</span>
-                  </div>
-
-                  {inProgress && (
-                    <div className="lpl-prog">
-                      <div className="lpl-prog-track">
-                        <div className="lpl-prog-fill" style={{ width: `${pct}%` }} />
-                      </div>
-                      <span className="lpl-prog-pct">{p.klaarDae} / {plan.total}</span>
+                    <div className="lpl-card-actions">
+                      <button
+                        className={`lpl-icon-btn${saved[plan.id] ? ' saved' : ''}`}
+                        onClick={e => handleSave(e, plan.id)}
+                        aria-label={saved[plan.id] ? 'Verwyder stoor' : 'Stoor'}
+                      >
+                        <BookmarkIcon filled={!!saved[plan.id]} />
+                      </button>
+                      <button
+                        className="lpl-icon-btn"
+                        onClick={e => handleShare(e, plan)}
+                        aria-label="Deel"
+                      >
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                          <polyline points="16 6 12 2 8 6"/>
+                          <line x1="12" y1="2" x2="12" y2="15"/>
+                        </svg>
+                      </button>
                     </div>
-                  )}
-                </div>
+                  </PlanVlak>
 
-                <div className="lpl-card-actions">
-                  <button
-                    className={`lpl-icon-btn${saved[plan.id] ? ' saved' : ''}`}
-                    onClick={e => handleSave(e, plan.id)}
-                    aria-label={saved[plan.id] ? 'Verwyder stoor' : 'Stoor'}
-                  >
-                    <BookmarkIcon filled={!!saved[plan.id]} />
-                  </button>
-                  <button
-                    className="lpl-icon-btn"
-                    onClick={e => handleShare(e, plan)}
-                    aria-label="Deel"
-                  >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-                      <polyline points="16 6 12 2 8 6"/>
-                      <line x1="12" y1="2" x2="12" y2="15"/>
-                    </svg>
-                  </button>
+                  <div className="lpl-card-info">
+                    <h2 className="lpl-card-title">{kaartTitel(plan.title)}</h2>
+                    <p className="lpl-card-desc">{plan.desc}</p>
+
+                    {inProgress && (
+                      <div className="lpl-prog" aria-label={`${p.klaarDae} van ${plan.total} dae gelees`}>
+                        <div className="lpl-prog-track">
+                          <div className="lpl-prog-fill" style={{ width: `${pct}%`, background: lig }} />
+                        </div>
+                        <span className="lpl-prog-pct">{p.klaarDae} / {plan.total}</span>
+                      </div>
+                    )}
+
+                    <button
+                      className={`lpl-knop${p.done ? ' klaar' : ''}`}
+                      style={p.done ? { color: lig, borderColor: lig } : { background: lig }}
+                      onClick={e => { e.stopPropagation(); openPlan(plan) }}
+                    >
+                      {knoppieTeks(plan, p)}
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
-              </button>
+              )
+            }
+            return (
+              <>
+                {besig.length > 0 && <h2 className="lpl-groep">Jy is besig</h2>}
+                {besig.map(kaart)}
+                {besig.length > 0 && <h2 className="lpl-groep">Nog leesplanne</h2>}
+                {res.map(kaart)}
+              </>
             )
-          })}
+          })()}
 
           <div className="lpl-donation-section">
             <p className="lpl-donation-text">

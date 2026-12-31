@@ -813,6 +813,18 @@ die app maak dit nie meer oop nie.
 * **Die skerm** `VolgJesus52.jsx` (z 240, onder die Bybel), die kaart
   `VolgJesus52Kaart.jsx` BO-AAN Leesplanne, met die Bybel in 365 dae se
   prent-kaart direk daaronder (die 365-kaart staan OOK nog op die e-boekblad).
+* **Die ander Leesplanne-kaarte** (Dewald: *"maak die Leesplanne-kaarte
+  mooier... sonder baie data"*): GEEN prente nie — 'n kleurvlak bo uit die plan
+  se eie `stroke` (CSS-gradiënt, die donker kant in JS bereken, nie
+  `color-mix()` nie), die ikoon in 'n ring, 'n groot watermerk-ikoon, stoor/deel
+  regs bo (44px), dan titel, twee reëls beskrywing (`line-clamp`), 'n balk by
+  "Besig", en EEN groot knoppie: *Begin die plan* / *Gaan voort · Dag 3 van 5* /
+  *Lees weer*. HOOFLETTER-titels wys in sinskas (`kaartTitel`, net die skerm).
+  Wat sy besig is, staan bo onder "Jy is besig"; die res in die ou volgorde. Die
+  kaart is 'n `div`, nie 'n `button` nie — die stoor-knoppies was knoppies BINNE
+  'n knoppie. `.lpl-card` dra `flex: 0 0 auto`: met `overflow: hidden` in die
+  flex-kolom krimp hy andersins tot 0. Op ≤359px staan die 365-kaart se reël en
+  knoppie onder mekaar ONDER (dit het oor die prent se opskrif gestaan).
 * **"VOLG JESUS is nou onder Leesplanne."** op die e-boekblad wys EEN keer
   (`vj52_skuif_gesien`), net vir wie die 52 dae nog nie oopgemaak het nie
   (`vj52_oopgemaak`), en net vir wie dit die afgelope VIER WEKE gedoen het

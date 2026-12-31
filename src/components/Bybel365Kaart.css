@@ -99,6 +99,9 @@
   .b365k-binne {
     flex-direction: column;
     align-items: flex-start;
+    /* Onder, saam. space-between het die reël na BO gestoot, oor die prent se
+       eie opskrif (gevind op 320px, 31 Desember 2026). */
+    justify-content: flex-end;
     gap: 8px;
   }
 }
