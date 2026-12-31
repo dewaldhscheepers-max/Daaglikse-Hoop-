@@ -87,6 +87,11 @@ node src/data/tydMetGodBerging.toets.mjs      # wat op die FOON beland, en oorle
 node src/data/tmgPopup.toets.mjs              # die opspringer NA die vloei, 23 toetse
 node src/data/skrifVerwysing.toets.mjs        # "Matteus 6:25-34" -> 'n plek in die Bybel, 61
 node src/data/bybel365.toets.mjs              # die 365-dae-plan, teen die egte GAB, 85 toetse
+node src/data/bybel365V1Vas.toets.mjs         # die OORSPRONKLIKE rooster greep vir greep vasgehou, 18 toetse
+node src/data/jaarplan.toets.mjs              # die leesplan se reëls: lees verder, plek, ongedaan, wie is nuut, 108 toetse
+node src/data/jaarplanBerging.toets.mjs       # rugsteun voor die eerste skryf, stukkende data, eerlike mislukking, 25 toetse
+node src/data/bybel365V2.toets.mjs            # die nuwe rooster vers vir vers + die beskermde pare, 51 toetse
+node src/data/b365Begeleiding.toets.mjs       # Dag 1-7 se begeleiding: elke aanhaling woord vir woord in die GAB, 170 toetse
 node src/data/boekPlanne.toets.mjs            # die e-boeke as leesplanne: elke lêer, elke dag, Bid Nou se 100 gebede, 4262 toetse
 node src/data/reekse.toets.mjs                # een reeks mag nie twee word nie + Luister se groepe en tellings + REEKS: … · DEEL n, 78 toetse
 node src/data/hoopSkakel.toets.mjs            # die gedeelde skakel /hoop/<id>, 44 toetse
@@ -506,16 +511,69 @@ Volledig in `docs/afrikaanse-bybel.md`. Lees dit voor jy aan die Bybel raak.
 
 ## Die hele Bybel in 365 dae
 
-Die enigste leesplan wat die APP se Bybel oopmaak. Elke ander plan onder
-`Leesplanne` dra sy eie teks in 'n JSON en wys dit inlyn; hierdie een stuur 'n
-mens na die GAB self, met die kruisverwysings en die soek wat reeds daar is.
-'n Plan om die HELE Bybel te lees mag nie sy eie kopie van die Bybel dra nie.
+### Die Bybelleesplan se nuwe leeservaring (31 Desember 2026 — fase 1, WAG op Dewald se goedkeuring)
 
-Daarom sit `Bybel365.css` op **z-index 239** en nie op 400 soos die ander
-(`DaeVanVrede.css`) nie. Die Bybel is 250. Op 400 sou die Bybel AGTER hierdie
-skerm oopmaak en die LEES-knoppie sou niks doen nie — presies waar VolgJesusLewe
-geval het. Die skerm bly OOP agter die Bybel, en die Bybel se eie sluit-knoppie
-sit die mens terug by dieselfde dag.
+Dewald se opdrag (*Claude-Opdrag-Bybel-in-365-Dae.txt*): *"Stel jou voor iemand
+van 85 maak die app môre-oggend oop... Druk BYBEL. Druk LEES VERDER. Lees die
+Skrifgedeelte. Druk KLAAR GELEES."* En bo alles: *"LUISTER NOU BLY PRESIES SOOS
+DIT IS"* en *"NIEMAND MAG HULLE VORDERING VERLOOR NIE."* Fase 1 staan op die tak
+en is NIE op `main` nie; fase 2 (die res van die jaar se begeleiding, die
+sertifikaat) wag op sy goedkeuring van week een.
+
+* **Die plan wys nou SELF die GAB-teks** (`gabVerse` in gab.js, dieselfde lêer en
+  kas as die Bybel). Die ou skerm het `open-bybel` gestuur, en dit het die Bybel
+  se boekmerk (`byb_laaste`) by elke "Lees" oorskryf. Die Bybel se boekmerk heet
+  nou **"My Bybelboekmerk"** en die plan het sy eie plek. Erkenning onder elke
+  gedeelte en by elke kruisverwysing; geen karakter van die teks verander nie.
+  Net die GAB — 'n leser wat 'n Engelse vertaling in die Bybel gekies het, lees
+  die plan steeds in die GAB.
+* **z-index 255**, BO die Bybel (250): die kaart bo-aan die Bybel
+  (`BybelPlanKaart.jsx`) maak die plan oop, en toemaak sit haar terug in die
+  Bybel. In `oorlegLae` staan `showBybel365` NOU ná `showBybel`, en die foon se
+  terug-knoppie stap binne die plan (`b365TerugRef`: leser → dag → hervatdag →
+  toe). `detail.doen === 'verder'` gaan reguit na die teks — die twee tikke.
+* **Die kaart teken sinchroon uit `b365_stand`** en skryf niks. Is daar ENIGIETS
+  van die plan op die foon maar geen opsomming nie, sê hy "Lees verder · Waar jy
+  laas was" sonder 'n dagnommer — nooit "Begin Dag 1" vir 'n bestaande leser nie
+  (die blaaiertoets het presies dit gevang).
+* **Twee roosters, en niemand word geskuif nie.** V1 = `public/bybel365.json`,
+  greep vir greep vasgehou (`bybel365V1Vas.toets.mjs`). V2 = `public/b365/v2.json`
+  (`skrifte/bou-bybel365-v2.mjs`, verslag in `docs/bybel365-v2-verslag.md`). V2
+  is AF (`V2_AAN = false` in `jaarplanBerging.js`); net `b365_voorskou = 'v2'` op
+  'n toestel sit dit aan, en dan net vir 'n leser by wie ONS MET SEKERHEID NIKS
+  vind nie (`kiesRooster`). V1-merkies gaan steeds na `b365_gelees` in dieselfde
+  vorm ("GEN 1"), V2 s'n na `b365_v2_gelees`; gelees word uit albei saam bereken.
+* **Alle besluite in `src/data/jaarplan.js`** (suiwer), **alle skrywes in
+  `src/data/jaarplanBerging.js`**: 'n rugsteun van die rou stringe voor die
+  eerste skryf (`b365_rugsteun`, nooit oorskryf nie), 'n stukkende lys word nooit
+  oorskryf nie, en 'n skryf sê of dit geslaag het — dan wys die skerm "Ons kon
+  jou plek nie stoor nie" met **Probeer weer**.
+* **Die leesplek** (`b365_plek`: `{r, dag, s, v, t}`) is die vers wat bo-aan die
+  skerm staan, 600ms ná die rol; sy hervat een vers vroeër (`OORLAP`). 'n ANDER
+  dag bekyk of 'n kruisverwysing lees, verander dit nie. Groter letters hou
+  dieselfde vers bo (`b365_letter`, 22px verstek, reëlhoogte 1,6).
+* **Klaar gelees** het 'n slot en ignoreer 'n druk binne 900ms nadat 'n gedeelte
+  oopgegaan het (Psalm 117 is twee verse: die volgende knoppie kan onder die
+  vinger land). Die toast "Genesis 1 is afgemerk · Maak ongedaan" bly 8s.
+* **Die begeleiding** (`public/b365/begeleiding.json`) hoort by 'n dag se SKRIF:
+  dieselfde gedeeltes op die ander rooster kry dieselfde teks, ander gedeeltes
+  niks (`begeleidingVir`). `b365Begeleiding.toets.mjs` eis dat elke verwysing
+  bestaan en elke aanhaling WOORD VIR WOORD in die GAB staan — dit het drie van
+  my eie aanhalings gevang. Die Skrifverbande is 'n interne lys
+  (`docs/bybel365-verbande.md`, uit die kruisverwysings); V2 hou elke paar met
+  twee of meer kruisverwysings op een dag.
+* **SPOEL 28**: `/bybel365.json` en `/b365/` is in die leesplanne-kas
+  (StaleWhileRevalidate) sodat die plan sonder internet oopmaak.
+* Blaaiertoetse in die scratchpad: `kykGevalle.mjs` (Dewald se sewe gevalle, 50
+  metings), `kykLuister.mjs` (Luister voor/ná — pixel-identies) en
+  `kykBestaande.mjs` (bestaande lesers bly op V1, met 'n rugsteun).
+
+Die paragrawe hieronder beskryf die OU skerm (tot 31 Desember 2026). Wat oor die
+vordering per hoofstuk, die eerste onvoltooide dag en `b365_stand` gesê word,
+geld steeds.
+
+Die ou skerm was die enigste leesplan wat die APP se Bybel oopgemaak het, op
+z-index 239 sodat die Bybel bo hom kon oopmaak.
 
 **Vordering is per HOOFSTUK, nie per dag nie.** 'n Mens lees twee van die drie,
 haar foon lui, en sy kom vanaand terug. Tel ons per dag, is daardie twee weg en
@@ -544,9 +602,9 @@ rede vir `klaarDae`: elke ander plan lei die balkie se getal uit
 **Die plan word GEHAAL, nie gebundel nie.** `public/bybel365.json`, 29 KB,
 gebou deur `skrifte/bou-bybel365.mjs` uit Dewald se bronpakket. `globPatterns`
 in `vite.config.js` sluit JSON uit, dus laai wie die plan nooit oopmaak nie,
-hom ook nooit af — dieselfde besluit as die GAB se 66 boeke. Daar is ook geen
-looptyd-kasreël vir hierdie lêer nie, dus hoef `SPOEL` nie te beweeg wanneer
-die plan verander nie.
+hom ook nooit af — dieselfde besluit as die GAB se 66 boeke. Sedert SPOEL 28
+staan hy wel in die leesplanne-kas (StaleWhileRevalidate), so 'n regstelling
+land by die volgende oopmaak sonder dat SPOEL hoef te beweeg.
 
 Die bouskrif **weier om te skryf** as een verwysing nie ontleed nie of as een
 GAB-hoofstuk ongedek bly. `bybel365.toets.mjs` doen dieselfde keuring weer teen
