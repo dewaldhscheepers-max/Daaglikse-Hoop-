@@ -28,6 +28,7 @@
  *        public/b365/woorde-v1.json en docs/bybel365-v2-verslag.md)
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { pareVan, sterk } from './_b365Verbande.mjs'
 
 const V1 = JSON.parse(readFileSync(new URL('../public/bybel365.json', import.meta.url)))
 const kas = {}
@@ -146,6 +147,15 @@ function bou() {
   /* Die eerste week en die dae van die beskermde pare bly HEEL soos in V1:
      dieselfde Skrif, dus geld dieselfde begeleiding op albei roosters. */
   for (const it of items) if (VAS_DAE.has(it.v1dag) && it.dag === it.v1dag) it.vas = true
+  /* Elke STERK V1-paar (twee of meer kruisverwysings tussen die dag se OT- en
+     NT-gedeelte) bly saam op sy V1-dag. Dewald: "Indien 'n nuwe indeling 'n
+     sterk verband sou breek, behou die verband en verbeter die leestyd eerder
+     op 'n ander plek." */
+  for (const d of V1.dae) for (const p of pareVan(d).filter(sterk)) {
+    for (const g of [p.ot, p.nt]) for (const it of items) {
+      if (it.b === g.b && it.h === g.h && it.v1dag === d.d && it.dag === d.d) { it.vas = true; it.paar = true }
+    }
+  }
 
   for (const it of items) it.w = woordeVan(it.b, it.h, it.van, it.tot)
   return { items, foute }
@@ -162,7 +172,7 @@ function balanseer(items, DAE) {
   const gem = totaal / DAE
   const band = Number(process.env.BAND || 0.2) * gem
   const straf = w => { const d = Math.abs(w - gem); return d <= band ? 0 : (d - band) ** 2 }
-  const LAMBDA = Number(process.env.LAMBDA || 10000), MAKS = 5, K = 26
+  const LAMBDA = Number(process.env.LAMBDA || 4000), MAKS = 5, K = 26
   const spore = ['nt', 'verhaal', 'wysheid']
   let rondes = 0
   for (let rondte = 0; rondte < 4; rondte++) for (const s of spore) {

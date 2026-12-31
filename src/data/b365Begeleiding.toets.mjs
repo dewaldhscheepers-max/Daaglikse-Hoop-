@@ -1,0 +1,107 @@
+/* Die daaglikse begeleiding (`public/b365/begeleiding.json`) — gekeur teen
+ * die rooster en die EGTE Bybelteks.
+ *
+ * Dewald: *"As die leser nie die ontdekking met 'n spesifieke vers kan nagaan
+ * nie, ondersoek dit weer."* Daarom eis hierdie toets dat elke verwysing in
+ * die teks bestaan, en dat elke aanhaling tussen “ en ” woord vir woord in die
+ * GAB staan — in een van die dag se hoofstukke of 'n hoofstuk wat genoem word.
+ *
+ * Loop met:  node src/data/b365Begeleiding.toets.mjs
+ */
+import { readFileSync } from 'node:fs'
+import { gedeeltesVan } from './jaarplan.js'
+import { ontleedSkrif } from './skrifVerwysing.js'
+
+let reg = 0, val = 0
+function is(naam, kry, wag) {
+  if (JSON.stringify(kry) === JSON.stringify(wag)) { reg++; return }
+  val++
+  console.log(`  VAL  ${naam}\n         kry: ${JSON.stringify(kry)}\n         wag: ${JSON.stringify(wag)}`)
+}
+const waar = (n, k) => is(n, !!k, true)
+
+const lees = p => JSON.parse(readFileSync(new URL(p, import.meta.url)))
+const B = lees('../../public/b365/begeleiding.json')
+const V1 = lees('../../public/bybel365.json')
+const V2 = lees('../../public/b365/v2.json')
+const kas = {}
+const boek = k => kas[k] || (kas[k] = lees(`../../public/gab/${k}.json`))
+const w = t => String(t || '').split(/\s+/).filter(Boolean).length
+const plat = t => String(t).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').toLowerCase()
+
+/* Al die verwysings in 'n stuk teks: "Genesis 4:7", "Matteus 7:25 en 27",
+   "Levitikus 6:12–13". Gee [boek, hoofstuk, vers] terug. */
+const NAME = 'Genesis|Eksodus|Levitikus|Numeri|Deuteronomium|Josua|Rigters|Rut|Jesaja|Jeremia|Matteus|Markus|Lukas|Johannes|Handelinge|Romeine|Hebreërs|Psalm|Psalms|Openbaring|1 Petrus|2 Korintiërs'
+function verwysings(t) {
+  const uit = []
+  const re = new RegExp(`(${NAME}) (\\d+):(\\d+)(?:[–-](\\d+))?`, 'g')
+  let m
+  while ((m = re.exec(t))) {
+    const s = ontleedSkrif(`${m[1]} ${m[2]}:${m[3]}`)
+    uit.push({ teks: m[0], boek: s && s.boek, hoofstuk: Number(m[2]), van: Number(m[3]), tot: Number(m[4] || m[3]) })
+  }
+  return uit
+}
+function bestaan(r) {
+  try { const v = boek(r.boek).hoofstukke[r.hoofstuk - 1]; return !!v && r.van >= 1 && r.tot <= v.length && r.tot >= r.van } catch { return false }
+}
+
+const gebruik = { titel: new Map(), gebed: new Map(), doen: new Map(), kyk: new Map(), vraag: new Map() }
+
+for (const [n, d] of Object.entries(B.dae)) {
+  console.log(`\n── Dag ${n}: ${d.titel} ──`)
+  const v1 = gedeeltesVan(V1, n).map(g => g.sleutel)
+  is('die begeleiding hoort by V1 se Dag ' + n, d.skrif, v1)
+  const v2 = gedeeltesVan(V2, n).map(g => g.sleutel)
+  is('en V2 se Dag ' + n + ' is dieselfde Skrif (dus geld dit op albei)', JSON.stringify(v2) === JSON.stringify(v1), true)
+
+  for (const k of ['titel', 'kyk', 'vraag', 'antwoord', 'doen', 'gebed']) waar(`${k} bestaan`, String(d[k] || '').trim().length > 5)
+  waar('verband het teks', d.verband && d.verband.teks && ['saam', 'nader'].includes(d.verband.soort))
+  waar('gebed begin met "Vader"', /^Vader,/.test(d.gebed))
+  waar('gebed eindig met "In Jesus se Naam. Amen."', d.gebed.endsWith('In Jesus se Naam. Amen.'))
+  const kern = w(d.kyk) + w(d.verband.teks) + w(d.vraag) + w(d.doen) + w(d.gebed)
+  waar(`kern-begeleiding ongeveer 100–190 woorde (${kern})`, kern >= 100 && kern <= 195)
+  waar('“Kyk hiervoor” is EEN sin', (d.kyk.match(/[.?!](\s|$)/g) || []).length <= 2)
+  waar('geen naam van Dewald onder versinde verhale', !/Dewald/.test(JSON.stringify(d)))
+
+  for (const [k, m] of Object.entries(gebruik)) {
+    const s = plat(d[k])
+    if (m.has(s)) is(`${k} herhaal Dag ${m.get(s)}`, true, false)
+    m.set(s, n)
+  }
+
+  // Elke verwysing bestaan; elke aanhaling staan in die teks.
+  const velde = [d.kyk, d.verband.teks, d.vraag, d.antwoord, d.doen, ...(d.help || []).map(h => h.teks)]
+  for (const t of velde) {
+    for (const r of verwysings(t)) waar(`verwysing bestaan: ${r.teks}`, r.boek && bestaan(r))
+    const hoofstukke = new Set([...d.skrif.map(s => s.split(':')[0]), ...verwysings(t).map(r => `${r.boek} ${r.hoofstuk}`)])
+    const bron = plat([...hoofstukke].map(h => { const [b, c] = h.split(' '); try { return boek(b).hoofstukke[c - 1].join(' ') } catch { return '' } }).join(' '))
+    for (const q of t.matchAll(/“([^”]+)”/g)) {
+      for (const stuk of q[1].split('…').map(s => s.trim()).filter(s => s.length >= 6)) {
+        waar(`aanhaling in die GAB: “${stuk.slice(0, 50)}”`, bron.includes(plat(stuk)))
+      }
+    }
+  }
+}
+
+console.log('\n── Boekinleidings by die eerste ontmoeting ──')
+const nodig = new Set()
+for (const n of Object.keys(B.dae)) for (const s of B.dae[n].skrif) {
+  const b = s.split(' ')[0]
+  const eerste = V1.dae.findIndex(d => d.l.some(r => r[0] === b)) + 1
+  if (eerste === Number(n)) nodig.add(b)
+}
+for (const b of nodig) {
+  const i = B.boeke[b]
+  waar(`inleiding vir ${b}`, i && w(i.teks) >= 50 && w(i.teks) <= 130 && i.kyk)
+}
+
+console.log('\n── Die terugblik ──')
+const t1 = B.terugblik && B.terugblik['1']
+waar('week 1 het een ontdekking en een vraag', t1 && t1.ontdekking && t1.vraag)
+for (const r of verwysings(t1.ontdekking)) waar(`terugblik se verwysing bestaan: ${r.teks}`, bestaan(r))
+waar('die terugblik praat net oor dae 1-7', verwysings(t1.ontdekking).every(r =>
+  [1, 2, 3, 4, 5, 6, 7].some(n => B.dae[n].skrif.includes(`${r.boek} ${r.hoofstuk}`))))
+
+console.log(`\n${reg} reg, ${val} vals\n`)
+process.exit(val ? 1 : 0)

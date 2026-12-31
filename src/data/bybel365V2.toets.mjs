@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { gedeeltesVan, isGelees, saam, dagKlaar, NT_BOEKE } from './jaarplan.js'
+import { pareVan, sterk } from '../../skrifte/_b365Verbande.mjs'
 
 let reg = 0, val = 0
 function is(naam, kry, wag) {
@@ -89,6 +90,16 @@ const verseVan = (plan, n) => {
 }
 for (const n of [1, 2, 3, 4, 5, 6, 7, 14, 16, 230, 261]) is(`Dag ${n} = V1 se Dag ${n}`, verseVan(V2, n), verseVan(V1, n))
 waar('Dag 58 het Eksodus 12 en Johannes 19 se kruisiging (19:17-42)', op(58, 'JHN', 19, 17, 42) && op(58, 'EXO', 12, 1, 51))
+
+console.log('\n── Geen sterk V1-paar word geskei nie ──')
+{
+  const geskei = []
+  for (const d of V1.dae) for (const p of pareVan(d).filter(sterk)) {
+    const saamOp = V2.dae.some(dd => dd.l.some(r => r[0] === p.ot.b && r[1] === p.ot.h) && dd.l.some(r => r[0] === p.nt.b && r[1] === p.nt.h))
+    if (!saamOp) geskei.push(`V1 Dag ${d.d}: ${p.ot.b} ${p.ot.h} + ${p.nt.b} ${p.nt.h}`)
+  }
+  is('elke paar met twee of meer kruisverwysings staan saam op een V2-dag', geskei, [])
+}
 
 console.log('\n── Volgorde ──')
 const pos = {}
