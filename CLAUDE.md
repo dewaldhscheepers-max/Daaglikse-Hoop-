@@ -816,10 +816,12 @@ die app maak dit nie meer oop nie.
 * **Die ander Leesplanne-kaarte** (Dewald: *"maak die Leesplanne-kaarte
   mooier... sonder baie data"*): GEEN prente nie — 'n kleurvlak bo uit die plan
   se eie `stroke` (CSS-gradiënt, die donker kant in JS bereken, nie
-  `color-mix()` nie), die ikoon in 'n ring, 'n groot watermerk-ikoon, stoor/deel
-  regs bo (44px), dan titel, twee reëls beskrywing (`line-clamp`), 'n balk by
-  "Besig", en EEN groot knoppie: *Begin die plan* / *Gaan voort · Dag 3 van 5* /
-  *Lees weer*. HOOFLETTER-titels wys in sinskas (`kaartTitel`, net die skerm).
+  `color-mix()` nie) met die ikoon, die plan se NAAM en "5 DAE"/"✓ VOLTOOI" op
+  die vlak self (Dewald, 1 Januarie 2027: geen BESIG-etiket, minder oop spasie),
+  'n groot watermerk-ikoon, dan twee reëls beskrywing (`line-clamp`), 'n balk by
+  wie besig is, en EEN knoppie (*Begin die plan* / *Gaan voort · Dag 3 van 5* /
+  *Lees weer*) met stoor/deel (44px, stil grys) langs hom. Op ≤359px sê die
+  knoppie net *Gaan voort* — die balk wys die dag. 'n Dun lyntjie om elke kaart. HOOFLETTER-titels wys in sinskas (`kaartTitel`, net die skerm).
   Wat sy besig is, staan bo onder "Jy is besig"; die res in die ou volgorde. Die
   kaart is 'n `div`, nie 'n `button` nie — die stoor-knoppies was knoppies BINNE
   'n knoppie. `.lpl-card` dra `flex: 0 0 auto`: met `overflow: hidden` in die

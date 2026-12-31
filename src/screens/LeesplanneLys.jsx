@@ -327,7 +327,8 @@ function knoppieTeks(plan, p) {
   if (!p.lastDay && p.klaarDae === 0) return 'Begin die plan'
   if (p.done) return 'Lees weer'
   const nextDay = Math.min(plan.total, p.completed.includes(p.lastDay) ? p.lastDay + 1 : (p.lastDay || 1))
-  return `Gaan voort · Dag ${nextDay} van ${plan.total}`
+  /* Die dag-deel val op 'n smal foon weg (CSS); die balk wys dit dan. */
+  return <>Gaan voort<span className="lpl-knop-dag"> · Dag {nextDay} van {plan.total}</span></>
 }
 
 /* Titels kom in twee vorms (party in HOOFLETTERS). Op 'n kaart langs mekaar
@@ -374,7 +375,7 @@ function PlanVlak({ plan, children }) {
 
 function BookmarkIcon({ filled }) {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
     </svg>
   )
@@ -469,11 +470,42 @@ export default function LeesplanneLys({ onClose }) {
               const lig = plan.stroke || '#6B5C9E'
               return (
                 <div key={plan.id} className="lpl-card" data-plan={plan.id} onClick={() => openPlan(plan)}>
+                  {/* Die NAAM staan op die kleurvlak (Dewald, 1 Januarie 2027:
+                      "Die naam ... kan staan waar besig staan"); geen
+                      BESIG-etiket nie — die balk sê dit reeds. Stoor en deel
+                      staan stil langs die knoppie. */}
                   <PlanVlak plan={plan}>
-                    <span className="lpl-dae">
-                      {p.done ? '✓ Voltooi' : inProgress ? 'Besig' : plan.meta.replace(' · gratis', '')}
-                    </span>
-                    <div className="lpl-card-actions">
+                    <div className="lpl-vlak-teks">
+                      <h2 className="lpl-card-title">{kaartTitel(plan.title)}</h2>
+                      <span className="lpl-dae">
+                        {p.done ? '✓ Voltooi' : plan.meta.replace(' · gratis', '')}
+                      </span>
+                    </div>
+                  </PlanVlak>
+
+                  <div className="lpl-card-info">
+                    <p className="lpl-card-desc">{plan.desc}</p>
+
+                    {inProgress && (
+                      <div className="lpl-prog" aria-label={`${p.klaarDae} van ${plan.total} dae gelees`}>
+                        <div className="lpl-prog-track">
+                          <div className="lpl-prog-fill" style={{ width: `${pct}%`, background: lig }} />
+                        </div>
+                        <span className="lpl-prog-pct">{p.klaarDae} / {plan.total}</span>
+                      </div>
+                    )}
+
+                    <div className="lpl-onder">
+                      <button
+                        className={`lpl-knop${p.done ? ' klaar' : ''}`}
+                        style={p.done ? { color: lig, borderColor: lig } : { background: lig }}
+                        onClick={e => { e.stopPropagation(); openPlan(plan) }}
+                      >
+                        <span>{knoppieTeks(plan, p)}</span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                      </button>
                       <button
                         className={`lpl-icon-btn${saved[plan.id] ? ' saved' : ''}`}
                         onClick={e => handleSave(e, plan.id)}
@@ -486,38 +518,13 @@ export default function LeesplanneLys({ onClose }) {
                         onClick={e => handleShare(e, plan)}
                         aria-label="Deel"
                       >
-                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
                           <polyline points="16 6 12 2 8 6"/>
                           <line x1="12" y1="2" x2="12" y2="15"/>
                         </svg>
                       </button>
                     </div>
-                  </PlanVlak>
-
-                  <div className="lpl-card-info">
-                    <h2 className="lpl-card-title">{kaartTitel(plan.title)}</h2>
-                    <p className="lpl-card-desc">{plan.desc}</p>
-
-                    {inProgress && (
-                      <div className="lpl-prog" aria-label={`${p.klaarDae} van ${plan.total} dae gelees`}>
-                        <div className="lpl-prog-track">
-                          <div className="lpl-prog-fill" style={{ width: `${pct}%`, background: lig }} />
-                        </div>
-                        <span className="lpl-prog-pct">{p.klaarDae} / {plan.total}</span>
-                      </div>
-                    )}
-
-                    <button
-                      className={`lpl-knop${p.done ? ' klaar' : ''}`}
-                      style={p.done ? { color: lig, borderColor: lig } : { background: lig }}
-                      onClick={e => { e.stopPropagation(); openPlan(plan) }}
-                    >
-                      {knoppieTeks(plan, p)}
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <polyline points="9 18 15 12 9 6"/>
-                      </svg>
-                    </button>
                   </div>
                 </div>
               )
