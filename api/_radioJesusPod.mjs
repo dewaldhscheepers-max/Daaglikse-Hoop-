@@ -26,6 +26,7 @@
 import { createHash } from 'node:crypto'
 import { meetKlank } from './_klankMeet.mjs'
 import { INHOUD_VERSAMELING } from './_radioInkomend.mjs'
+import { ENGELS_STEL, sleutelVan as lysSleutel } from '../src/data/radioEngels.js'
 
 export const KATALOGUS = 'https://jesuspod.com/data/music.json'
 export const JP_VERSAMELING = 'hoopRadioJesusPod'         // een dok per snit: status
@@ -57,7 +58,9 @@ export const pad = (album, snit) => `audio/jesuspod/${album}/${snit}.mp3`
 /* Die katalogus → die snitte wat speel. Suiwer. Versamelalbums ("… on
    JesusPOD", kunstenaar JesusPOD) kom LAASTE, sodat 'n snit by sy eie album
    bly; dieselfde titel by dieselfde kunstenaar speel een keer. */
-export function kiesSnitte(katalogus) {
+/* `net`: 'n stel `<album>/<snit>`-sleutels — net daardie snitte (31 Des 2026:
+   die 50 in radioEngels.js; niks anders kom vanself in nie). `null` = alles. */
+export function kiesSnitte(katalogus, net = null) {
   const albums = (katalogus && Array.isArray(katalogus.albums) ? katalogus.albums : [])
     .filter(a => a && slak(a.id) && GENRE_STYL[a.genre] && TAAL_OK.has(a.lang) && a.downloadAllowed !== false && Array.isArray(a.tracks))
   const isVersamel = a => /on-jesuspod/.test(a.id) || String(a.artist || '').trim().toLowerCase() === 'jesuspod'
@@ -66,6 +69,7 @@ export function kiesSnitte(katalogus) {
   for (const a of albums) {
     for (const t of a.tracks) {
       if (!t || !slak(t.id) || !isJpMp3(t.mp3)) continue
+      if (net && !net.has(lysSleutel(a.id, t.id))) continue
       const naam = skoon(t.title, 120)
       if (!naam) continue
       const k = sleutelVan(naam) + '|' + (isVersamel(a) ? '' : sleutelVan(a.artist))
@@ -104,7 +108,7 @@ export async function jesuspodStap(ctx) {
     await slot.skryf([{ coll: 'hoopRadioWerk', id: 'jesuspod', data: { geloop: nou, besig: false, laasFout: String(e.message || e).slice(0, 160) } }])
     return { klaar: true, bygevoeg: 0, fout: String(e.message || e) }
   }
-  const snitte = kiesSnitte(kat)
+  const snitte = kiesSnitte(kat, 'jpNet' in ctx ? ctx.jpNet : ENGELS_STEL)
   const status = new Map((await db.lysDokke(JP_VERSAMELING, { grootte: 300, maks: 20000 })).map(d => [d.id, d]))
   const totaal = { bygevoeg: 0, bestaan: 0, uitgesluit: 0, wag: 0 }
   const begin = klok()

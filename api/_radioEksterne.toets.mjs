@@ -184,7 +184,7 @@ const rss = (bron, eps) => `<rss><channel><title>${BRON[bron].titel}</title><itu
 // ── Die 31 dae ──
 const SIMULASIE = { begin: '2027-01-04', dae: 31 }
 const EPS = {}
-const DUUR = { joyce15: [14, 15, 13, 16], encounter: [20, 18, 25, 22], equip_empower: [28, 30, 25, 33], talk_it_out: [50, 55, 45], therapy_theology: [50, 45, 52], back_porch: [40], lisa_bevere: [55, 50, 60], jesus_people: [45, 48, 52], girls_gone_bible: [58, 62, 55], life_church: [40, 45, 50], lakepointe: [38, 42, 47], church2819: [48, 52], transformation: [55, 50], daily_hope: [25, 26, 24] }
+const DUUR = { joyce15: [14, 15, 13, 16], encounter: [20, 18, 25, 22], equip_empower: [28, 30, 25, 33], talk_it_out: [50, 55, 45], therapy_theology: [50, 45, 52], back_porch: [40], lisa_bevere: [55, 50, 60], jesus_people: [45, 48, 52], girls_gone_bible: [58, 62, 55], life_church: [40, 45, 50], lakepointe: [38, 42, 47], church2819: [48, 52], transformation: [55, 50], daily_hope: [15, 26, 22] }
 const net = valsNet()
 for (const b of BRONNE) {
   EPS[b.id] = Array.from({ length: 24 }, (_, i) => {
@@ -483,6 +483,14 @@ eis('middernag: die oorgang is werklik getoets (\'n item het oor middernag geloo
   eis('jesuspod: style uit die genre', k.find(x => x.album === 'dust-road').styl === 'country' && k.find(x => x.album === 'quiet').styl === 'instrumentaal' && k.find(x => x.album === 'holy-night').styl === 'aanbidding')
   eis('jesuspod: net jp-books.com/music/…mp3, presies die gasheer', isJpMp3(jp('a', 'b')) && !isJpMp3('https://jp-books.com.boos.net/music/a/b.mp3') && !isJpMp3('http://jp-books.com/music/a/b.mp3') && !isJpMp3('https://jp-books.com/partner/SLEUTEL/a/b.mp3') && !isJpMp3('https://jp-books.com/music/a/b.mp3?x=1') && !k.some(x => x.album === 'boos'))
 
+  // 31 Des 2026: net die snitte in die lys (radioEngels.js) — 'n album se ander snitte, en ander albums, kom nie in nie.
+  const kNet = kiesSnitte(kat, new Set(['holy-night/worthy', 'quiet/still']))
+  eis('jesuspod: met \'n lys net daardie snitte (die nommer voor die naam tel nie)', kNet.map(x => x.id).join() === 'holy-night__02-worthy,quiet__01-still', kNet.map(x => x.id))
+  const dbn = valsDb()
+  let tn = sa('2027-01-04T02:20:00'); const sn = new Slot(dbn, 'jpn', () => tn); await sn.neem()
+  const jn = await jesuspodStap({ db: dbn, berg: valsBerg(), haal: async url => url === KATALOGUS ? { ok: true, status: 200, json: async () => structuredClone(kat) } : { ok: false, status: 404 }, klok: () => (tn += 500), sinkGrens, slot: sn })
+  eis('jesuspod: sonder `jpNet` geld die 50 — niks uit hierdie katalogus kom vanself in nie', jn.totaal === 0 && jn.bygevoeg === 0, jn)
+
   const dbj = valsDb(), bj = valsBerg()
   const grepe = { 'holy-night/01-holy': mp3(30), 'holy-night/02-worthy': mp3(32), 'dust-road/01-road': mp3(33), 'quiet/01-still': mp3(34), 'worship-on-jesuspod-vol-1/02-nuut': mp3(32) }   // "Net hier" is dieselfde OPNAME as Worthy
   const versoeke = []
@@ -496,7 +504,7 @@ eis('middernag: die oorgang is werklik getoets (\'n item het oor middernag geloo
     return { ok: false, status: 404 }
   }
   let tj = sa('2027-01-04T02:20:00')
-  const ctxj = () => { const s = new Slot(dbj, 'jp' + tj, () => tj); return { s, ctx: { db: dbj, berg: bj, haal: haalj, klok: () => (tj += 500), sinkGrens, slot: s } } }
+  const ctxj = () => { const s = new Slot(dbj, 'jp' + tj, () => tj); return { s, ctx: { db: dbj, berg: bj, haal: haalj, klok: () => (tj += 500), sinkGrens, slot: s, jpNet: null } } }
   let { s, ctx } = ctxj(); await s.neem()
   let j = await jesuspodStap(ctx)
   const items = () => [...(dbj.v.hoopRadio || new Map())].map(([id, d]) => ({ id, ...d.data })).filter(i => i.soort === 'gasLiedjie')

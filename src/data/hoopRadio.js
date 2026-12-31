@@ -451,6 +451,16 @@ export function volgende(staatIn, inhoud, instellingsIn = {}, programme = [], no
         staat.naJingle = volg.rol === 'jingle'
         return { item: volg, staat }
       }
+    } else if (voor[0].rol === 'boodskap') {
+      /* Die INTRO het reeds gespeel: die boodskap speel klaar (met sy jingle),
+         dan die program. Sonder dit het die Daaglikse Hoop 'n intro sonder sy
+         boodskap gelaat — "die intro word nooit oorgeslaan nie" geld ook
+         andersom (31 Des 2026, gevind toe die aandpodcast na 18:30 skuif). */
+      staat.tou = voor[1] && voor[1].rol === 'jingle' ? [voor[0], voor[1]] : [voor[0]]
+      gee(voor.filter(t => !staat.tou.includes(t)))
+      const volg = staat.tou.shift()
+      staat.naJingle = false
+      return { item: volg, staat }
     } else {
       staat.tou = voor[0].rol === 'jingle' ? [voor[0]] : []
       gee(voor.filter(t => !staat.tou.includes(t)))

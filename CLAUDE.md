@@ -147,8 +147,9 @@ node src/data/hoopRadioStres.toets.mjs        # die radio se WAARBORGE oor 3 000
 node src/data/hoopRadioRooster.toets.mjs      # een radio vir almal: elke foon dieselfde item op dieselfde sekonde + vandag se Daaglikse Hoop 3x 'n dag + die intro nooit oorgeslaan + die gebed vir die week/naweek/maand, 702 toetse
 node api/_hoopRadioNota.toets.mjs             # watter van 'n nota se velde na die radio gaan, en sy SA-dag, 15 toetse
 node src/data/hoopRadioMeng.toets.mjs         # die musiekmengsel: AF = greep vir greep die ou radio, 2:1 deur programme heen, musiektye + die weekrooster, 667 toetse
-node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 20:45+75 = 22:00, 1 Aug 2027, Woensdag se terugval, Daily Hope, 426 toetse
-node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, JesusPOD se katalogus, agt dae vooruit, 128 toetse
+node src/data/radioEksterne.toets.mjs         # die eksterne programme: toevoer, beplanner, Sondagaand, 18:30 klaar voor 20:00, 21:30 kort (15-25 min) klaar voor 22:00, 1 Aug 2027, Woensdag se terugval, Daily Hope, 482 toetse
+node src/data/radioEngels.toets.mjs           # die Engelse musiek: net die 50 JesusPOD-liedjies, die res gestoor maar uit die rotasie, 14 toetse
+node api/_radioEksterne.toets.mjs             # die NAGTAAK: 31 dae sonder besoeke, middernag as een tydlyn, die slot, onderbrekings, stukkende bronne, die invoerplek, die cron, JesusPOD se katalogus (net die 50), agt dae vooruit, 130 toetse
 node --test src/data/radioBlok.toets.mjs      # Dewald se blok-wag: die hele blok met oorgange voor die beskermde tyd, 12 toetse
 node api/_hoopRadioEtikette.toets.mjs         # 'n liedjie se styl en die gasmusiek se krediet oor die draad, 12 toetse
 node src/data/radioMeet.toets.mjs             # die radio se telling: net totale, elke drempel een keer, 19 toetse
@@ -3464,6 +3465,28 @@ daardie twee toetse nie.
 * Wat NIE hier getoets kon word nie: die egte toevoere (Apple en die podcast-
   gashere is in hierdie houer geblokkeer) en 'n egte Storage-oplaai.
   `itunes:duration` is die lengte — dit word nie uit die lêer gemeet nie.
+* **Die aandrooster van 31 Desember 2026** (Dewald): weeksdae 07:00 DH, 10:30
+  oggendpodcast, 12:30 DH, **18:30 hoofpodcast** (was 20:30; `maks` 75, dus klaar
+  voor die DH van 20:00), 20:00 DH, **21:30 kort aandpodcast** (Maandag tot
+  Saterdag, `AAND` in radioEksterne.js: 15–25 min, klaar voor 22:00), en ná 22:00
+  die musiektye se rustige aanbidding. Die 21:30-gleuf kies self uit Daily Hope en
+  Joyce (terugval ook The Encounter): `min: 15` en `tema` (gebed, vrede, genesing,
+  geestesgesondheid, bemoediging — 'n titel-regex) sorteer die keuses, en
+  `maks: 25` + `klaarVoor` maak oorloop onmoontlik. Sondag is NIE aangeraak nie.
+  'n Vasgepende plan-inskrywing wie se tyd nie meer die gleuf s'n is nie, word
+  oorbeplan (`beplan`). Ook reggemaak: 'n program wat op die lug kom terwyl 'n
+  TikTok se intro pas gespeel het, laat die boodskap eers klaar speel
+  (`volgende`) — die intro het andersins sonder sy boodskap gestaan.
+* **Die Engelse musiek is NET die 50** in `src/data/radioEngels.js` (Dewald, 31
+  Desember 2026: *"Geen ander Engelse musiek mag vir eers in die aktiewe rotasie
+  wees nie"*). `isAktief` in `laaiRadio` laat net daardie gasliedjies (sleutel
+  `<album>/<snit>` uit die Storage-pad) en Dewald se Afrikaanse liedjies deur —
+  sy twee Engelse eie liedjies (`EIE_ENGELS_AF`) ook nie. Niks is uitgevee nie:
+  die dokumente en lêers bly, en 'n reël in die lys skakel 'n liedjie weer aan.
+  Die nagtaak se JesusPOD-invoer kopieer net snitte uit die lys
+  (`kiesSnitte(kat, ENGELS_STEL)`); niks nuuts kom vanself in nie. Die 2:1-patroon
+  is onveranderd. `skrifte/radio-engels50.mjs` (werkvloei `radio-engels50.yml`)
+  het die ontbrekende ingevoer en al 50 nagegaan.
 * **Die nagtaak meet AGT dae vooruit** (`KOPIEER_VOORUIT_MS`), want die weekrooster
   wys sewe dae en net gemete opnames verskyn daar. Met drie dae was die aande ná
   Donderdag leeg (Dewald, 29 Desember 2026: *"Waar is die aand programme"*).

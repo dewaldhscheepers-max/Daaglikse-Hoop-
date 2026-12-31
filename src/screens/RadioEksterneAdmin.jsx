@@ -168,7 +168,7 @@ export default function RadioEksterneAdmin({ pos, ins, setIns, stoorIns, insBesi
   return (
     <div className="admin-section rda-blok rde" data-soort="eksterne">
       <div className="admin-section-title">📡 Eksterne programme</div>
-      <p className="rda-wenk">Die 13 podcasts en preke op 10:30 en 20:30 (en Sondag se drie preke). Elke bron speel eers wanneer jy sy toestemming hieronder aangeteken en hom aangeskakel het. Daarna lees die bediener self elke dag die nuwe episodes, beplan die volgende 31 dae en kopieer wat binnekort speel — ook as die admin 'n maand lank toe is. Jou eie uitsendings wen altyd: 'n program begin net as hy voor die volgende een klaarmaak, en saans voor 22:00.</p>
+      <p className="rda-wenk">Die podcasts en preke op 10:30, 18:30 en 'n kort aandpodcast om 21:30 (en Sondag se drie preke). Elke bron speel eers wanneer jy sy toestemming hieronder aangeteken en hom aangeskakel het. Daarna lees die bediener self elke dag die nuwe episodes, beplan die volgende 31 dae en kopieer wat binnekort speel — ook as die admin 'n maand lank toe is. Jou eie uitsendings wen altyd: 'n program begin net as hy voor die volgende een klaarmaak, en saans voor 22:00.</p>
       <label className="rda-skakel">
         <input type="checkbox" checked={!!ins.eksterne} onChange={e => setIns(v => ({ ...v, eksterne: e.target.checked }))} />
         <span>Eksterne programme aan (hoofskakelaar)</span>

@@ -12,7 +12,7 @@ const hm = ms => new Date(ms + 2 * 3600e3).toISOString().slice(11, 19)
 
 // ── Die bronne en gleuwe ──
 eis('14 bronne', BRONNE.length === 14 && new Set(BRONNE.map(b => b.id)).size === 14)
-eis('15 gleuwe per week', GLEUWE.length === 15)
+eis('21 gleuwe per week (31 Des 2026: + 21:30 Maandag tot Saterdag)', GLEUWE.length === 21)
 eis('elke gleuf se bron bestaan', GLEUWE.every(g => g.bronne.every(b => BRONNE.some(x => x.id === b))))
 const g7 = GLEUWE.find(g => g.id === '7-pm')
 eis('3 Jan 2027: 2819', bronVirGleuf(g7, dagVanDatum('2027-01-03')) === 'church2819')
@@ -59,7 +59,8 @@ const BESK = { dhTye: ['07:00', '12:30', '20:00'], gebedTye: ['09:00', '15:00', 
 const dMa = dagVanDatum('2027-01-04'), dSo = dagVanDatum('2027-01-03')
 const k = (id, dag, b = BESK) => hm(klaarVoor(GLEUWE.find(g => g.id === id), dag, b))
 eis('Maandag 10:30 → klaar voor 12:30', k('1-am', dMa) === '12:30:00')
-eis('Maandag 20:30 → klaar voor 22:00', k('1-pm', dMa) === '22:00:00')
+eis('Maandag 18:30 → klaar voor 20:00 (die Daaglikse Hoop)', k('1-pm', dMa) === '20:00:00')
+eis('Maandag 21:30 → klaar voor 22:00', k('1-aand', dMa) === '22:00:00')
 eis('Sondag 10:30 → 12:30', k('7-am', dSo) === '12:30:00')
 eis('Sondag 16:00 → 18:00 (die gebed)', k('7-aft', dSo) === '18:00:00')
 eis('Sondag 20:00 → 22:00', k('7-pm', dSo) === '22:00:00')
@@ -68,37 +69,53 @@ eis('tema sonder temas → geen grens nie', k('1-am', dMa, { ...BESK, programTyd
 
 // ── Die beplanner ──
 const regte = { bewys: 'skriftelike toestemming, 2 Jan 2027', herhaal: false, onbeperk: true }
-function bou(n, { duur = () => 1500, vanaf = Date.UTC(2026, 0, 1) } = {}) {
+function bou(n, { duur = () => 1260, vanaf = Date.UTC(2026, 0, 1) } = {}) {
   return Array.from({ length: n }, (_, i) => ({ guid: 'g' + i, titel: 'Episode ' + i, spreker: 'S', duur: duur(i), url: `https://cdn.example.org/${i}.mp3`, datum: vanaf + i * 86400e3 }))
 }
 const alleAan = (n = 40, o = {}) => Object.fromEntries(BRONNE.map(b => [b.id, { aan: true, regte, episodes: bou(n, o) }]))
 const van = dagVanDatum('2027-01-01')
 {
   eis('almal af: geen plan nie', beplan({ bronne: Object.fromEntries(BRONNE.map(b => [b.id, { aan: false, regte, episodes: bou(5) }])), van, beskerm: BESK }).length === 0)
-  const een = { joyce15: { aan: true, regte, episodes: bou(20) } }
+  const een = { joyce15: { aan: true, regte, episodes: bou(60) } }
   const p = beplan({ bronne: een, van, beskerm: BESK })
-  eis('net Joyce: Maandag en Donderdag, 31 dae', p.length > 0 && p.every(e => e.bron === 'joyce15' && ['1-am', '4-am'].includes(e.gleuf)) && p.length === 8, p.length)
-  eis('nuutste eerste', p[0].episode.guid === 'g19')
+  const pe = p.filter(e => e.episode && /-am$/.test(e.gleuf))
+  eis('net Joyce: Maandag en Donderdag 10:30, 31 dae', pe.length === 8 && pe.every(e => e.bron === 'joyce15' && ['1-am', '4-am'].includes(e.gleuf)), pe.length)
+  eis('Joyce speel ook om 21:30 (sy eie week of as terugval)', p.some(e => e.episode && /-aand$/.test(e.gleuf)))
+  eis('nooit om 18:30 nie (nie haar gleuf nie)', !p.some(e => /-pm$/.test(e.gleuf)))
+  eis('nuutste eerste', p.filter(e => e.episode)[0].episode.guid === 'g59')
+  const lank = beplan({ bronne: { joyce15: { aan: true, regte, episodes: bou(20, { duur: () => 1500 }) } }, van, beskerm: BESK })
+  eis('25 min pas nie om 21:30 nie (klaar voor 22:00): daardie gleuwe bly leeg', lank.filter(e => /-aand$/.test(e.gleuf)).every(e => !e.episode))
   const plan = beplan({ bronne: alleAan(), van, beskerm: BESK })
-  eis('al 15 gleuwe per week (31 dae ≈ 66)', plan.length >= 64 && plan.length <= 68, plan.length)
+  eis('al 21 gleuwe per week (31 dae ≈ 93)', plan.length >= 90 && plan.length <= 96, plan.length)
   const gebruik = plan.filter(e => e.episode).map(e => e.bron + e.episode.guid)
   eis('geen episode twee keer in die vooruitrooster', new Set(gebruik).size === gebruik.length)
   eis('elke keuse pas in sy gleuf', plan.every(e => !e.episode || (e.episode.duur + OORGANG_S <= GLEUWE.find(g => g.id === e.gleuf).maks * 60 && e.begin + (e.episode.duur + OORGANG_S) * 1000 <= e.klaarVoor)))
+  {
+    // 21:30: 15–25 minute en die tema eerste; nooit oor 22:00 nie.
+    const titels = ['Market update', 'Finding peace in the storm', 'Short word', 'Praying through anxiety', 'Sports talk', 'Healing a broken heart']
+    const duur = [20 * 60, 22 * 60, 8 * 60, 18 * 60, 24 * 60, 30 * 60]
+    const eps = Array.from({ length: 30 }, (_, i) => ({ guid: 'a' + i, titel: titels[i % 6] + ' ' + i, spreker: 'S', duur: duur[i % 6], url: `https://cdn.example.org/a${i}.mp3`, datum: Date.UTC(2026, 0, 1) + i * 864e5 }))
+    const pa = beplan({ bronne: { daily_hope: { aan: true, regte, episodes: eps } }, van, beskerm: BESK }).filter(e => /-aand$/.test(e.gleuf) && e.episode)
+    eis('21:30: gespeel', pa.length >= 10, pa.length)
+    eis('21:30: altyd klaar voor 22:00 en hoogstens 25 minute', pa.every(e => e.episode.duur <= 25 * 60 && e.begin + (e.episode.duur + OORGANG_S) * 1000 <= e.klaarVoor && hm(e.klaarVoor) === '22:00:00'))
+    eis('21:30: die eerste keuses is 15–25 min en oor die tema (vrede, gebed, genesing)', pa.slice(0, 3).every(e => e.episode.duur >= 15 * 60 && /peace|Praying|Healing/.test(e.episode.titel)), pa.slice(0, 3).map(e => e.episode.titel))
+    eis('21:30: die 30-minute-episode word nooit gekies nie', !pa.some(e => e.episode.duur > 25 * 60))
+  }
   const kort = beplan({ bronne: { joyce15: { aan: true, regte, episodes: bou(20, { duur: i => (i % 2 ? 50 * 60 : 20 * 60) }) } }, van, beskerm: BESK })
-  eis('Joyce se oggend (40 min): die 50-minute-episodes word nooit gekies nie', kort.every(e => e.episode.duur === 1200))
+  eis('Joyce se oggend (40 min): die 50-minute-episodes word nooit gekies nie', kort.filter(e => /-am$/.test(e.gleuf)).every(e => !e.episode || e.episode.duur === 1200) && kort.some(e => e.episode))
   // Uitgeput, geen herhaling → die gleuf staan oop (die gewone rondte speel).
   const min = beplan({ bronne: { joyce15: { aan: true, regte, episodes: bou(3) } }, van, beskerm: BESK })
-  eis('uitgeput: 3 gespeel, die res oop', min.filter(e => e.episode).length === 3 && min.filter(e => !e.episode).every(e => e.rede.includes('geen herhaling')))
+  eis('uitgeput: 3 gespeel, die res oop', min.filter(e => e.episode).length === 3 && min.filter(e => !e.episode && /-am$/.test(e.gleuf)).every(e => e.rede.includes('geen herhaling')))
   // Met herhaling: eers ná die wagtyd, die een wat die langste laas gespeel het.
   const gesk = { g0: van - 200, g1: van - 100, g2: van - 10 }
-  const her = beplan({ bronne: { joyce15: { aan: true, regte: { ...regte, herhaal: true }, episodes: bou(3) } }, van, beskerm: BESK, geskiedenis: gesk })
+  const her = beplan({ bronne: { joyce15: { aan: true, regte: { ...regte, herhaal: true }, episodes: bou(3, { duur: () => 1800 }) } }, van, beskerm: BESK, geskiedenis: gesk })
   const reeks = her.filter(e => e.episode).map(e => e.episode.guid)
   eis('herhaling (3 episodes, te min vir 90 dae): g0, g1 (ná 90 dae) dan g2 — en die siklus begin vanself weer', reeks.slice(0, 6).join() === 'g0,g1,g2,g0,g1,g2', reeks)
   eis('herhaling: nooit binne 7 dae nie', her.filter(e => e.episode).every((e, i, l) => !l.slice(0, i).some(x => x.episode.guid === e.episode.guid && e.dag - x.dag < 7)))
-  eis('herhaling: elke gleuf gevul', her.every(e => e.episode))
+  eis('herhaling: elke 10:30-gleuf gevul (30 min pas nie om 21:30 nie)', her.filter(e => /-am$/.test(e.gleuf)).every(e => e.episode) && her.filter(e => /-aand$/.test(e.gleuf)).every(e => !e.episode))
   // ── Dewald se siklus: 100 episodes, twee jaar, die plan elke dag oorgebou soos die bediener doen ──
   {
-    const honderd = bou(100)
+    const honderd = bou(100, { duur: () => 1800 })   // 30 min: net die 10:30-gleuf
     const gs = {}
     let laasPlan = []
     const speel = []
@@ -253,7 +270,7 @@ for (const d of ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-0
   const d0 = saDag(nou)
   const items = radio(1).concat(planItems(d0, 7))
   const w = weekRooster(items, { eksterne: true }, nou)
-  eis('weekrooster: Maandag se twee programme', w[0].rye.filter(r => r.ekstern).length === 2)
+  eis('weekrooster: Maandag se drie programme (10:30, 18:30, 21:30)', w[0].rye.filter(r => r.ekstern).map(r => r.tyd).join() === '10:30,18:30,21:30', w[0].rye.filter(r => r.ekstern).map(r => r.tyd))
   const son = w.find(d => d.weekdag === 0)
   eis('weekrooster: Sondag se laaste preek ná die 20:00-boodskap', son.rye.some(r => r.ekstern && r.label === 'Ná die 20:00-boodskap'), son.rye.filter(r => r.ekstern))
   eis('weekrooster: skakelaar af → geen programme', !weekRooster(items, {}, nou).some(d => d.rye.some(r => r.ekstern)))

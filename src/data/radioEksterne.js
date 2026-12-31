@@ -1,6 +1,6 @@
 /* ── Hoop Radio: die eksterne programme (Dewald, 29 Desember 2026) ──
  *
- * Dertien Christelike podcasts en preke op vaste gleuwe (10:30 en 20:30, en
+ * Christelike podcasts en preke op vaste gleuwe (10:30, 18:30 en 21:30, en
  * Sondag se drie preke). Hierdie lêer is SUIWER — geen netwerk, geen klok van
  * binne af nie — en word deur die bediener (beplan, `api/_radioEksterne.mjs`)
  * en die foon (speel, `eksternVanDag` in hoopRadio.js) gedeel.
@@ -49,21 +49,36 @@ export const BRON = Object.fromEntries(BRONNE.map(b => [b.id, b]))
    so met mekaar"): Maandag en Donderdag 10:30 wissel hy met Joyce Meyer — elke
    week een keer elk — en hy is die TERUGVAL van elke weeksdag-gleuf: het die
    gewone bron niks (toevoer af, niks gemeet), speel Daily Hope eerder as niks. */
+/* Die rooster van 31 Desember 2026 (Dewald): die HOOFPODCAST skuif van 20:30 na
+   18:30 (klaar voor die Daaglikse Hoop om 20:00), en Maandag tot Saterdag kom 'n
+   KORT AANDPODCAST om 21:30 by — 15 tot 25 minute, oor gebed, vrede, genesing,
+   geestesgesondheid en bemoediging, en altyd klaar voor 22:00. Sondagaand bly
+   soos dit was: die preek ná 20:00 mag tot 22:00 loop.
+   `min`: die voorkeur-ondergrens in minute — korter speel net as niks langer pas.
+   `tema`: episodes wie se titel hierby pas, kom eerste. */
+const TEMA_AAND = /pray|prayer|peace|anxi|worry|fear|heal|hurt|pain|grief|depress|mental|stress|rest|hope|encourag|comfort|lonel|overwhelm|trust|faith|strength|burnout|weary|joy/i
+const AAND = { tyd: '21:30', laaste: '21:38', maks: 25, min: 15, tema: TEMA_AAND, bronne: ['daily_hope', 'joyce15'], terugval: ['joyce15', 'daily_hope', 'encounter'] }
 export const GLEUWE = [
   { id: '1-am', dag: 1, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['joyce15', 'daily_hope'], terugval: ['daily_hope', 'joyce15'] },
-  { id: '1-pm', dag: 1, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['therapy_theology'], terugval: ['daily_hope'] },
+  { id: '1-pm', dag: 1, tyd: '18:30', laaste: '18:45', maks: 75, bronne: ['therapy_theology'], terugval: ['daily_hope'] },
+  { id: '1-aand', dag: 1, ...AAND },
   { id: '2-am', dag: 2, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'], terugval: ['daily_hope'] },
-  { id: '2-pm', dag: 2, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['talk_it_out'], terugval: ['daily_hope'] },
+  { id: '2-pm', dag: 2, tyd: '18:30', laaste: '18:45', maks: 75, bronne: ['talk_it_out'], terugval: ['daily_hope'] },
+  { id: '2-aand', dag: 2, ...AAND },
   { id: '3-am', dag: 3, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'], terugval: ['daily_hope'] },
   /* Woensdagaand: Back Porch. Het hy niks (K-LOVE se toevoer weier ons, Des 2026),
      speel Jesus People of Girls Gone Bible om die beurt — Dewald se keuse. */
-  { id: '3-pm', dag: 3, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['back_porch'], terugval: ['jesus_people', 'girls_gone_bible', 'daily_hope'] },
+  { id: '3-pm', dag: 3, tyd: '18:30', laaste: '18:45', maks: 75, bronne: ['back_porch'], terugval: ['jesus_people', 'girls_gone_bible', 'daily_hope'] },
+  { id: '3-aand', dag: 3, ...AAND },
   { id: '4-am', dag: 4, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['daily_hope', 'joyce15'], terugval: ['joyce15', 'daily_hope'] },
-  { id: '4-pm', dag: 4, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['lisa_bevere'], terugval: ['daily_hope'] },
+  { id: '4-pm', dag: 4, tyd: '18:30', laaste: '18:45', maks: 75, bronne: ['lisa_bevere'], terugval: ['daily_hope'] },
+  { id: '4-aand', dag: 4, ...AAND },
   { id: '5-am', dag: 5, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['encounter'], terugval: ['daily_hope'] },
-  { id: '5-pm', dag: 5, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['jesus_people'], terugval: ['daily_hope'] },
+  { id: '5-pm', dag: 5, tyd: '18:30', laaste: '18:45', maks: 75, bronne: ['jesus_people'], terugval: ['daily_hope'] },
+  { id: '5-aand', dag: 5, ...AAND },
   { id: '6-am', dag: 6, tyd: '10:30', laaste: '11:15', maks: 40, bronne: ['equip_empower'], terugval: ['daily_hope'] },
-  { id: '6-pm', dag: 6, tyd: '20:30', laaste: '20:45', maks: 75, bronne: ['girls_gone_bible'], terugval: ['daily_hope'] },
+  { id: '6-pm', dag: 6, tyd: '18:30', laaste: '18:45', maks: 75, bronne: ['girls_gone_bible'], terugval: ['daily_hope'] },
+  { id: '6-aand', dag: 6, ...AAND },
   { id: '7-am', dag: 7, tyd: '10:30', laaste: '11:15', maks: 70, bronne: ['life_church'] },
   { id: '7-aft', dag: 7, tyd: '16:00', laaste: '16:45', maks: 70, bronne: ['lakepointe'] },
   /* Sondagaand: ná Dewald se eie 20:00-boodskap (die Daaglikse Hoop speel eerste,
@@ -266,6 +281,10 @@ export function klaarVoor(gleuf, dag, { dhTye = [], gebedTye = [], programTyd = 
  * verander nie (begin binne die volgende paar uur). Gee die plan, gesorteer. */
 export function beplan({ bronne = {}, van, dae = 31, geskiedenis = {}, hand = {}, vas = [], beskerm = {}, anker = ROTASIE_ANKER } = {}) {
   const plan = []
+  /* 'n Vasgepende inskrywing hou net as sy tyd nog die gleuf s'n is — skuif die
+     gleuf (20:30 → 18:30, 31 Des 2026), word hy oorbeplan. */
+  const gleufTyd = new Map(GLEUWE.map(g => [g.id, g.tyd]))
+  vas = (vas || []).filter(e => gleufTyd.has(e.gleuf) && e.begin === tydMs(e.dag, gleufTyd.get(e.gleuf)))
   const vasPer = new Map(vas.map(e => [e.sleutel, e]))
   /* `laas`: die laaste dag wat 'n episode gespeel het OF in hierdie plan
      bespreek is — dit maak die herhaling 'n SIKLUS: wat pas gespeel het, staan
@@ -303,18 +322,20 @@ export function beplan({ bronne = {}, van, dae = 31, geskiedenis = {}, hand = {}
       const wag = Number(bron.regte && bron.regte.wagDae) > 0 ? Number(bron.regte.wagDae) : WAG_DAE_VERSTEK
       const herhaal = !!(bron.regte && bron.regte.herhaal === true)
       const ouderdom = e => dag - laas.get(e.guid)
+      /* Die gleuf se voorkeur (die 21:30-aandpodcast): lank genoeg eerste, dan die tema. */
+      const voorkeur = e => (gleuf.min && e.duur >= gleuf.min * 60 ? 2 : 0) + (gleuf.tema && gleuf.tema.test(String(e.titel || '')) ? 1 : 0)
       let keuse = null
       if (h && h.guid) keuse = eps.find(e => e.guid === h.guid) || null
       if (!keuse) {
         // 1. Nog nooit gespeel nie: 'n begonne reeks se volgende deel, dan die nuutste.
         const nuut = eps.filter(e => !laas.has(e.guid) && magNou(e))
-          .sort((a, b) => (volgDeel(b) - volgDeel(a)) || b.datum - a.datum || (a.guid < b.guid ? -1 : 1))
+          .sort((a, b) => (volgDeel(b) - volgDeel(a)) || (voorkeur(b) - voorkeur(a)) || b.datum - a.datum || (a.guid < b.guid ? -1 : 1))
         keuse = nuut[0] || null
       }
       if (!keuse && herhaal) {
         // 2. Alles gespeel: die siklus begin vanself weer — die langste-ongespeelde eerste.
         const ou = eps.filter(e => laas.has(e.guid) && ouderdom(e) >= MIN_HERHAAL_DAE)
-          .sort((a, b) => (ouderdom(b) >= wag) - (ouderdom(a) >= wag) || laas.get(a.guid) - laas.get(b.guid) || (a.guid < b.guid ? -1 : 1))
+          .sort((a, b) => (ouderdom(b) >= wag) - (ouderdom(a) >= wag) || (voorkeur(b) - voorkeur(a)) || laas.get(a.guid) - laas.get(b.guid) || (a.guid < b.guid ? -1 : 1))
         keuse = ou[0] || null
       }
       if (!keuse) { leeg = leeg || { ...basis, episode: null, keuses: [], rede: eps.length ? (herhaal ? 'alles het onlangs gespeel' : 'alles reeds gespeel (geen herhaling toegelaat nie)') : 'geen episode wat pas nie' }; continue }
