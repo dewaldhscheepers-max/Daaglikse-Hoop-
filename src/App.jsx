@@ -63,7 +63,7 @@ import BouDieArk from './screens/BouDieArk'
 import Vrugtefees from './screens/Vrugtefees'
 import KleinHoopMia, { miaTerug } from './screens/KleinHoopMia'
 import SpeletjieRaam from './screens/SpeletjieRaam'
-import VolgJesusLewe from './screens/VolgJesusLewe'
+import VolgJesus52 from './screens/VolgJesus52'
 import {
   kodeUitAdres, stoorNooi, leesNooi,
   weekUitAdres, stoorWeek, leesWeek,
@@ -215,6 +215,9 @@ export default function App() {
   const [showEscape, setShowEscape]               = useState(false)
   const [showReus, setShowReus]                   = useState(false)
   const [showVolgJesus, setShowVolgJesus]         = useState(false)
+  /* Wat die VOLG JESUS-ingang vra: { doen: 'begin'|'voort'|'alle', dag? }. */
+  const [vjOpdrag, setVjOpdrag]                   = useState(null)
+  const vjTerugRef = useRef(null)
   const [showLeesplanNotice, setShowLeesplanNotice] = useState(false)
   /* Die clip-id uit 'n gedeelde skakel — /reels/<id>. Dit staan hier by die
      ander deep links sodat die voer weet watter clip EERSTE moet wees. */
@@ -1728,9 +1731,9 @@ export default function App() {
   }, [])
 
   // ── VOLG JESUS ──
-  // Die kaart op Luister staan direk onder die speler en stuur hierheen.
+  // Die kaart staan onder Leesplanne (31 Desember 2026) en stuur hierheen.
   useEffect(() => {
-    function onOpen() { setShowVolgJesus(true) }
+    function onOpen(e) { setVjOpdrag((e && e.detail) || null); setShowVolgJesus(true) }
     window.addEventListener('open-volg-jesus', onOpen)
     return () => window.removeEventListener('open-volg-jesus', onOpen)
   }, [])
@@ -1943,7 +1946,10 @@ export default function App() {
        werk, en 'n terug-druk moet EERS die Bybel toemaak. */
     { oop: hoopId,                  toe: hoopKlaar },
     { oop: tmgOop,                  toe: tmgTerugOfSluit },
-    { oop: showVolgJesus,           toe: () => setShowVolgJesus(false) },
+    /* Die foon se terug-knoppie stap eers BINNE VOLG JESUS (alle dae of 'n
+       herleesdag → die mens se eie dag), en maak dan toe — terug na waar die
+       mens vandaan kom (Leesplanne). */
+    { oop: showVolgJesus,           toe: () => { if (vjTerugRef.current && vjTerugRef.current()) return 'bly'; setShowVolgJesus(false) } },
     /* Die leesplanne maak die Bybel BO-OP hulle oop (z-index 239 teen 250):
        'n terug-druk maak eers die Bybel toe en die mens staan weer by die dag. */
     { oop: !!boekPlan,              toe: () => setBoekPlan(null) },
@@ -2404,7 +2410,7 @@ export default function App() {
       )}
 
       {showVolgJesus && (
-        <VolgJesusLewe onClose={() => setShowVolgJesus(false)} />
+        <VolgJesus52 opdrag={vjOpdrag} terugRef={vjTerugRef} onClose={() => setShowVolgJesus(false)} />
       )}
 
       {showArk && (

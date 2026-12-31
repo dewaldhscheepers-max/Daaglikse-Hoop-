@@ -88,7 +88,7 @@ import { isEersteAktivering } from './data/herlaaiBesluit.js'
  *     daardie stukkende inskrywing van elke foon af haal.
  * 28: die Bybelleesplan in 365 dae lees sy rooster ook sonder
  *     internet (/bybel365.json en /b365/ in die leesplanne-kas). */
-const SPOEL = 28
+const SPOEL = 29
 
 async function spoelLooptyd() {
   const hou = new Set([cacheNames.precache, cacheNames.googleAnalytics, 'dh-spoel'])
@@ -219,7 +219,8 @@ registerRoute(
 )
 
 /* Die e-boeke se leesplanne (/leesplanne/*.json), Bid Nou se gebede, en die
-   Bybelleesplan in 365 dae se rooster (/bybel365.json, /b365/).
+   Bybelleesplan in 365 dae se rooster (/bybel365.json, /b365/), en VOLG JESUS se
+   52 dae (/volg-jesus/52.json — SPOEL 29).
 
    Dieselfde rede as die GAB: nie vooraf gekas nie (365 Dae van Hoop alleen is
    ~800 KB), maar 'n dag wat een keer gelaai is, lees 'n mens ook sonder
@@ -229,7 +230,8 @@ registerRoute(
 registerRoute(
   ({ url }) => url.origin === self.location.origin &&
     (url.pathname.startsWith('/leesplanne/') || url.pathname === '/gebede.json' ||
-     url.pathname === '/bybel365.json' || url.pathname.startsWith('/b365/')),
+     url.pathname === '/bybel365.json' || url.pathname.startsWith('/b365/') ||
+     url.pathname.startsWith('/volg-jesus/')),
   new StaleWhileRevalidate({
     cacheName: 'leesplanne',
     plugins: [

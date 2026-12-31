@@ -66,6 +66,9 @@ node src/data/volgJesusWeek17.toets.mjs       # Week 17 "Gee U nie om dat ons ve
 node src/data/volgJesusWeek18.toets.mjs       # Week 18 "Petrus klim uit die boot" — "Here, red my!" en "U is waarlik die Seun van God" is Dewald s'n, 206
 node src/data/volgJesusWeek19.toets.mjs       # Week 19 "Vyf brode. Twee visse. Duisende mense." — Dag 1 woord vir woord, Dewald se aanhalings nie die GAB s'n, 206
 node src/data/volgJesusWeek20.toets.mjs       # Week 20 "Twaalf jaar en niks het beter geword nie" — KYK TERUG WYS Dag 1 se antwoord (geen skryfkassie op Dag 5), 207
+node src/data/volgJesus52.toets.mjs           # VOLG JESUS · 52 dae: weke → dae, migrasie twee keer = een keer, ná KLAAR, 279 toetse
+node src/data/volgJesus52Inhoud.toets.mjs     # die 52 dae teen Dewald se lêer, woord vir woord + elke vers teen die GAB, 497 toetse
+node src/data/volgJesus52Skuif.toets.mjs      # "VOLG JESUS is nou onder Leesplanne" net 14 dae, 9 toetse
 node src/data/volgJesusHerskryf.toets.mjs     # 'n herskrewe week se OU dag-merkies, 26 toetse
 node src/data/volgJesusOpenbaar.toets.mjs     # wat die publiek mag sien, 76 toetse
 node api/_volgJesusOpenbaar.toets.mjs         # die openbare eindpunt se hek, 50 toetse
@@ -99,7 +102,7 @@ node src/data/kinderBoekSkakel.toets.mjs      # die kinderboek se deelskakel (oo
 node src/data/vjChatPrent.toets.mjs           # watter adres agter die groepchat mag staan, 23 toetse
 node api/_vjGroep.toets.mjs                   # die groep-eindpunt, met inbraakpogings + laat weer toe, 87 toetse
 node src/data/volgJesusTel.toets.mjs          # een keer per toestel, 27 toetse
-node api/_volgJesusTelVelde.toets.mjs         # watter tellers n oop POST mag optel, 33 toetse
+node api/_volgJesusTelVelde.toets.mjs         # watter tellers n oop POST mag optel (ook die 52 dae), 44 toetse
 node api/_telSkerwe.toets.mjs                 # die tellers oor tien dokumente, 42 toetse
 node api/_volgJesusTellingSkerwe.toets.mjs    # en die draad daarheen, vals Firestore, 19 toetse
 node src/data/vjChatOnderwerp.toets.mjs       # waaroor die groepchat praat, 93 toetse
@@ -784,6 +787,53 @@ Blaaiertoets: `kykBoekPlanne.mjs` (54 metings: die lys, Dag 1/middel/laaste,
 groot teks, merk en hervat, die slotskerm, Bid Nou op 320px, die belskakel,
 vanlyn met die egte diensketter, en die ou planne met hulle vordering).
 
+## VOLG JESUS · 52 dae (31 Desember 2026 — WAG op Dewald se goedkeuring)
+
+Dewald: *"Die doel is eenvoud: 52 dae om Jesus beter te leer ken en Hom te
+volg."* Een leesboodskap per dag. Geen stemboodskappe, wallpapers, groepe,
+groepchat, skryfkassies of huiswerk nie. Die 52-WEKE-program hieronder is die
+geskiedenis; sy kode en sy Firestore-data staan nog (niks uitgevee nie), maar
+die app maak dit nie meer oop nie.
+
+* **Die inhoud** is Dewald se finale lêer, woord vir woord:
+  `skrifte/bron/volg-jesus-52-dae.md` → `node skrifte/bou-vj52.mjs` →
+  `public/volg-jesus/52.json` (`ontleedBron` in `volgJesus52Bron.js`; die skrif
+  WEIER om te skryf by enige afwyking). NIE onder `/leesplanne/` nie — die
+  boekplanne se bouskrif vee daardie gids skoon. SPOEL 29 sit `/volg-jesus/` in
+  die leesplanne-kas, dus lees 'n dag wat een keer oop was ook vanlyn.
+  `volgJesus52Inhoud.toets.mjs` bou die JSON terug na die md en eis elke vers in
+  die GAB. Moenie 'n woord verander nie; aanhalings wat nie presies die GAB se
+  bewoording is nie, is aan Dewald gerapporteer en NIE verander nie.
+* **Die skerm** `VolgJesus52.jsx` (z 240, onder die Bybel), die kaart
+  `VolgJesus52Kaart.jsx` BO-AAN Leesplanne. Die e-boekblad dra net 14 dae lank
+  "VOLG JESUS is nou onder Leesplanne." (`VRYSTELLING` in
+  `volgJesus52Skuif.js` — **stel dit op die publikasiedatum**).
+* **Vordering** (suiwer `volgJesus52.js`, skrywes `volgJesus52Berging.js`):
+  `vj52_klaar` (dae), `vj52_plek`, `vj52_begin`, `vj52_migrasie`,
+  `vj52_rugsteun` (die rou ou sleutels, een keer, nooit oorskryf). Die OU
+  sleutels (`vj_klaar_w<n>`, `vj_my_week`, …) word NOOIT geskryf nie. Elke
+  voltooide ou week = daardie dag; ou Week 10 = Dag 10. Die versoening loop by
+  ELKE oopmaak (vereniging, idempotent), sodat 'n ou weergawe wat later nog 'n
+  week merk, ook inkom. 'n Stukkende nuwe lys word nooit oorskryf nie, en 'n
+  skryf wat nie teruggelees kan word nie, sê dit op die skerm.
+* **Ná KLAAR MET DAG**: die volgende onvoltooide dag VORENTOE; is daar niks
+  vorentoe maar wel vroeër, "Lees die oorblywende dae"; "Program voltooi" net
+  by 52 van 52. Herlees (ALLE DAE, ou week-skakels) verander niks.
+* **Ou skakels** (`/go/volg-jesus`, `?week=N`, groep-uitnodigings) maak die
+  program oop; `?week=N` wys Dag N sonder om vordering te skuif. Die
+  `open-volg-jesus`-oopmaakeffek loop EEN keer (`gekies`) — in StrictMode het
+  die tweede lopie die skakel reeds uitgevee gevind.
+* **Tellers**: `d52begin`, `d52dag<n>`, `d52klaarDae`, `d52voltooi`,
+  `d52gemigreer` (`toenames` in `_volgJesusTelVelde.js`); 'n gemigreerde dag
+  tel as voltooi maar nie as 'n nuwe begin nie. Die ou weekgetalle bly as
+  geskiedenis. Admin → VOLG JESUS (`VolgJesus52Admin.jsx`) wys Dag 1–52, die
+  getalle op 'n knoppie, en die ou weke-admin as 'n argief.
+* **Firebase is net GELEES** (`skrifte/vj-rugsteun.mjs`, werkvloei
+  `vj-rugsteun.yml`: tellings en vingerafdrukke, geen privaat data in die log).
+* Blaaiertoetse in die scratchpad (`vj52/`): `kykVj52.mjs` (62 metings: nuwe
+  gebruiker, Week 10, ou skakels, die Bybel, al 52 dae, oorblywende dae, stoor
+  misluk, 320/390/130%) en `kykAflyn.mjs` (egte diensketter, vanlyn).
+
 ## VOLG JESUS is lewendig terwyl dit groei
 
 Die program was admin-alleen, en `api/volg-jesus-week.js` se opskrif het gesê
@@ -844,6 +894,8 @@ kaart staan. 'n Eenheidstoets kan dit nie sien nie — die vorige weergawe se
 toetse was almal groen terwyl die kaart gelieg het.
 
 ### Die kaart staan NET op die e-boekblad
+
+*(Sedert die 52 dae staan VOLG JESUS onder Leesplanne — sien hierbo.)*
 
 Sy het onder die speler op Luister gestaan. Op 10 September 2026 is sy weg —
 Dewald: *"I want to remove it from the Luister Now page. It should only be on

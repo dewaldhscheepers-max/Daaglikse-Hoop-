@@ -5,7 +5,7 @@ import SteunSyfers from './SteunSyfers'
 import ReelsAdmin from './ReelsAdmin'
 import SorgAdmin from './SorgAdmin'
 import AdminGetuienisse from './AdminGetuienisse'
-import VolgJesusAdmin from './VolgJesusAdmin'
+import VolgJesus52Admin from './VolgJesus52Admin'
 import { db, storage } from '../firebase'
 import { collection, query, orderBy, getDocs, getDoc, setDoc, deleteDoc, doc, onSnapshot, addDoc, limit, where, Timestamp, serverTimestamp } from 'firebase/firestore'
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
@@ -2237,7 +2237,7 @@ export default function Admin({ onClose }) {
               <KinderAdmin geheim={geheim} />
             </>
           )}
-          {activeTab === 'volgjesus' && <VolgJesusAdmin geheim={geheim} />}
+          {activeTab === 'volgjesus' && <VolgJesus52Admin geheim={geheim} />}
           {activeTab === 'reels'   && <ReelsAdmin geheim={geheim} />}
           {activeTab === 'sorg'    && <SorgAdmin geheim={geheim} />}
           {activeTab === 'radio'   && <RadioAdmin geheim={geheim} />}

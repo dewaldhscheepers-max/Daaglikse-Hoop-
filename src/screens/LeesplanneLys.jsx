@@ -3,6 +3,7 @@ import { db } from '../firebase'
 import { doc, setDoc, increment } from 'firebase/firestore'
 import { sharePlan } from '../shareUtil'
 import { BOEK_PLANNE, asKaart } from '../data/boekPlanne'
+import VolgJesus52Kaart from '../components/VolgJesus52Kaart'
 import './LeesplanneLys.css'
 
 /* ── Ikone: dun lyn-ikone in plaas van emoji's ── */
@@ -402,6 +403,12 @@ export default function LeesplanneLys({ onClose }) {
         </div>
 
         <div className="lpl-body">
+          {/* VOLG JESUS staan BO die leesplanne (Dewald, 31 Desember 2026) —
+              een kaart, sonder om die ander se volgorde te verander. */}
+          <div className="lpl-vj">
+            <VolgJesus52Kaart />
+          </div>
+
           {PLANS.map(plan => {
             const p = progress[plan.id]
             const pct = Math.min(100, (p.klaarDae / plan.total) * 100)

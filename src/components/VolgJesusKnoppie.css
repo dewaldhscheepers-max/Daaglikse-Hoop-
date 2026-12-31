@@ -118,3 +118,10 @@
   .vjk { aspect-ratio: 4 / 3; }
   .vjk-week { max-width: 100%; }
 }
+
+/* ── Die 52-dae-kaart onder Leesplanne (VolgJesus52Kaart.jsx) ──
+   Die onderskrif is 'n hele sin, dus mag hy wyer loop, en die kaart groei
+   eerder as om sy woorde af te sny. */
+.vjk52 { aspect-ratio: auto; min-height: 200px; max-height: none; }
+.vjk52 .vjk-week { max-width: 70%; }
+@media (max-width: 359px) { .vjk52 .vjk-week { max-width: 100%; } }

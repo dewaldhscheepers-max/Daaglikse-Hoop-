@@ -263,3 +263,6 @@
   color: var(--purple, #7C6FAF);
   border: 1.5px solid rgba(124, 111, 175, 0.38);
 }
+
+/* Die VOLG JESUS-kaart bo die planne (VolgJesus52Kaart.jsx). */
+.lpl-vj { margin-bottom: 14px; }

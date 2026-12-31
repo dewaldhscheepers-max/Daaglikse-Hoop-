@@ -18,7 +18,7 @@
  */
 const crypto = require('crypto')
 const { magAdminDing } = require('./_geheim.js')
-const { velde } = require('./_volgJesusTelVelde.js')
+const { toenames } = require('./_volgJesusTelVelde.js')
 const { alleSkerfPaaie, kiesSkerf, skerfPad, telOp } = require('./_telSkerwe.js')
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'daaglikse-hoop'
@@ -87,7 +87,7 @@ module.exports = async function handler(req, res) {
   let lyf = req.body
   if (typeof lyf === 'string') { try { lyf = JSON.parse(lyf) } catch { lyf = null } }
 
-  const paaie = velde(lyf)
+  const paaie = toenames(lyf)
   if (!paaie.length) return res.status(400).json({ fout: 'onbekende gebeurtenis' })
 
   try {
@@ -106,7 +106,7 @@ module.exports = async function handler(req, res) {
                  _telSkerwe.js. */
               document: `projects/${PROJECT_ID}/databases/(default)/documents/${skerfPad(kiesSkerf(Math.random()))}`,
               fieldTransforms: paaie.map(p => ({
-                fieldPath: p, increment: { integerValue: '1' },
+                fieldPath: p.pad, increment: { integerValue: String(p.n) },
               })),
             },
           }],

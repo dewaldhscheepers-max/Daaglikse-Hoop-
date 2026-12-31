@@ -35,6 +35,23 @@
    dopgehou-app, nie 'n dissipelskapprogram nie. */
 const GEBEURE = ['oop', 'doen', 'begin', 'dag', 'weekKlaar']
 
+/* ── Die 52 DAE (31 Desember 2026) ──
+ *
+ * Die nuwe program het sy EIE velde, met 'n `d52`-voorvoegsel. Die ou
+ * velde (`begin`, `w10dag3`, `weekKlaar` …) bly presies soos hulle is: hulle
+ * is die geskiedenis, en niks skryf weer daarin nie.
+ *
+ *   d52begin      'n toestel het die nuwe program BEGIN sonder ou vordering
+ *   d52dag<n>     'n toestel het Dag n klaar (een keer per toestel per dag)
+ *   d52klaarDae   die som van al die d52dag<n>
+ *   d52voltooi    'n toestel het al 52 klaar
+ *   d52gemigreer  'n toestel se ou voltooide weke het dae geword
+ *
+ * 'd52migreer' dra 'n LYS dae in een versoek: 'n foon wat by week 20 was, stuur
+ * een POST, nie twintig nie. Dit is nie 'n "begin" nie — die opdrag: "moet nie
+ * vals nuwe 'begin'-gebeurtenisse genereer nie." */
+const GEBEURE_52 = ['d52begin', 'd52dag', 'd52voltooi', 'd52migreer']
+
 /* Die totale langs die per-week getalle. Die admin lees die groot prentjie
    hieruit sonder om 52 velde op te tel. */
 const TOTAAL = { oop: 'oop', doen: 'doen', begin: 'begin', dag: 'dagKlaar', weekKlaar: 'weekKlaar' }
@@ -80,4 +97,28 @@ function velde(lyf) {
   return uit
 }
 
-module.exports = { velde, GEBEURE, TOTAAL }
+/* Gee [{ pad, n }] — hoeveel elke veld opgetel moet word. Vir die ou
+   gebeure is dit velde() met n = 1, presies soos altyd. */
+function toenames(lyf) {
+  if (!lyf || typeof lyf !== 'object') return []
+  const ding = lyf.ding
+  if (GEBEURE.includes(ding)) return velde(lyf).map(pad => ({ pad, n: 1 }))
+  if (!GEBEURE_52.includes(ding)) return []
+  if (ding === 'd52begin') return [{ pad: 'd52begin', n: 1 }]
+  if (ding === 'd52voltooi') return [{ pad: 'd52voltooi', n: 1 }]
+  if (ding === 'd52dag') {
+    const d = heelIn(lyf.dag, 1, 52)
+    return d === null ? [] : [{ pad: 'd52klaarDae', n: 1 }, { pad: `d52dag${d}`, n: 1 }]
+  }
+  /* d52migreer */
+  if (!Array.isArray(lyf.dae) || lyf.dae.length > 52) return []
+  const dae = [...new Set(lyf.dae.map(x => heelIn(x, 1, 52)))]
+  if (!dae.length || dae.includes(null)) return []
+  return [
+    { pad: 'd52gemigreer', n: 1 },
+    { pad: 'd52klaarDae', n: dae.length },
+    ...dae.sort((a, b) => a - b).map(d => ({ pad: `d52dag${d}`, n: 1 })),
+  ]
+}
+
+module.exports = { velde, toenames, GEBEURE, GEBEURE_52, TOTAAL }

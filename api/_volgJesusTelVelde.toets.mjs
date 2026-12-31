@@ -106,5 +106,23 @@ for (let w = 1; w <= 52; w++) {
 is('geen twee gebeurtenisse deel n veld nie', dubbel, 0)
 is('en daar is presies 52 x 7 per-week velde', alles.size, 52 * 7)
 
+/* ── Die 52 dae ── */
+{
+  const { toenames } = require('./_volgJesusTelVelde.js')
+  const S = x => JSON.stringify(x)
+  is('d52begin', S(toenames({ ding: 'd52begin' })), S([{ pad: 'd52begin', n: 1 }]))
+  is('d52dag 10', S(toenames({ ding: 'd52dag', dag: 10 })), S([{ pad: 'd52klaarDae', n: 1 }, { pad: 'd52dag10', n: 1 }]))
+  is('d52dag 53 geweier', toenames({ ding: 'd52dag', dag: 53 }).length, 0)
+  is('d52dag "1; drop" geweier', toenames({ ding: 'd52dag', dag: '1; drop' }).length, 0)
+  is('d52migreer tel die dae een keer', S(toenames({ ding: 'd52migreer', dae: [3, 1, 3, 2] })),
+    S([{ pad: 'd52gemigreer', n: 1 }, { pad: 'd52klaarDae', n: 3 }, { pad: 'd52dag1', n: 1 }, { pad: 'd52dag2', n: 1 }, { pad: 'd52dag3', n: 1 }]))
+  is('d52migreer met rommel geweier', toenames({ ding: 'd52migreer', dae: [1, 'x'] }).length, 0)
+  is('d52migreer leeg geweier', toenames({ ding: 'd52migreer', dae: [] }).length, 0)
+  is('d52migreer te lank geweier', toenames({ ding: 'd52migreer', dae: Array.from({ length: 53 }, () => 1) }).length, 0)
+  is('d52migreer is GEEN begin nie', toenames({ ding: 'd52migreer', dae: [1] }).some(t => /begin/.test(t.pad)), false)
+  is('ou gebeure onveranderd', S(toenames({ ding: 'dag', week: 2, dag: 3 })), S(velde({ ding: 'dag', week: 2, dag: 3 }).map(pad => ({ pad, n: 1 }))))
+  is('veldnaam van buite word nooit gebruik', toenames({ ding: 'd52dag', dag: 1, pad: '__proto__' }).some(t => t.pad === '__proto__'), false)
+}
+
 console.log(`\n${reg} reg, ${val} vals\n`)
 process.exit(val ? 1 : 0)

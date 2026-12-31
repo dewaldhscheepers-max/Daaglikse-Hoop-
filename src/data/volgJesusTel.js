@@ -86,3 +86,55 @@ export function tel(ding, week, dag) {
   } catch {}
   return true
 }
+
+/* ── Die 52 dae (31 Desember 2026) ──
+ *
+ * Dieselfde reël: een keer per TOESTEL, die merkie VOOR die stuur. Die nuwe
+ * program het eie merkies (`vj_getel_d52…`) en eie velde op die bediener; die
+ * ou tellings bly die geskiedenis. */
+export function sleutel52(ding, dag) {
+  const d = Number(dag)
+  if (ding === 'd52begin') return `${VOOR}d52begin`
+  if (ding === 'd52voltooi') return `${VOOR}d52voltooi`
+  if (ding === 'd52dag') return Number.isInteger(d) && d >= 1 && d <= 52 ? `${VOOR}d52dag_${d}` : ''
+  return ''
+}
+
+function stuur(lyf) {
+  try {
+    fetch('/api/volg-jesus-telling', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lyf),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {}
+}
+
+export function tel52(ding, dag) {
+  const s = sleutel52(ding, dag)
+  if (!s) return false
+  try {
+    if (localStorage.getItem(s)) return false
+    localStorage.setItem(s, '1')
+  } catch { return false }
+  stuur(ding === 'd52dag' ? { ding, dag: Number(dag) } : { ding })
+  return true
+}
+
+/* Die dae wat uit die OU program gekom het. EEN versoek vir almal, en elke dag
+   kry sy merkie, sodat dit nooit weer — ook nie as 'd52dag' — getel word nie. */
+export function telMigrasie(dae) {
+  const nuut = []
+  for (const d of Array.isArray(dae) ? dae : []) {
+    const s = sleutel52('d52dag', d)
+    if (!s) continue
+    try {
+      if (localStorage.getItem(s)) continue
+      localStorage.setItem(s, '1')
+      nuut.push(Number(d))
+    } catch {}
+  }
+  if (nuut.length) stuur({ ding: 'd52migreer', dae: nuut })
+  return nuut.length
+}

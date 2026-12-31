@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { BOOKS as STATIC_BOOKS, UITGEHAAL } from '../data/books'
 import { db } from '../firebase'
-import VolgJesusKaart from '../components/VolgJesusKaart'
+import { wysSkuifNota } from '../data/volgJesus52Skuif'
 import Bybel365Kaart from '../components/Bybel365Kaart'
 import Speel, { SPELETJIES } from './Speel'
 import { eboekTotale } from '../data/eboekTotale'
@@ -421,18 +421,20 @@ export default function Meer({ targetBookId, onScrolled, installPrompt, isInstal
           teks="Jou bydrae help om die app, e-boeke en daaglikse boodskappe gratis te hou."
         />
 
-        {/* ── VOLG JESUS ──
-            Dieselfde kaart as op Luister, en dit gaan na dieselfde plek.
-            Dewald: "Volg Jesus moet op die luister nou bladsy wees en op die
-            eboek bladsy. Maak nie saak waar hulle kliek dit gaan na dieselfde
-            page."
-
-            Dit staan NET BO die kinderboeke, want dit is die ander ding wat 'n
-            mens hier gratis kry. Wys niks as daar niks gepubliseer is nie —
-            die hele besluit staan in VolgJesusKaart.jsx. */}
-        <div className="vj-kaart-meer">
-          <VolgJesusKaart />
-        </div>
+        {/* ── VOLG JESUS staan nou onder Leesplanne ──
+            Die kaart wat hier gestaan het, het op 31 Desember 2026 na
+            Leesplanne geskuif (Dewald: "Verwyder die VOLG JESUS-kaart van die
+            hoof-e-boekblad en plaas dit onder Leesplanne"). Vir die eerste 14
+            dae staan daar net hierdie stil reël, met Leesplanne tikbaar; dan
+            verdwyn dit vanself. Sien volgJesus52Skuif.js. */}
+        {wysSkuifNota(Date.now()) && (
+          <p className="vj-skuif-nota">
+            VOLG JESUS is nou onder{' '}
+            <button type="button" className="vj-skuif-skakel" onClick={() => setShowLeesplanne(true)}>
+              Leesplanne
+            </button>.
+          </p>
+        )}
 
         {/* ── Die hele Bybel in 365 dae ──
             Dewald: "sit ook die lees die Bybel in 365 dae op die e-boekblad

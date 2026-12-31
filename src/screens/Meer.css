@@ -1188,3 +1188,26 @@
   -webkit-tap-highlight-color: transparent;
 }
 .eng-promo-btn:active { background: rgba(255, 255, 255, 0.88); }
+
+/* "VOLG JESUS is nou onder Leesplanne." — 14 dae, stil, net teks. */
+.vj-skuif-nota {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-muted, #6B6580);
+  text-align: center;
+}
+.vj-skuif-skakel {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: #5B4BA8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vj-skuif-skakel:active { color: #3E3180; }
