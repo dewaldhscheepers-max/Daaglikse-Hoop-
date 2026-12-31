@@ -86,7 +86,7 @@ import { isEersteAktivering } from './data/herlaaiBesluit.js'
  *     bly so vir dertig dae — "Can't open PDF file", ook ná 'n nuwe oplaai,
  *     want die fout sit op die FOON. Hierdie nommer is die enigste ding wat
  *     daardie stukkende inskrywing van elke foon af haal.
- * 28: die Bybelleesplan in 365 dae lees sy rooster en begeleiding ook sonder
+ * 28: die Bybelleesplan in 365 dae lees sy rooster ook sonder
  *     internet (/bybel365.json en /b365/ in die leesplanne-kas). */
 const SPOEL = 28
 
@@ -219,7 +219,7 @@ registerRoute(
 )
 
 /* Die e-boeke se leesplanne (/leesplanne/*.json), Bid Nou se gebede, en die
-   Bybelleesplan in 365 dae se rooster en begeleiding (/bybel365.json, /b365/).
+   Bybelleesplan in 365 dae se rooster (/bybel365.json, /b365/).
 
    Dieselfde rede as die GAB: nie vooraf gekas nie (365 Dae van Hoop alleen is
    ~800 KB), maar 'n dag wat een keer gelaai is, lees 'n mens ook sonder

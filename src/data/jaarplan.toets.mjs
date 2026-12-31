@@ -10,7 +10,7 @@ import {
   K, sleutelVan, ontleedSleutel, gedeeltesVan, isGelees, saam, dagStatus, dagKlaar,
   huidigeDag, klaarDae, volgendeIndeks, leesVerder, voegBy, haalAf, isNuut, kiesRooster,
   leesLys, maakRugsteun, herstelLys, standVir, afdelingVan, verwysing, leestyd, welkom,
-  letterNa, terugblikWeek, metDatum, LETTER_VERSTEK,
+  letterNa, metDatum, LETTER_VERSTEK,
 } from './jaarplan.js'
 
 let reg = 0, val = 0
@@ -240,15 +240,12 @@ is('14 dae weg, vorige dag klaar',
   ['Welkom terug. 🌻', 'Dag 24 is vir jou gereed.'])
 is('sonder bevestigde plek: niks', welkom({ plek: null, nou: 99 * DAG, dag: 3 }), null)
 
-console.log('\n── Letters, terugblik, datums ──')
+console.log('\n── Letters, datums ──')
 is('groter', letterNa(LETTER_VERSTEK, 1), 25)
 is('kleiner', letterNa(LETTER_VERSTEK, -1), 19)
 is('nie kleiner as 18', letterNa(18, -1), 18)
 is('nie groter as 40', letterNa(40, 1), 40)
 is('gemors → verstek + stap', letterNa('x', 1), 25)
-is('terugblik ná 7', terugblikWeek(7), 1)
-is('geen terugblik ná 8', terugblikWeek(8), 0)
-is('ná 14', terugblikWeek(14), 2)
 is('eerste datum bly', metDatum({ v1: { 1: '2026-01-01' } }, 'v1', 1, '2026-02-02'), { v1: { 1: '2026-01-01' } })
 is('apart per rooster', metDatum({ v1: { 1: 'a' } }, 'v2', 1, 'b'), { v1: { 1: 'a' }, v2: { 1: 'b' } })
 

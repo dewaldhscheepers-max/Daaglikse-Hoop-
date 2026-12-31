@@ -382,12 +382,6 @@ export function letterNa(huidig, rigting) {
   return Math.max(LETTER_MIN, Math.min(LETTER_MAKS, h + rigting * LETTER_STAP))
 }
 
-/* ── Die terugblik ná elke sewe voltooide dae ── */
-export function terugblikWeek(klaar) {
-  const k = Number(klaar) || 0
-  return k > 0 && k % 7 === 0 ? k / 7 : 0
-}
-
 /* ── Datums ──
  * Wanneer 'n dag klaar raak, onthou ons die datum — op sy eie rooster, apart.
  * 'n Dag wat later weer oopgaan, hou sy eerste datum (dit is geskiedenis). */

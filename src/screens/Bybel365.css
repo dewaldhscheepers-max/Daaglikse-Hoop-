@@ -115,15 +115,6 @@
   margin: 4px 0 8px;
 }
 .b365-leestyd { font-size: 17px; color: var(--sag); margin: 0 0 14px; }
-.b365-kyk {
-  font-size: 19px;
-  line-height: 1.6;
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  background: #F3EEE3;
-  border-left: 4px solid var(--goud);
-  border-radius: 6px;
-}
 .b365-para { font-size: 19px; line-height: 1.6; margin: 0 0 16px; }
 .b365-h3 { font-size: 17px; font-weight: 700; color: var(--sag); margin: 22px 0 10px; letter-spacing: 0.02em; }
 
@@ -225,9 +216,9 @@
 .b365-welkom-bo p { font-size: 18px; margin: 0; }
 
 
-/* ── Begeleiding ── */
+/* ── Die toevou-blok (net die indeling-keuse onder Meer opsies) ── */
 .b365-beg { margin: 18px 0; border: 1px solid var(--rand); border-radius: 12px; background: var(--kaart); }
-.b365-beg-kop, .b365-help-kop {
+.b365-beg-kop {
   width: 100%;
   min-height: 56px;
   display: flex;
@@ -244,16 +235,10 @@
   text-align: left;
   cursor: pointer;
 }
-.b365-beg-kop span:last-child, .b365-help-kop span { font-size: 26px; color: var(--groen); }
-.b365-beg-kop:active, .b365-help-kop:active { background: #F6F2EA; }
+.b365-beg-kop span:last-child { font-size: 26px; color: var(--groen); }
+.b365-beg-kop:active { background: #F6F2EA; }
 .b365-beg-lyf { padding: 0 16px 14px; }
 .b365-beg-lyf p { font-size: 19px; line-height: 1.6; margin: 0 0 14px; }
-.b365-beg-lyf h3 { font-size: 16px; color: var(--sag); margin: 18px 0 6px; letter-spacing: 0.03em; }
-.b365-gebed { font-style: italic; }
-.b365-antw { background: #F3EEE3; padding: 10px 12px; border-radius: 8px; }
-.b365-help { border-top: 1px solid var(--rand); margin-top: 10px; }
-.b365-help-kop { padding-left: 0; padding-right: 0; font-size: 18px; }
-.b365-intro { margin-top: 10px; }
 
 /* ── Die leser ── */
 .b365-letters {

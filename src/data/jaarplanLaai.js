@@ -18,13 +18,12 @@ export function haal(pad) {
   return besig[pad]
 }
 
-/* Haal die rooster, die woorde, die begeleiding en die volgende hoofstuk se
+/* Haal die rooster, die woorde en die volgende hoofstuk se
  * teks vooraf. Foute word stil ingesluk: die skerm probeer self weer. */
 export function voorlaai(stand) {
   const pad = stand && stand.r === 'v2' ? '/b365/v2.json' : '/bybel365.json'
   haal(pad).catch(() => {})
   haal('/b365/woorde-v1.json').catch(() => {})
-  haal('/b365/begeleiding.json').catch(() => {})
   const s = stand && stand.volgende && typeof stand.volgende.s === 'string' ? stand.volgende.s : 'GEN 1'
   const m = s.match(/^([1-3]?[A-Z]{2,3}) (\d+)/)
   if (m) gabVerse(m[1], Number(m[2])).catch(() => {})
