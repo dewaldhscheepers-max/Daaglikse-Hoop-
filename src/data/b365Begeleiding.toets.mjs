@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { gedeeltesVan } from './jaarplan.js'
 import { ontleedSkrif } from './skrifVerwysing.js'
+import { BOEKE } from './bybelBoeke.js'
 
 let reg = 0, val = 0
 function is(naam, kry, wag) {
@@ -31,7 +32,8 @@ const plat = t => String(t).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').toLow
 
 /* Al die verwysings in 'n stuk teks: "Genesis 4:7", "Matteus 7:25 en 27",
    "Levitikus 6:12–13". Gee [boek, hoofstuk, vers] terug. */
-const NAME = 'Genesis|Eksodus|Levitikus|Numeri|Deuteronomium|Josua|Rigters|Rut|Jesaja|Jeremia|Matteus|Markus|Lukas|Johannes|Handelinge|Romeine|Hebreërs|Psalm|Psalms|Openbaring|1 Petrus|2 Korintiërs'
+const NAME = [...Object.values(BOEKE), 'Psalm']
+  .sort((a, b) => b.length - a.length).map(n => n.replace(/ /g, '\\s')).join('|')
 function verwysings(t) {
   const uit = []
   const re = new RegExp(`(${NAME}) (\\d+):(\\d+)(?:[–-](\\d+))?`, 'g')
@@ -46,14 +48,16 @@ function bestaan(r) {
   try { const v = boek(r.boek).hoofstukke[r.hoofstuk - 1]; return !!v && r.van >= 1 && r.tot <= v.length && r.tot >= r.van } catch { return false }
 }
 
+let v2Gelyk = 0
 const gebruik = { titel: new Map(), gebed: new Map(), doen: new Map(), kyk: new Map() }
 
 for (const [n, d] of Object.entries(B.dae)) {
   console.log(`\n── Dag ${n}: ${d.titel} ──`)
   const v1 = gedeeltesVan(V1, n).map(g => g.sleutel)
   is('die begeleiding hoort by V1 se Dag ' + n, d.skrif, v1)
-  const v2 = gedeeltesVan(V2, n).map(g => g.sleutel)
-  is('en V2 se Dag ' + n + ' is dieselfde Skrif (dus geld dit op albei)', JSON.stringify(v2) === JSON.stringify(v1), true)
+  /* V2 kry dieselfde teks net waar sy dag DIESELFDE Skrif het
+     (`begeleidingVir`); 'n ander dag kry niks. Dit word net getel. */
+  if (JSON.stringify(gedeeltesVan(V2, n).map(g => g.sleutel)) === JSON.stringify(v1)) v2Gelyk++
 
   for (const k of ['titel', 'kyk', 'doen', 'gebed']) waar(`${k} bestaan`, String(d[k] || '').trim().length > 5)
   /* Dewald, 1 Januarie 2027: titel, een besonderheid, "Hoekom lees ons dit
@@ -93,24 +97,36 @@ for (const [n, d] of Object.entries(B.dae)) {
   }
 }
 
+console.log('\n── Die hele jaar ──')
+for (let n = 1; n <= V1.dae.length; n++) waar(`Dag ${n} het begeleiding`, !!B.dae[String(n)])
+is('net 365 dae', Object.keys(B.dae).length, V1.dae.length)
+console.log(`  (V2 deel ${v2Gelyk} dae se Skrif met V1, en kry daar dieselfde teks)`)
+
 console.log('\n── Boekinleidings by die eerste ontmoeting ──')
-const nodig = new Set()
-for (const n of Object.keys(B.dae)) for (const s of B.dae[n].skrif) {
-  const b = s.split(' ')[0]
-  const eerste = V1.dae.findIndex(d => d.l.some(r => r[0] === b)) + 1
-  if (eerste === Number(n)) nodig.add(b)
-}
-for (const b of nodig) {
-  const i = B.boeke[b]
-  waar(`inleiding vir ${b}`, i && w(i.teks) >= 50 && w(i.teks) <= 130 && i.kyk)
+is('al 66 boeke het ’n inleiding', Object.keys(B.boeke).sort(), Object.keys(BOEKE).sort())
+for (const [b, i] of Object.entries(B.boeke)) {
+  waar(`inleiding vir ${b}: naam, 50–130 woorde, kyk (${w(i.teks)})`, i.naam === BOEKE[b] && w(i.teks) >= 50 && w(i.teks) <= 130 && w(i.kyk) >= 4)
+  for (const t of [i.teks, i.kyk]) for (const r of verwysings(t)) waar(`${b}-inleiding se verwysing bestaan: ${r.teks}`, r.boek && bestaan(r))
 }
 
-console.log('\n── Die terugblik ──')
-const t1 = B.terugblik && B.terugblik['1']
-waar('week 1 het een ontdekking en een vraag', t1 && t1.ontdekking && t1.vraag)
-for (const r of verwysings(t1.ontdekking)) waar(`terugblik se verwysing bestaan: ${r.teks}`, bestaan(r))
-waar('die terugblik praat net oor dae 1-7', verwysings(t1.ontdekking).every(r =>
-  [1, 2, 3, 4, 5, 6, 7].some(n => B.dae[n].skrif.includes(`${r.boek} ${r.hoofstuk}`))))
+console.log('\n── Die terugblikke ──')
+const weke = Math.floor(V1.dae.length / 7)
+is('een terugblik vir elke week', Object.keys(B.terugblik).map(Number).sort((a, b) => a - b), Array.from({ length: weke }, (_, i) => i + 1))
+const titels = new Set()
+for (const [wk, t] of Object.entries(B.terugblik)) {
+  waar(`week ${wk}: titel, ontdekking en vraag`, t.titel && t.ontdekking && /\?$/.test(t.vraag.trim()))
+  waar(`week ${wk}: kort (${w(t.ontdekking) + w(t.vraag)} woorde)`, w(t.ontdekking) + w(t.vraag) <= 110)
+  waar(`week ${wk}: titel uniek`, !titels.has(t.titel)); titels.add(t.titel)
+  const dae = Array.from({ length: 7 }, (_, i) => B.dae[String((wk - 1) * 7 + i + 1)]).filter(Boolean)
+  const hst = new Set(dae.flatMap(d => d.skrif.map(s => s.split(':')[0])))
+  for (const r of verwysings(t.ontdekking)) {
+    waar(`week ${wk} se verwysing bestaan: ${r.teks}`, bestaan(r))
+    waar(`week ${wk} praat net oor sy eie dae: ${r.teks}`, hst.has(`${r.boek} ${r.hoofstuk}`))
+  }
+  const bron = plat([...hst].map(h => { const [b, c] = h.split(' '); return boek(b).hoofstukke[c - 1].join(' ') }).join(' '))
+  for (const q of t.ontdekking.matchAll(/“([^”]+)”/g)) for (const stuk of q[1].split('…').map(s => s.trim()).filter(s => s.length >= 6))
+    waar(`week ${wk} se aanhaling in die GAB: “${stuk.slice(0, 50)}”`, bron.includes(plat(stuk)))
+}
 
 console.log(`\n${reg} reg, ${val} vals\n`)
 process.exit(val ? 1 : 0)
