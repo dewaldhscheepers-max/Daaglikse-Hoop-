@@ -9,10 +9,11 @@
 //
 // ── Wat hierdie skrif NIE kan doen nie ──
 //
-// Die teken word met LEES-ALLEEN-bestekke gevra (`cloud-platform.read-only`,
-// `devstorage.read_only`). Google self weier dan elke skryf — dit is nie 'n
-// belofte van hierdie kode nie, dit is die sleutel. Daar is ook geen enkele
-// POST na 'n skryf-API in hierdie lêer nie.
+// Storage se teken het die LEES-ALLEEN-bestek (`devstorage.read_only`): Google
+// self weier daar elke skryf. Firestore HET geen lees-alleen-bestek nie (die
+// eerste lopie met `cloud-platform.read-only` het 'n 403 gekry), dus is die
+// waarborg daar die KODE: net GET-versoeke, plus `:listCollectionIds` — 'n POST
+// wat net name lees. Geen `:commit`, `PATCH` of `DELETE` staan in hierdie lêer.
 //
 // ── Waarom niks privaats in die uitvoer staan nie ──
 //
@@ -31,16 +32,11 @@ const { createSign, createHash } = await import('node:crypto')
 
 const PROJEK = sa.project_id || 'daaglikse-hoop'
 const WORTEL = `projects/${PROJEK}/databases/(default)/documents`
-const BESTEKKE = [
-  'https://www.googleapis.com/auth/cloud-platform.read-only',
-  'https://www.googleapis.com/auth/devstorage.read_only',
-].join(' ')
-
-async function teken() {
+async function teken(bestek) {
   const nou = Math.floor(Date.now() / 1000)
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url')
   const kop = b64({ alg: 'RS256', typ: 'JWT' })
-  const eis = b64({ iss: sa.client_email, scope: BESTEKKE, aud: 'https://oauth2.googleapis.com/token', iat: nou, exp: nou + 3600 })
+  const eis = b64({ iss: sa.client_email, scope: bestek, aud: 'https://oauth2.googleapis.com/token', iat: nou, exp: nou + 3600 })
   const s = createSign('RSA-SHA256'); s.update(`${kop}.${eis}`)
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -51,7 +47,8 @@ async function teken() {
   if (!j.access_token) throw new Error('geen teken: ' + r.status)
   return j.access_token
 }
-const T = await teken()
+const T = await teken('https://www.googleapis.com/auth/datastore')
+const TS = await teken('https://www.googleapis.com/auth/devstorage.read_only')
 const kry = async url => {
   const r = await fetch(url, { headers: { Authorization: `Bearer ${T}` } })
   if (!r.ok) throw new Error(`GET ${r.status}`)
@@ -141,9 +138,9 @@ for (const d of weke) {
   let opname = url ? 'onbekend' : 'geen'
   const m = url.match(/\/o\/([^?]+)/)
   if (m) {
-    const r = await fetch(`https://storage.googleapis.com/storage/v1/b/${PROJEK}.firebasestorage.app/o/${m[1]}`, { headers: { Authorization: `Bearer ${T}` } })
+    const r = await fetch(`https://storage.googleapis.com/storage/v1/b/${PROJEK}.firebasestorage.app/o/${m[1]}`, { headers: { Authorization: `Bearer ${TS}` } })
       .catch(() => null)
-    const r2 = (!r || !r.ok) ? await fetch(`https://storage.googleapis.com/storage/v1/b/${PROJEK}.appspot.com/o/${m[1]}`, { headers: { Authorization: `Bearer ${T}` } }).catch(() => null) : r
+    const r2 = (!r || !r.ok) ? await fetch(`https://storage.googleapis.com/storage/v1/b/${PROJEK}.appspot.com/o/${m[1]}`, { headers: { Authorization: `Bearer ${TS}` } }).catch(() => null) : r
     opname = r2 && r2.ok ? `bestaan (${Math.round(Number((await r2.json()).size || 0) / 1024)} KB)` : `NIE GEVIND NIE (${r2 ? r2.status : 'fout'})`
   }
   wekeOpsom.push({ week: n, gepubliseer: !!(f.gepubliseer && f.gepubliseer.booleanValue), opname })
@@ -156,4 +153,4 @@ console.log('\n── Weke in Firestore ──')
 for (const w of wekeOpsom) console.log(`Week ${String(w.week).padStart(2)}  ${w.gepubliseer ? 'GEPUBLISEER' : 'nie gepub. '}  stemboodskap: ${w.opname}`)
 console.log('\n── Tellers (totale oor al die skerwe) ──')
 for (const k of Object.keys(tellers).sort()) console.log(`${k.padEnd(14)} ${tellers[k]}`)
-console.log('\nNiks is geskryf of uitgevee nie (lees-alleen-teken).')
+console.log('\nNiks is geskryf of uitgevee nie (net lees-versoeke).')
