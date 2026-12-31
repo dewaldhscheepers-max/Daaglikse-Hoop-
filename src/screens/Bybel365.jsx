@@ -221,6 +221,8 @@ export default function Bybel365({ onClose, opdrag = null, terugRef = null }) {
     return false
   }, [aansig, hervatDag])
   useEffect(() => { if (terugRef) terugRef.current = terug }, [terug, terugRef])
+  /* 'n Dubbeltik kan teks blou kies; dit mag nie na die volgende skerm saamkom nie. */
+  useEffect(() => { try { window.getSelection().removeAllRanges() } catch { /* ou blaaier */ } }, [aansig])
 
   /* ── Teken ── */
   if (laaiFout) {
@@ -567,6 +569,7 @@ function Leser({ data, stel, hervatDag, aansig, letter, welkom, merk, stoorPlek,
        volgende knoppie kan presies onder die vinger land). */
     if (besig.current || Date.now() - geland.current < 900) return
     besig.current = true
+    try { window.getSelection().removeAllRanges() } catch { /* ou blaaier */ }
     const { klaar } = merk([g.sleutel], dag, { volgende })
     if (klaar) gaan({ soort: 'klaar', dag })
     else if (volgende) gaan({ soort: 'lees', dag, indeks: ni, vers: 0 })
