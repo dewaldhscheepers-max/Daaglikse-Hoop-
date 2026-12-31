@@ -47,6 +47,7 @@
  * WITLYS na buite: net id, soort, naam, url en duur gaan oor die draad — en vir
  * 'n liedjie sy `styl`, en vir die gasmusiek `kunstenaar` en `album`.
  */
+import { isAktief } from '../src/data/radioEngels.js'
 import geheim from './_geheim.js'
 import skerwe from './_telSkerwe.js'
 import { isMeetGebeurtenis } from '../src/data/radioMeet.js'
@@ -194,6 +195,7 @@ export async function laaiRadio() {
   const insRou = dokke.find(d => d.id === INSTELLINGS) || {}
   const items = dokke
     .filter(d => d.id !== INSTELLINGS && SOORTE.includes(d.soort) && isOnsSkakel(d.url))
+    .filter(isAktief)   // net die 50 Engelse liedjies (31 Des 2026); die res bly gestoor
     .sort((a, b) => String(a.geskep || '').localeCompare(String(b.geskep || '')))
     .map(openbaar)
     .concat(notas)
