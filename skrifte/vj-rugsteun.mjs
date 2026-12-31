@@ -134,7 +134,10 @@ const wekeOpsom = []
 for (const d of weke) {
   const f = d.fields || {}
   const n = Number((f.weeknommer && f.weeknommer.integerValue) || d.name.split('/').pop().replace(/\D/g, ''))
-  const url = (f.stemboodskapUrl && f.stemboodskapUrl.stringValue) || ''
+  /* Die week staan as JSON-string in `data` (api/_volgJesusBerging.js). */
+  let wk = {}
+  try { wk = JSON.parse((f.data && f.data.stringValue) || '{}') } catch {}
+  const url = String(wk.stemboodskapUrl || '')
   let opname = url ? 'onbekend' : 'geen'
   const m = url.match(/\/o\/([^?]+)/)
   if (m) {
